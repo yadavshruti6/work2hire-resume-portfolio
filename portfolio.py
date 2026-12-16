@@ -66,7 +66,7 @@ def _details(details):
 
 def _shots(e):
     out = ""
-    imgs = [s for s in e.get("screenshots", []) if s.startswith("data:image/")][:1]
+    imgs = [s for s in e.get("screenshots", []) if s.startswith("data:image/")][:2]
     if imgs:
         out += '<div class="shots">' + "".join(
             f'<img class="shot" src="{s}" alt="{escape(e["name"])} screenshot" loading="lazy">' for s in imgs) + "</div>"
@@ -74,6 +74,45 @@ def _shots(e):
     if _safe_url(e.get("live", "")):
         btns.append(f'<a class="btn small" href="{escape(e["live"])}" target="_blank" rel="noopener">Live Demo &#8599;</a>')
     return out + f'<div class="cta">{"".join(btns)}</div>'
+
+
+CHART_COLORS=["var(--a1)","var(--a2)","var(--a3)","#f59e0b","#10b981","#ec4899","#06b6d4","#84cc16"]
+
+def _charts(p, groups):
+    """Honest charts from real resume counts only: skill-category donut + bars."""
+    cats=[(k,len(v)) for k,v in groups.items() if v]
+    if not cats:
+        return ""
+    total=sum(c for _,c in cats) or 1
+    # donut via stroke-dasharray segments on circle r=70, circumference ~439.8
+    import math
+    C=2*math.pi*70; off=0; segs=""; legend=""
+    for i,(k,c) in enumerate(cats):
+        frac=c/total; col=CHART_COLORS[i%len(CHART_COLORS)]
+        segs+=f'<circle cx="90" cy="90" r="70" fill="none" stroke="{col}" stroke-width="26" stroke-dasharray="{frac*C:.1f} {C:.1f}" stroke-dashoffset="{-off*C:.1f}" transform="rotate(-90 90 90)"><title>{escape(k)}: {c} skills ({round(frac*100)}%)</title></circle>'
+        off+=frac
+        legend+=f'<li><span class="dotc" style="background:{col}"></span>{escape(k)} <b>{c}</b> <span class="muted">({round(frac*100)}%)</span></li>'
+    donut=(f'<div class="chart-card"><h3>Skills by category</h3><div class="donut-wrap">'
+           f'<svg viewBox="0 0 180 180" class="donut" role="img" aria-label="Skill category chart">{segs}'
+           f'<text x="90" y="86" text-anchor="middle" class="donut-num">{total}</text>'
+           f'<text x="90" y="106" text-anchor="middle" class="donut-lab">skills</text></svg>'
+           f'<ul class="legend">{legend}</ul></div></div>')
+    mx=max(c for _,c in cats)
+    bars="".join(
+        f'<div class="bar-row"><span class="bar-lab">{escape(k)}</span>'
+        f'<span class="bar-track"><span class="bar-fill" style="width:{max(8,round(c/mx*100))}%;background:{CHART_COLORS[i%len(CHART_COLORS)]}"></span></span>'
+        f'<b>{c}</b></div>' for i,(k,c) in enumerate(cats))
+    comp=[("Skills",len(p.get("skills",[]))),("Projects",len(p.get("projects",[]))),
+          ("Experience",len(p.get("experience",[]))),("Achievements",len(p.get("certifications",[])))]
+    comp=[x for x in comp if x[1]]
+    cmx=max((c for _,c in comp),default=1)
+    cbars="".join(
+        f'<div class="bar-row"><span class="bar-lab">{escape(k)}</span>'
+        f'<span class="bar-track"><span class="bar-fill" style="width:{max(8,round(c/cmx*100))}%"></span></span><b>{c}</b></div>'
+        for k,c in comp)
+    return (f'<div class="charts">{donut}'
+            f'<div class="chart-card"><h3>Category strength</h3>{bars}'
+            f'<h3 style="margin-top:22px">Profile at a glance</h3>{cbars}</div></div>')
 
 
 def render_portfolio(p, theme="rodic", layout="modern"):
@@ -123,7 +162,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
             + "".join(f'<span class="chip">{escape(s)}</span>' for s in vals) + "</div></div>"
             for cat, vals in groups.items() if vals)
         add("skills", "Skills", "Technical Skills", "A stack I have actually shipped with",
-            f'<div class="grid">{cards}</div>')
+            _charts(p, groups) + f'<div class="grid">{cards}</div>')
 
     if p.get("experience"):
         items = ""
@@ -159,8 +198,17 @@ def render_portfolio(p, theme="rodic", layout="modern"):
                 shown.add(match["repo"])
                 extra = _shots(match)
             initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", title)[:2]).upper() or "P"
-            cover = (f'<div class="proj-cover" aria-hidden="true"><span>{escape(initials)}</span>'
-                     f'<small>{escape(tech or "Featured project")}</small></div>')
+            shot0 = ""
+            if match:
+                _im=[x for x in match.get("screenshots",[]) if x.startswith("data:image/")]
+                shot0=_im[0] if _im else ""
+            if shot0:
+                cover = (f'<div class="proj-cover img-cover"><img src="{shot0}" alt="{escape(title)} screenshot" loading="lazy">'
+                         f'<span class="cover-badge">{escape(initials)}</span>'
+                         f'<small>{escape(tech or "Featured project")}</small></div>')
+            else:
+                cover = (f'<div class="proj-cover" aria-hidden="true"><span>{escape(initials)}</span>'
+                         f'<small>{escape(tech or "Featured project")}</small></div>')
             cards.append(f'<article class="card proj">{cover}<h3>{escape(title)}</h3>'
                          + (f'<p class="tech">{escape(tech)}</p>' if tech else "")
                          + extra + _details(det) + "</article>")
@@ -213,8 +261,16 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     add("contact", "Contact", "Contact", "Let's build something", contact_inner)
 
     photo = p.get("photo", "")
-    photo_html = (f'<img class="avatar" src="{photo}" alt="{escape(name)}">'
-                  if isinstance(photo, str) and photo.startswith("data:image/") else "")
+    initials_all = "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)[:2]).upper() or "P"
+    if isinstance(photo, str) and photo.startswith("data:image/"):
+        photo_html = (f'<div class="photo-card"><div class="photo-ring">'
+                      f'<img class="avatar" src="{photo}" alt="{escape(name)}"></div>'
+                      f'<div class="photo-meta"><b>{escape(name)}</b>'
+                      + (f'<span>{escape(headline)}</span>' if headline else "") + "</div></div>")
+    else:
+        photo_html = (f'<div class="photo-card"><div class="photo-ring"><div class="avatar initials" aria-hidden="true">{escape(initials_all)}</div></div>'
+                      f'<div class="photo-meta"><b>{escape(name)}</b>'
+                      + (f'<span>{escape(headline)}</span>' if headline else "") + "</div></div>")
     nav_html = "".join(f'<a href="#{sid}">{escape(label)}</a>' for sid, label in nav)
     intro = escape(p["about"][:220]) if p.get("about") else ""
     theme_opts = "".join(
@@ -312,6 +368,34 @@ body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,v
 .stat{{position:relative;overflow:hidden}}.stat:after{{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-38px;top:-38px;background:color-mix(in srgb,var(--a3) 28%,transparent)}}
 #topBtn{{position:fixed;right:18px;bottom:18px;z-index:20;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;font-size:20px;cursor:pointer;box-shadow:0 14px 35px #0006}}
 @media(prefers-reduced-motion:reduce){{.marquee-track{{animation:none}}}}
+
+.charts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}}
+.chart-card{{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 50px #0003}}
+.chart-card h3{{margin:0 0 16px;font-size:17px}}
+.donut-wrap{{display:flex;gap:20px;align-items:center;flex-wrap:wrap}}
+.donut{{width:180px;height:180px;flex:none;filter:drop-shadow(0 10px 24px #0006)}}
+.donut circle{{transition:stroke-dasharray .8s}}
+.donut-num{{font-size:34px;font-weight:900;fill:var(--text)}}
+.donut-lab{{font-size:13px;fill:var(--muted)}}
+.legend{{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14.5px}}
+.legend .dotc{{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:9px}}
+.bar-row{{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 28px;gap:12px;align-items:center;margin:10px 0;font-size:14px}}
+.bar-lab{{color:var(--muted);overflow-wrap:anywhere}}
+.bar-track{{height:12px;border-radius:99px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden}}
+.bar-fill{{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));animation:barGrow 1s ease both}}
+@keyframes barGrow{{from{{width:0}}}}
+.photo-card{{display:flex;align-items:center;gap:20px;margin-bottom:26px;flex-wrap:wrap}}
+.photo-ring{{padding:5px;border-radius:50%;background:conic-gradient(from 210deg,var(--a1),var(--a2),var(--a3),var(--a1));box-shadow:0 18px 44px #0007}}
+.avatar{{width:148px;height:148px;border-radius:50%;object-fit:cover;display:block;border:4px solid var(--bg);margin:0}}
+.avatar.initials{{display:grid;place-items:center;font-size:52px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a3))}}
+.photo-meta{{display:grid;gap:2px}}.photo-meta b{{font-size:20px}}.photo-meta span{{color:var(--muted)}}
+.proj-cover.img-cover{{padding:0;overflow:hidden;position:relative;min-height:190px}}
+.proj-cover.img-cover img{{width:100%;height:190px;object-fit:cover;display:block}}
+.proj-cover.img-cover small{{position:absolute;left:14px;bottom:12px;background:#000a;color:#fff;padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px)}}
+.cover-badge{{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:17px!important;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a3));box-shadow:0 10px 24px #0007}}
+.shots{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}}
+@media(prefers-reduced-motion:reduce){{.bar-fill{{animation:none}}}}
+
 @media(prefers-reduced-motion:reduce){{*{{transition:none!important}}.reveal{{opacity:1;transform:none}}}}
 </style></head>
 <body data-theme="{theme}" data-layout="{layout}"><div id="progress"></div>

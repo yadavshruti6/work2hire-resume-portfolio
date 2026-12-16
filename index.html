@@ -53,6 +53,7 @@ body{background-image:radial-gradient(900px 500px at 12% -5%,color-mix(in srgb,v
 .mock-hero{border-radius:18px;padding:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 28%,var(--panel)),color-mix(in srgb,var(--a3) 30%,var(--panel)))}
 .mock-hero strong{font-size:28px;display:block;line-height:1.1}.mock-line{height:9px;border-radius:99px;background:color-mix(in srgb,var(--text) 28%,transparent);margin-top:12px}.mock-line.short{width:58%}.mock-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.mock-chips span{padding:5px 11px;border:1px solid var(--line);border-radius:99px;font-size:12px;background:#ffffff12}
 .mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mock-card{height:78px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(145deg,color-mix(in srgb,var(--a2) 20%,transparent),transparent);padding:12px}.mock-card b{display:block;font-size:20px;color:var(--a1)}.mock-card span{font-size:11px;color:var(--muted)}
+.mini-bars{display:grid;gap:4px;margin-top:7px}.mini-bars i{display:block;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a3))}
 .visual-list{display:grid;gap:12px}.visual-item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:13px;align-items:flex-start;transition:transform .25s,border-color .25s}.visual-item:hover{transform:translateY(-3px);border-color:var(--a1)}.visual-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,var(--a1),var(--a3));font-size:20px}.visual-item strong{display:block}.visual-item span{color:var(--muted);font-size:14px}
 .step{transition:transform .25s,border-color .25s}.step:hover{transform:translateY(-4px);border-color:var(--a1)}
 @media(max-width:760px){.showcase{grid-template-columns:1fr}.browser{transform:none}.mock-grid{grid-template-columns:1fr 1fr 1fr}}
@@ -73,11 +74,11 @@ body{background-image:radial-gradient(900px 500px at 12% -5%,color-mix(in srgb,v
 <section class="showcase" aria-label="Portfolio visual preview">
 <div class="browser" aria-hidden="true"><div class="browser-bar"><i></i><i></i><i></i><span>your-portfolio.html</span></div>
 <div class="mock-hero"><strong>Your name.<br><span class="grad">Your story, beautifully shown.</span></strong><div class="mock-line"></div><div class="mock-line short"></div><div class="mock-chips"><span>Skills</span><span>Projects</span><span>Experience</span><span>Education</span></div></div>
-<div class="mock-grid"><div class="mock-card"><b>01</b><span>About</span></div><div class="mock-card"><b>02</b><span>Skills</span></div><div class="mock-card"><b>03</b><span>Projects</span></div></div></div>
+<div class="mock-grid"><div class="mock-card"><b>01</b><span>About</span></div><div class="mock-card"><b>02</b><span>Skills chart</span><span class="mini-bars"><i style="width:88%"></i><i style="width:64%"></i><i style="width:42%"></i></span></div><div class="mock-card"><b>03</b><span>Projects</span></div></div></div>
 <div class="visual-list">
 <div class="visual-item"><div class="visual-icon">✦</div><div><strong>Premium visual sections</strong><span>Gradient hero, glass cards, numbered sections and smooth reveal animations.</span></div></div>
 <div class="visual-item"><div class="visual-icon">◈</div><div><strong>Projects that look alive</strong><span>Visual project covers, technology labels, GitHub screenshots and live-demo buttons when available.</span></div></div>
-<div class="visual-item"><div class="visual-icon">◎</div><div><strong>Your data, visualised honestly</strong><span>Skill groups, timelines and counts come only from the uploaded resume.</span></div></div>
+<div class="visual-item"><div class="visual-icon">◎</div><div><strong>Charts from your real data</strong><span>Skill-category donut chart, strength bars, profile photo card and project screenshot covers — every number and image comes only from your uploaded resume, photo and GitHub READMEs.</span></div></div>
 </div></section>
 <div class="drop" id="drop">
 <p id="label" style="font-size:18px;font-weight:700;margin-top:0">Drag and drop your resume here, or</p>

@@ -196,3 +196,7 @@ flowchart TD
 - Landing page: aurora/grid backdrop, floating orbs, glass browser-style portfolio preview, visual feature cards and hover-lift steps.
 - Generated portfolio: animated skills marquee, gradient project covers, skill-category count badges and honest count-based meters, animated stat counters, scroll-progress bar and back-to-top button.
 - All visuals are generated from the uploaded resume data; no fake screenshots, photos, skills or metrics are invented.
+
+## Charts & photo visuals — 16 Dec 2026
+
+Generated portfolio now includes an honest skill-category donut chart with legend, category-strength bars, profile-at-a-glance bars (real resume counts only), a gradient-ring profile photo card (initials avatar when no photo is uploaded), and project screenshot covers with a gallery when GitHub README screenshots exist.
