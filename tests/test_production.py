@@ -122,7 +122,8 @@ class Landing(unittest.TestCase):
         self.assertIn("4.3*1024*1024", self.index)  # combined budget, frontend
         self.assertIn("XMLHttpRequest", self.index)  # real upload progress
         self.assertIn("Sample Preview", self.index)  # labelled synthetic sample
-        self.assertIn('id="swatches"', self.index)
+        self.assertIn('id="studioGrid"', self.index)  # one merged theme gallery
+        self.assertNotIn('id="swatches"', self.index)
         self.assertIn('data-device="390px"', self.index)
 
 if __name__ == "__main__":
@@ -219,14 +220,19 @@ class PreviewStudioModal(unittest.TestCase):
             self.assertIn(marker, self.index, marker)
 
     def test_style_studio(self):
-        for marker in ('id="studio"', 'id="studioSearch"', 'id="catPills"',
-                       'id="studioGrid"', 'id="studioCount"',
-                       'id="prevTheme"', 'id="nextTheme"', 'id="startOver"',
-                       'id="stickyBar"', 'id="stickyDownload"',
-                       "Find the Look That Defines You", "of 30 themes",
+        for marker in ('id="themes"', 'id="themeSearch"', 'id="catPills"',
+                       'id="studioGrid"', 'id="themeCount"', 'id="favOnly"',
+                       'id="exploreMore"', 'id="prevTheme"', 'id="nextTheme"',
+                       'id="startOver"', 'id="stickyBar"', 'id="stickyDownload"',
+                       "Find the Look That Defines You", "20 featured of 30 themes",
                        "THEME_META", "renderStudio", "syncStudioSelection",
                        "escHtml(name)", "escHtml(head)"):
             self.assertIn(marker, self.index, marker)
+        # duplicate style sections merged into one gallery
+        self.assertEqual(self.index.count('id="studioGrid"'), 1)
+        self.assertEqual(self.index.count("Find the Look That Defines You"), 1)
+        self.assertNotIn('id="studioSearch"', self.index)
+        self.assertNotIn('id="swatches"', self.index)
         # every theme has categories + an original description
         meta = re.findall(r'^\s*"?([\w-]+)"?:\{c:\[', self.index, re.M)
         for theme in THEMES:

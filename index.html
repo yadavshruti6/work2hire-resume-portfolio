@@ -141,7 +141,6 @@ h2{font-family:var(--font-display);font-weight:500;font-size:var(--fs-h2);line-h
 .step h3{font-weight:600;margin:8px 0 7px;font-size:19px}
 .step p{color:var(--muted);margin:0;font-size:15px}
 /* theme gallery */
-.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:13px}
 .swatch{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:13px;cursor:pointer;color:var(--text);font:inherit;transition:transform .2s,border-color .2s}
 .swatch:hover{transform:translateY(-3px)}
 .swatch[aria-pressed="true"]{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 35%,transparent)}
@@ -264,7 +263,6 @@ footer .logo{color:#faf3e3}footer a{color:inherit}
 }
 @media(max-width:420px){.nav-in{gap:7px;padding-left:14px;padding-right:14px}.logo{font-size:13.5px;gap:6px}.logo svg{width:25px;height:25px}#menuBtn{padding:6px 10px;font-size:12px}#mode{padding:6px 9px;font-size:11.5px}}
 @media(max-width:380px){
- .swatches{grid-template-columns:1fr 1fr}
  .layout-btn{flex-basis:128px}
  .gen-row .btn{width:100%;text-align:center}
 }
@@ -324,7 +322,7 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
 .theme-desc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 4px;color:var(--muted);font-size:14.5px}
 .theme-desc b{color:var(--text)}
 .studio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px;margin-top:18px}
-.studio-card{text-align:left;border:2px solid var(--line);border-radius:28px;padding:0;overflow:hidden;background:var(--bg);color:var(--text);cursor:pointer;font:inherit;transition:transform .2s,border-color .2s}
+.studio-card{width:100%;height:100%;text-align:left;border:2px solid var(--line);border-radius:28px;padding:0;overflow:hidden;background:var(--bg);color:var(--text);cursor:pointer;font:inherit;transition:transform .2s,border-color .2s}
 .studio-card:hover{transform:translateY(-3px)}
 .studio-card[aria-pressed="true"]{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 35%,transparent)}
 .studio-mock{padding:20px 20px 16px;min-height:150px}
@@ -334,6 +332,8 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
 .studio-mock .sm-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}
 .studio-mock .sm-chips span{font-size:11px;font-weight:700;border:1px solid;border-radius:999px;padding:3px 10px}
 .studio-meta{display:flex;align-items:center;gap:9px;padding:13px 18px}
+.sm-motif{float:right;margin:0 0 6px 10px;line-height:0;opacity:.9}
+.studio-identity{margin-top:3px;line-height:1.45}
 .studio-meta b{font-size:14.5px}.studio-meta small{color:var(--muted);display:block;font-size:12px}
 .studio-meta .dots{margin-left:auto;display:flex;gap:5px}.studio-meta .dots i{width:13px;height:13px;border-radius:50%;border:1px solid var(--line)}
 .sticky-bar{visibility:hidden;box-shadow:var(--shadow);position:fixed;left:50%;transform:translate(-50%,140%);bottom:18px;z-index:80;display:flex;gap:14px;align-items:center;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:10px 12px 10px 22px;box-shadow:var(--shadow);transition:transform .35s;max-width:94vw;flex-wrap:wrap;justify-content:center}
@@ -412,6 +412,44 @@ body.has-sticky{padding-bottom:0}
 section{padding-top:clamp(48px,6vw,80px)}
 .upload-card,.studio,.proj-img-panel{border-radius:34px}
 @media(max-width:640px){.sticky-bar{width:100%;flex-wrap:wrap}.sticky-bar .btn{padding:12px 18px!important}}
+
+/* Royal classy bright layer (original design, reference-inspired ideas
+   only): bright ivory + champagne gold + royal burgundy/espresso in light,
+   black + champagne gold + royal plum glow in dark. High-contrast text,
+   gold-ringed cards, pill eyebrows, arch/serif identity preserved. */
+html[data-mode="light"] body{background:
+ radial-gradient(900px 480px at 85% -5%,#e7c58b55,transparent 60%),
+ radial-gradient(760px 460px at -10% 22%,#8e354822,transparent 60%),
+ linear-gradient(180deg,#fffaf0,#faf3e3 34%,#f6ead2)}
+html[data-mode="dark"] body{background:
+ radial-gradient(900px 500px at 85% -5%,#d4af3740,transparent 60%),
+ radial-gradient(780px 480px at -10% 24%,#5b1f3d66,transparent 62%),
+ linear-gradient(180deg,#14100b,#0a0908 36%,#100b12)}
+.sec-eyebrow{display:inline-block;padding:7px 16px;border:1.5px solid var(--a2);
+ border-radius:999px;letter-spacing:.22em;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+h1,h2{letter-spacing:-.015em}
+#themes{background:linear-gradient(180deg,transparent,
+ color-mix(in srgb,var(--a1) 9%,transparent) 18%,
+ color-mix(in srgb,var(--a2) 12%,transparent) 82%,transparent)}
+.studio-card{border:2px solid color-mix(in srgb,var(--a2) 55%,var(--line));
+ box-shadow:0 16px 40px #6e4f2226,0 2px 0 color-mix(in srgb,var(--a1) 45%,transparent)}
+.studio-card:hover{transform:translateY(-5px);
+ box-shadow:0 26px 54px #6e4f2238,0 0 0 2px color-mix(in srgb,var(--a1) 55%,transparent)}
+.studio-card[aria-pressed="true"]{border-color:var(--a2);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 65%,transparent),0 24px 50px #6e4f2233}
+.studio-meta{background:var(--panel)}
+.studio-meta b{color:var(--text)}
+.studio-meta small{color:var(--muted)}
+.sm-motif svg{width:40px;height:40px;filter:drop-shadow(0 3px 8px #00000033)}
+.btn{box-shadow:0 14px 32px #7a4f2240;border:1.5px solid color-mix(in srgb,var(--a1) 70%,transparent)}
+.cat-pills button{border-width:1.5px}
+.cat-pills button[aria-pressed="true"]{box-shadow:0 10px 24px #7a4f2240}
+.theme-desc{background:var(--panel);border:1.5px solid color-mix(in srgb,var(--a2) 50%,var(--line));
+ border-radius:26px;padding:12px 18px;flex-wrap:nowrap}
+.theme-desc span{flex:1;min-width:0}
+.studio-card[aria-pressed="true"]:after{right:52px}
+@media(max-width:640px){.theme-desc{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.studio-card:hover{transform:none}}
 </style></head><body>
 <a class="skip" href="#create">Skip to portfolio generator</a>
 <div id="scrollProgress" aria-hidden="true"></div>
@@ -534,14 +572,19 @@ section{padding-top:clamp(48px,6vw,80px)}
 <section class="block" id="themes"><div class="wrap">
 <div class="reveal"><span class="sec-eyebrow">Explore Themes</span>
 <h2>Find the Look That Defines You</h2>
-<p class="sec-sub">30 themes, 4 layouts, light and dark. Preview each design instantly.</p></div>
+<p class="sec-sub">20 featured themes first — Cobalt Glass, Indigo, Cyber Tech, Deep Space and Iridescent Glow lead — with 10 more under Explore More. 4 layouts, light and dark; preview each design instantly.</p></div>
 <div class="theme-tools">
 <input type="search" id="themeSearch" placeholder="Find your ideal design..." aria-label="Find your ideal design">
+<div class="cat-pills" id="catPills" role="group" aria-label="Theme categories"></div>
 <label><input type="checkbox" id="favOnly"> Favourites only</label>
 <button id="randomTheme" class="pill-btn" type="button">Surprise me</button>
 <span id="themeCount" style="color:var(--muted);font-size:13.5px;font-weight:650" aria-live="polite"></span>
 </div>
-<div class="swatches" id="swatches" role="group" aria-label="Colour themes"></div>
+<div class="theme-desc"><button id="prevTheme" class="pill-btn" type="button" aria-label="Previous theme">← Prev</button>
+<span><b id="themeDescName"></b> — <span id="themeDescText"></span></span>
+<button id="nextTheme" class="pill-btn" type="button" aria-label="Next theme">Next →</button></div>
+<div class="studio-grid" id="studioGrid" role="group" aria-label="Theme previews"></div>
+<p style="text-align:center;margin:26px 0 0"><button id="exploreMore" class="btn ghost" type="button" aria-expanded="false">Explore More Themes</button></p>
 <div class="accent-row">
 <label for="accentPick" style="font-weight:700">Custom accent</label>
 <input type="color" id="accentPick" value="#8c5a24" aria-label="Custom accent colour">
@@ -648,22 +691,6 @@ section{padding-top:clamp(48px,6vw,80px)}
 <p><button id="rvApply" class="btn" type="button">Apply corrections</button> <span id="rvMsg" role="status" aria-live="polite"></span></p>
 </details>
 
-<div class="studio" id="studio">
-<div class="studio-head"><div><span class="sec-eyebrow">Explore Themes</span>
-<h3>Personalise Your Portfolio</h3>
-<p>Preview every design with your extracted profile. Changes apply instantly.</p></div>
-<button id="startOver" class="pill-btn" type="button" style="margin-left:auto">Start over</button></div>
-<div class="studio-tools">
-<input type="search" id="studioSearch" placeholder="Find your ideal design..." aria-label="Find your ideal design in the studio">
-<div class="cat-pills" id="catPills" role="group" aria-label="Theme categories"></div>
-<span class="studio-count" id="studioCount" aria-live="polite"></span>
-</div>
-<div class="theme-desc"><button id="prevTheme" class="pill-btn" type="button" aria-label="Previous theme">← Prev</button>
-<span><b id="themeDescName"></b> — <span id="themeDescText"></span></span>
-<button id="nextTheme" class="pill-btn" type="button" aria-label="Next theme">Next →</button>
-<a href="#themes" style="font-weight:700">Back to design gallery</a></div>
-<div class="studio-grid" id="studioGrid" role="group" aria-label="Theme previews with your data"></div>
-</div>
 <h3 style="font-size:22px;margin:26px 0 12px">Preview Portfolio</h3>
 <div class="toolbar">
 <button id="previewBtn" class="btn" type="button">Preview Portfolio</button>
@@ -682,6 +709,7 @@ section{padding-top:clamp(48px,6vw,80px)}
 </div>
 <button id="fullscreen" class="pill-btn" type="button">Fullscreen</button>
 <button id="again" class="pill-btn" type="button">Generate New Portfolio</button>
+<button id="startOver" class="pill-btn" type="button">Start over</button>
 <button id="copyHtml" class="pill-btn" type="button">Copy HTML</button>
 <button id="printBtn" class="pill-btn" type="button">Print</button>
 <select id="zoomSel" aria-label="Preview zoom">
@@ -780,35 +808,35 @@ let portfolio='',busy=false,selectedFile=null,profileName='',previewLight=false;
 
 /* ---------- themes ---------- */
 const THEMES=[
-["cream-gold","Cream Gold","#8c5a24","#7a4f22","#96682e","#F8F1E3","#fffaf0","#33261a","#6f5a44"],
-["midnight-gold","Midnight Gold","#D4AF37","#F5E6C8","#8C6A2F","#0B0B0B","#171410","#F5E6C8","#d8c9a8"],
-["ivory-champagne","Warm Editorial","#C6A477","#F3E7D3","#FFF7EA","#171411","#241e18","#FFF7EA","#d8c9b4"],
-["royal-burgundy","Royal Burgundy","#D5A66F","#E8CFC4","#8E3548","#3B101C","#4d1826","#F7E8E0","#e0c0b4"],
-["emerald-forest","Forest Green × Mint","#D6C18A","#0E6B50","#F4EFE2","#082B22","#0d3d30","#F4EFE2","#c8d8c8"],
-["midnight-silver","Midnight Silver","#AAB7C4","#E5E9EF","#526579","#101820","#1a242f","#E5E9EF","#b8c4d0"],
-["bronze","Bronze","#A66A43","#E6C7A8","#F4E8D8","#211711","#2f2018","#F4E8D8","#d8bfa4"],
-["dusty-rose","Dusty Rose","#9c5f6d","#75505A","#a86a72","#FAF3F1","#fffaf8","#3d272e","#75505A"],
-["deep-purple-lavender","Lavender × Purple","#6d5aa8","#44376B","#8a76b8","#F8F5FF","#ffffff","#44376B","#5d4f86"],
-["midnight-mocha","Midnight Mocha – Ice Cream Edition","#98745C","#D5BBA5","#493329","#121110","#1e1a17","#F5EDE4","#D5BBA5"],
-["powder-blue","Powder Blue","#2f6d8f","#31566E","#3d7d9e","#F1F7FA","#ffffff","#1d3a4d","#31566E"],
-["olive","Olive","#5c6636","#39402A","#6d7740","#F6F0DF","#fffdf4","#2c331f","#525a3a"],
-["royal-blue-white","White × Navy Blue","#55B7E8","#2457A6","#DCE6F2","#0B1F3A","#122c52","#DCE6F2","#a9c0da"],
-["slate-cyan","Slate Cyan","#25C6DA","#526779","#D9E3EA","#17212B","#22303d","#D9E3EA","#aebfcc"],
-["graphite","Graphite","#A6D17B","#63866B","#D5E2D5","#20272A","#2b3438","#D5E2D5","#b4c4b4"],
 ["blue","Cobalt Glass","#77A7FF","#315DCE","#E9EEFF","#142B62","#1d3a7d","#E9EEFF","#b9c8f0"],
 ["indigo","Indigo","#A9B8D8","#6869A8","#DADCF0","#20213D","#2c2d52","#DADCF0","#b4b8d8"],
-["teal-navy","Teal Navy","#44D6C5","#087F8C","#C8E6E8","#082D35","#0d3f4a","#C8E6E8","#9fc8cc"],
-["neon-purple","Neon Purple","#7C3AED","#D8B4FE","#F472B6","#160B2B","#221243","#F3E8FF","#cdb8e8"],
-["cyberpunk","Cyberpunk","#00F5D4","#FF2E93","#F9F871","#100C24","#1a1538","#F0FDFA","#a8c8d8"],
-["terracotta","Terracotta","#9c4a33","#63392D","#a85a40","#F7E9DD","#fff8f0","#4a2a20","#63392D"],
-["charcoal-orange","Charcoal × Orange","#F97316","#FED7AA","#FDBA74","#171717","#242424","#FFF3E0","#d8c4ae"],
-["mustard","Mustard","#D4A72C","#E8D9A9","#78966A","#17291F","#21382a","#F7F0D8","#c8d0ae"],
-["coral","Coral","#087E8B","#c94f45","#b06a4a","#F8F4EF","#ffffff","#173f45","#3d5a5e"],
 ["midnight-cyan","Cyber Tech","#00D6C9","#0B5365","#7CFFCB","#031824","#082a3a","#E0FFFA","#9fd8d4"],
 ["deep-space","Deep Space","#6554F0","#252D60","#00C8FF","#080B20","#12163a","#EEF0FF","#aab4e0"],
+["cosmic-violet","Iridescent Glow","#9B5DE5","#37265B","#00F5D4","#170F2E","#241845","#F3EFFF","#c4b8e8"],
+["cream-gold","Cream Gold","#8c5a24","#7a4f22","#96682e","#F8F1E3","#fffaf0","#33261a","#6f5a44"],
+["midnight-gold","Midnight Gold","#D4AF37","#F5E6C8","#8C6A2F","#0B0B0B","#171410","#F5E6C8","#d8c9a8"],
+["emerald-forest","Forest Green × Mint","#D6C18A","#0E6B50","#F4EFE2","#082B22","#0d3d30","#F4EFE2","#c8d8c8"],
+["deep-purple-lavender","Lavender × Purple","#6d5aa8","#44376B","#8a76b8","#F8F5FF","#ffffff","#44376B","#5d4f86"],
+["royal-burgundy","Royal Burgundy","#D5A66F","#E8CFC4","#8E3548","#3B101C","#4d1826","#F7E8E0","#e0c0b4"],
+["dusty-rose","Dusty Rose","#9c5f6d","#75505A","#a86a72","#FAF3F1","#fffaf8","#3d272e","#75505A"],
+["royal-blue-white","White × Navy Blue","#55B7E8","#2457A6","#DCE6F2","#0B1F3A","#122c52","#DCE6F2","#a9c0da"],
+["olive","Olive","#5c6636","#39402A","#6d7740","#F6F0DF","#fffdf4","#2c331f","#525a3a"],
+["charcoal-orange","Charcoal × Orange","#F97316","#FED7AA","#FDBA74","#171717","#242424","#FFF3E0","#d8c4ae"],
+["ivory-champagne","Warm Editorial","#C6A477","#F3E7D3","#FFF7EA","#171411","#241e18","#FFF7EA","#d8c9b4"],
+["midnight-mocha","Midnight Mocha – Ice Cream Edition","#98745C","#D5BBA5","#493329","#121110","#1e1a17","#F5EDE4","#D5BBA5"],
+["terracotta","Terracotta","#9c4a33","#63392D","#a85a40","#F7E9DD","#fff8f0","#4a2a20","#63392D"],
+["teal-navy","Teal Navy","#44D6C5","#087F8C","#C8E6E8","#082D35","#0d3f4a","#C8E6E8","#9fc8cc"],
+["neon-purple","Neon Purple","#7C3AED","#D8B4FE","#F472B6","#160B2B","#221243","#F3E8FF","#cdb8e8"],
+["coral","Coral","#087E8B","#c94f45","#b06a4a","#F8F4EF","#ffffff","#173f45","#3d5a5e"],
+["midnight-silver","Midnight Silver","#AAB7C4","#E5E9EF","#526579","#101820","#1a242f","#E5E9EF","#b8c4d0"],
+["bronze","Bronze","#A66A43","#E6C7A8","#F4E8D8","#211711","#2f2018","#F4E8D8","#d8bfa4"],
+["powder-blue","Powder Blue","#2f6d8f","#31566E","#3d7d9e","#F1F7FA","#ffffff","#1d3a4d","#31566E"],
+["slate-cyan","Slate Cyan","#25C6DA","#526779","#D9E3EA","#17212B","#22303d","#D9E3EA","#aebfcc"],
+["graphite","Graphite","#A6D17B","#63866B","#D5E2D5","#20272A","#2b3438","#D5E2D5","#b4c4b4"],
+["cyberpunk","Cyberpunk","#00F5D4","#FF2E93","#F9F871","#100C24","#1a1538","#F0FDFA","#a8c8d8"],
+["mustard","Mustard","#D4A72C","#E8D9A9","#78966A","#17291F","#21382a","#F7F0D8","#c8d0ae"],
 ["arctic","Arctic","#1f6a8c","#173D59","#287FA5","#EAF5FA","#ffffff","#173D59","#31566e"],
 ["neon-lime","Neon Lime","#A3FF12","#3B6633","#E3FF9B","#101810","#1a2618","#F2FFE0","#b8d8a8"],
-["cosmic-violet","Iridescent Glow","#9B5DE5","#37265B","#00F5D4","#170F2E","#241845","#F3EFFF","#c4b8e8"],
 ["digital-red","Digital Red","#F04452","#57313C","#FFB4A2","#15151B","#22222c","#FFF0EC","#d8b8b0"]];
 const LAYOUTS=[["modern","Modern"],["minimal","Minimal"],["bento","Bento Grid"],["editorial","Editorial"]];
 const thumbBars={
@@ -820,12 +848,6 @@ const thumbBars={
 function fillThemeSelect(sel){sel.innerHTML=THEMES.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('');}
 fillThemeSelect($('theme'));fillThemeSelect($('theme2'));
 let favs=[];try{favs=JSON.parse(localStorage.getItem('w2h-fav-themes')||'[]')}catch(e){}
-$('swatches').innerHTML=THEMES.map(t=>
- '<div style="position:relative"><button type="button" class="fav" data-fav="'+t[0]+'" aria-pressed="'+(favs.includes(t[0]))+'" aria-label="Favourite '+t[1]+'" title="Favourite">♥</button>'
- +'<button type="button" class="swatch" data-theme="'+t[0]+'" style="width:100%;height:100%" aria-pressed="false" aria-label="Select '+t[1]+' theme">'
- +'<span class="preview" style="background:linear-gradient(135deg,'+t[5]+','+t[6]+')"><i></i><i></i><em style="background:linear-gradient(90deg,'+t[2]+','+t[3]+')"></em></span>'
- +'<b>'+t[1]+'</b><small>Light + dark included</small>'
- +'<span class="dots"><i style="background:'+t[2]+'"></i><i style="background:'+t[3]+'"></i><i style="background:'+t[4]+'"></i></span></button></div>').join('');
 $('layoutBtns').innerHTML=LAYOUTS.map(l=>
  '<button type="button" class="layout-btn" data-layout="'+l[0]+'" aria-pressed="false" aria-label="Select '+l[1]+' layout">'
  +'<span class="thumb">'+thumbBars[l[0]]+'</span><b>'+l[1]+'</b></button>').join('');
@@ -839,7 +861,6 @@ function skinMock(t){
 function setTheme(v){
  const t=THEMES.find(x=>x[0]===v)||THEMES[0];
  $('theme').value=t[0];$('theme2').value=t[0];skinMock(t);
- document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===t[0]?'true':'false'));
  applyChoice();syncStudioSelection();
 }
 function setLayout(v){
@@ -847,7 +868,6 @@ function setLayout(v){
  document.querySelectorAll('.layout-btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layout===v?'true':'false'));
  applyChoice();syncStudioSelection();
 }
-document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));
 document.querySelectorAll('.layout-btn').forEach(b=>b.onclick=()=>setLayout(b.dataset.layout));
 $('theme').onchange=e=>setTheme(e.target.value);
 $('theme2').onchange=e=>setTheme(e.target.value);
@@ -879,70 +899,108 @@ $('previewMode').onclick=()=>{
 
 /* ---------- theme categories, descriptions, style studio ---------- */
 const THEME_META={
- "cream-gold":{c:["Minimal", "Professional", "Creative"],d:"Signature light look: bright warm cream and ivory with beige, taupe and soft gold-brown, serif headings and arch shapes, plus a warm dark-brown variant."},
- "midnight-gold":{c:["Professional", "Creative", "Dark"],d:"Black Gold palette as the signature dark look: black with champagne gold, serif headings, an arch photo frame and gold buttons, plus an ivory light variant."},
- "ivory-champagne":{c:["Minimal", "Professional", "Dark"],d:"Champagne palette: warm brown-black and cream editorial arch elegance."},
- "royal-burgundy":{c:["Professional", "Creative", "Dark"],d:"Royal Burgundy palette: deep wine, blush cream and antique gold."},
- "emerald-forest":{c:["Professional", "Creative", "Dark"],d:"Emerald palette: deep emerald green with champagne gold and mint light."},
- "midnight-silver":{c:["Minimal", "Professional", "Dark"],d:"Midnight Silver palette: ink navy, silver type and slate accents."},
- "bronze":{c:["Professional", "Creative", "Dark"],d:"Bronze palette: espresso brown, brushed bronze and warm cream."},
- "dusty-rose":{c:["Minimal", "Creative"],d:"Dusty Rose palette: blush pink and beige softness with plum-brown type."},
- "deep-purple-lavender":{c:["Creative", "Minimal"],d:"Lavender palette: pearl lavender wash, white glass cards and deep violet type."},
- "midnight-mocha":{c:["Creative", "Dark"],d:"Mocha palette: cream and midnight-black sections, chocolate buttons and latte tones — an ice-cream parlour at midnight."},
- "powder-blue":{c:["Minimal", "Professional"],d:"Powder Blue palette: pale sky, white cards and deep sea-blue type."},
- "olive":{c:["Minimal", "Professional", "Creative"],d:"Olive palette: warm ivory, olive green and champagne beige."},
- "royal-blue-white":{c:["Professional", "Minimal", "Dark"],d:"Navy palette: deep navy and white, crisp as a pressed shirt, with sky accents."},
- "slate-cyan":{c:["Minimal", "Professional", "Dark"],d:"Slate Cyan palette: slate grey-blue lit by a bright cyan line."},
- "graphite":{c:["Developer", "Creative", "Dark"],d:"Graphite palette: graphite green-grey with fresh lime light."},
  "blue":{c:["Professional", "Developer", "Dark"],d:"Cobalt palette: cobalt blue glass cubes and waves over deep blue."},
  "indigo":{c:["Developer", "Professional", "Dark"],d:"Indigo palette: indigo night with silver-lavender accents."},
- "teal-navy":{c:["Developer", "Professional", "Dark"],d:"Teal Navy palette: deep teal-navy with bright aqua light."},
- "neon-purple":{c:["Creative", "Dark"],d:"Neon Purple palette: ultraviolet violet with neon pink edges."},
- "cyberpunk":{c:["Developer", "Creative", "Dark"],d:"Cyberpunk palette: midnight violet, neon cyan, hot pink and signal yellow."},
- "terracotta":{c:["Creative", "Minimal"],d:"Terracotta palette: warm clay, sand and deep cocoa type."},
- "charcoal-orange":{c:["Minimal", "Creative", "Dark"],d:"Orange palette: charcoal, off-white and one confident orange sunburst (Solar Energy merged in)."},
- "mustard":{c:["Creative", "Dark"],d:"Mustard palette: forest green-black with mustard gold and sage."},
- "coral":{c:["Creative", "Minimal"],d:"Coral palette: warm white, deep teal and coral pop."},
  "midnight-cyan":{c:["Developer", "Dark"],d:"Cyber Teal palette: deep-sea black, cyber teal circuit energy and mint light (Emerald AI merged in)."},
  "deep-space":{c:["Developer", "Creative", "Dark"],d:"Deep Space palette: near-black indigo, violet nebula and cyan starlight."},
+ "cosmic-violet":{c:["Creative", "Dark"],d:"Cosmic Violet palette: iridescent violet bubbles with cyan glow."},
+ "cream-gold":{c:["Minimal", "Professional", "Creative"],d:"Signature light look: bright warm cream and ivory with beige, taupe and soft gold-brown, serif headings and arch shapes, plus a warm dark-brown variant."},
+ "midnight-gold":{c:["Professional", "Creative", "Dark"],d:"Black Gold palette as the signature dark look: black with champagne gold, serif headings, an arch photo frame and gold buttons, plus an ivory light variant."},
+ "emerald-forest":{c:["Professional", "Creative", "Dark"],d:"Emerald palette: deep emerald green with champagne gold and mint light."},
+ "deep-purple-lavender":{c:["Creative", "Minimal"],d:"Lavender palette: pearl lavender wash, white glass cards and deep violet type."},
+ "royal-burgundy":{c:["Professional", "Creative", "Dark"],d:"Royal Burgundy palette: deep wine, blush cream and antique gold."},
+ "dusty-rose":{c:["Minimal", "Creative"],d:"Dusty Rose palette: blush pink and beige softness with plum-brown type."},
+ "royal-blue-white":{c:["Professional", "Minimal", "Dark"],d:"Navy palette: deep navy and white, crisp as a pressed shirt, with sky accents."},
+ "olive":{c:["Minimal", "Professional", "Creative"],d:"Olive palette: warm ivory, olive green and champagne beige."},
+ "charcoal-orange":{c:["Minimal", "Creative", "Dark"],d:"Orange palette: charcoal, off-white and one confident orange sunburst (Solar Energy merged in)."},
+ "ivory-champagne":{c:["Minimal", "Professional", "Dark"],d:"Champagne palette: warm brown-black and cream editorial arch elegance."},
+ "midnight-mocha":{c:["Creative", "Dark"],d:"Mocha palette: cream and midnight-black sections, chocolate buttons and latte tones — an ice-cream parlour at midnight."},
+ "terracotta":{c:["Creative", "Minimal"],d:"Terracotta palette: warm clay, sand and deep cocoa type."},
+ "teal-navy":{c:["Developer", "Professional", "Dark"],d:"Teal Navy palette: deep teal-navy with bright aqua light."},
+ "neon-purple":{c:["Creative", "Dark"],d:"Neon Purple palette: ultraviolet violet with neon pink edges."},
+ "coral":{c:["Creative", "Minimal"],d:"Coral palette: warm white, deep teal and coral pop."},
+ "midnight-silver":{c:["Minimal", "Professional", "Dark"],d:"Midnight Silver palette: ink navy, silver type and slate accents."},
+ "bronze":{c:["Professional", "Creative", "Dark"],d:"Bronze palette: espresso brown, brushed bronze and warm cream."},
+ "powder-blue":{c:["Minimal", "Professional"],d:"Powder Blue palette: pale sky, white cards and deep sea-blue type."},
+ "slate-cyan":{c:["Minimal", "Professional", "Dark"],d:"Slate Cyan palette: slate grey-blue lit by a bright cyan line."},
+ "graphite":{c:["Developer", "Creative", "Dark"],d:"Graphite palette: graphite green-grey with fresh lime light."},
+ "cyberpunk":{c:["Developer", "Creative", "Dark"],d:"Cyberpunk palette: midnight violet, neon cyan, hot pink and signal yellow."},
+ "mustard":{c:["Creative", "Dark"],d:"Mustard palette: forest green-black with mustard gold and sage."},
  "arctic":{c:["Minimal", "Professional"],d:"Arctic palette: ice white, glacier blue and deep arctic navy type."},
  "neon-lime":{c:["Developer", "Creative", "Dark"],d:"Neon Lime palette: black-green with electric lime signal light."},
- "cosmic-violet":{c:["Creative", "Dark"],d:"Cosmic Violet palette: iridescent violet bubbles with cyan glow."},
  "digital-red":{c:["Creative", "Dark"],d:"Digital Red palette: charcoal black, signal red and peach light."}};
+const THEME_MOTIF={"cream-gold":"archcream","midnight-gold":"archgold","ivory-champagne":"sandstone","royal-burgundy":"floral","emerald-forest":"leaves","midnight-silver":"mountain","bronze":"rings","dusty-rose":"circle","deep-purple-lavender":"blob","midnight-mocha":"arch","powder-blue":"circle","olive":"leaves","royal-blue-white":"arch","slate-cyan":"mountain","graphite":"circuit","blue":"glass","indigo":"geometric","teal-navy":"leaves","neon-purple":"blob","cyberpunk":"circuit","terracotta":"sandstone","charcoal-orange":"solar","mustard":"solar","coral":"circle","midnight-cyan":"circuit","deep-space":"aurora","arctic":"geometric","neon-lime":"circuit","cosmic-violet":"bubbles","digital-red":"geometric"};
+const MOTIF_SHAPES={
+ arch:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 36V20a12 12 0 0 1 24 0v16"/><path d="M15 36V21a5 5 0 0 1 10 0v15"/></svg>',
+ archcream:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 36V20a12 12 0 0 1 24 0v16"/><path d="M4 10l1.6 4L10 15.6 5.6 17 4 21 2.4 17 0 15.6 4.4 14Z" fill="currentColor" stroke="none"/></svg>',
+ archgold:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 36V19a10 10 0 0 1 20 0v17"/><circle cx="20" cy="9" r="3.4" fill="currentColor" stroke="none"/></svg>',
+ sandstone:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 36V24a14 14 0 0 1 28 0v12"/><path d="M13 36V25a7 7 0 0 1 14 0v11"/></svg>',
+ floral:'<svg width="34" height="34" viewBox="0 0 40 40" fill="currentColor"><ellipse cx="20" cy="10" rx="6" ry="9" opacity=".75"/><ellipse cx="30" cy="20" rx="9" ry="6" opacity=".55"/><ellipse cx="20" cy="30" rx="6" ry="9" opacity=".75"/><ellipse cx="10" cy="20" rx="9" ry="6" opacity=".55"/><circle cx="20" cy="20" r="4.5"/></svg>',
+ leaves:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M28 4c6 8 5 18-2 26C20 22 21 12 28 4Z"/><path d="M26 8v20"/></svg>',
+ mountain:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 34 14 14l6 8 6-12 12 24Z"/><circle cx="32" cy="7" r="3" fill="currentColor" stroke="none"/></svg>',
+ rings:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="9" opacity=".65"/><circle cx="20" cy="20" r="3.5" fill="currentColor" stroke="none"/></svg>',
+ circle:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="8" opacity=".6"/></svg>',
+ blob:'<svg width="34" height="34" viewBox="0 0 40 40" fill="currentColor"><path d="M21 3c9 0 16 7 16 16s-6 17-15 18S4 31 3 22 12 3 21 3Z" opacity=".8"/></svg>',
+ circuit:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 10h14l5 5h13M4 26h10l5 5h17"/><circle cx="4" cy="10" r="2.6" fill="currentColor" stroke="none"/><circle cx="36" cy="15" r="2.6" fill="currentColor" stroke="none"/><circle cx="4" cy="26" r="2.6" fill="currentColor" stroke="none"/><rect x="15" y="15" width="10" height="10" rx="2"/></svg>',
+ glass:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 3l14 8v16l-14 8-14-8V11Z"/><path d="M20 3v16l14 8M20 19L6 27"/></svg>',
+ geometric:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 4l13 8v16l-13 8-13-8V12Z"/><path d="M20 13l6 4v8l-6 4-6-4v-8Z" opacity=".65"/></svg>',
+ solar:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="20" cy="20" r="8"/><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5 32 32M32 8l-3.5 3.5M11.5 28.5 8 32"/></svg>',
+ aurora:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 32c8-13 17-4 24-13 5-6 10-6 12-3v20H2Z"/><circle cx="31" cy="7" r="2.8" fill="currentColor" stroke="none"/></svg>',
+ bubbles:'<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="17" cy="21" r="12"/><circle cx="30" cy="10" r="6" opacity=".7"/><circle cx="8" cy="33" r="5" opacity=".55"/></svg>'};
 const CATS=["All","Minimal","Professional","Creative","Developer","Dark"];
-let profileData=null,isSample=false,studioCat="All";
+let profileData=null,isSample=false,studioCat="All",showAllThemes=false;
+const FEATURED_COUNT=20;
 function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('catPills').innerHTML=CATS.map(c=>'<button type="button" data-cat="'+c+'" aria-pressed="'+(c==="All")+'">'+c+'</button>').join('');
 document.querySelectorAll('#catPills button').forEach(b=>b.onclick=()=>{
  studioCat=b.dataset.cat;
  document.querySelectorAll('#catPills button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
  renderStudio();});
-$('studioSearch').oninput=renderStudio;
+$('themeSearch').oninput=renderStudio;$('favOnly').onchange=renderStudio;
+$('exploreMore').onclick=()=>{showAllThemes=!showAllThemes;renderStudio();};
 function renderStudio(){
  const p=profileData||{};
  const name=p.name||'Your Name',head=p.headline||'Your headline';
  const skills=(p.skills||[]).slice(0,3);
- const q=($('studioSearch').value||'').trim().toLowerCase();
+ const q=($('themeSearch').value||'').trim().toLowerCase(),favOnly=$('favOnly').checked;
+ const filtering=!!q||studioCat!=="All"||favOnly;
  let shown=0;
- $('studioGrid').innerHTML=THEMES.filter(t=>{
+ const matched=THEMES.filter(t=>{
    const meta=THEME_META[t[0]]||{c:[],d:''};
    const hit=(!q||t[1].toLowerCase().includes(q)||meta.d.toLowerCase().includes(q))
-     &&(studioCat==="All"||meta.c.includes(studioCat));
+     &&(studioCat==="All"||meta.c.includes(studioCat))&&(!favOnly||favs.includes(t[0]));
    if(hit)shown++;return hit;
- }).map(t=>{
+ });
+ const visible=(!filtering&&!showAllThemes)?matched.slice(0,FEATURED_COUNT):matched;
+ $('studioGrid').innerHTML=visible.map(t=>{
    const meta=THEME_META[t[0]]||{c:[],d:''};
    const chips=skills.map(s=>'<span style="color:'+t[7]+';border-color:'+t[2]+'">'+escHtml(s)+'</span>').join('');
-   return '<button type="button" class="studio-card" data-studio-theme="'+t[0]+'" aria-pressed="'+($('theme').value===t[0])+'" aria-label="Use '+escHtml(t[1])+' theme">'
+   const shape=MOTIF_SHAPES[THEME_MOTIF[t[0]]]||MOTIF_SHAPES.arch;
+   const idRaw=meta.d.split(':').slice(1).join(':').trim().split('.')[0];
+   const identity=escHtml(idRaw.charAt(0).toUpperCase()+idRaw.slice(1));
+   return '<div style="position:relative"><button type="button" class="fav" data-fav="'+t[0]+'" aria-pressed="'+(favs.includes(t[0]))+'" aria-label="Favourite '+escHtml(t[1])+'" title="Favourite">♥</button>'
+    +'<button type="button" class="studio-card" data-studio-theme="'+t[0]+'" aria-pressed="'+($('theme').value===t[0])+'" aria-label="Use '+escHtml(t[1])+' theme">'
     +'<span class="studio-mock" style="background:linear-gradient(150deg,'+t[5]+','+t[6]+');display:block">'
+    +'<span class="sm-motif" aria-hidden="true" style="color:'+t[2]+'">'+shape+'</span>'
     +'<span class="sm-eyebrow" style="color:'+t[2]+'">Hello, I&rsquo;m</span>'
     +'<span class="sm-name" style="color:'+t[7]+';display:block">'+escHtml(name)+'</span>'
-    +'<span class="sm-head" style="background:linear-gradient(90deg,'+t[2]+','+t[3]+');-webkit-background-clip:text;background-clip:text;color:transparent">'+escHtml(head)+'</span>'
+    +'<span class="sm-head" style="color:'+t[7]+';border-bottom:3px solid '+t[2]+';padding-bottom:2px">'+escHtml(head)+'</span>'
     +(chips?'<span class="sm-chips">'+chips+'</span>':'')
-    +'</span><span class="studio-meta"><span><b>'+escHtml(t[1])+'</b><small>'+escHtml(meta.c.join(' · '))+'</small></span>'
-    +'<span class="dots"><i style="background:'+t[2]+'"></i><i style="background:'+t[3]+'"></i><i style="background:'+t[4]+'"></i></span></span></button>';
+    +'</span><span class="studio-meta"><span><b>'+escHtml(t[1])+'</b><small>'+escHtml(meta.c.join(' · '))+'</small><small class="studio-identity">'+identity+'</small></span>'
+    +'<span class="dots"><i style="background:'+t[2]+'"></i><i style="background:'+t[3]+'"></i><i style="background:'+t[4]+'"></i></span></span></button></div>';
  }).join('')||'<p style="color:var(--muted)">No themes match that search.</p>';
- $('studioCount').textContent=shown+' of 30 themes';
+ $('themeCount').textContent=filtering?(shown+' of 30 themes')
+   :(showAllThemes?'30 of 30 themes':'20 featured of 30 themes');
+ const em=$('exploreMore');
+ em.style.display=filtering?'none':'';
+ em.textContent=showAllThemes?'Show Fewer Themes':'Explore More Themes (10 more)';
+ em.setAttribute('aria-expanded',showAllThemes?'true':'false');
  document.querySelectorAll('[data-studio-theme]').forEach(b=>b.onclick=()=>setTheme(b.dataset.studioTheme));
+ document.querySelectorAll('.fav').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.fav;
+  favs=favs.includes(v)?favs.filter(x=>x!==v):[...favs,v];
+  try{localStorage.setItem('w2h-fav-themes',JSON.stringify(favs))}catch(e){}
+  renderStudio();toast(favs.includes(v)?'Added to favourites':'Removed from favourites');});
 }
 function syncStudioSelection(){
  const t=THEMES.find(x=>x[0]===$('theme').value)||THEMES[0];
@@ -968,6 +1026,8 @@ $('stickyDownload').onclick=()=>$('download').click();
 $('previewBtn').onclick=()=>$('frameWrap').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
 $('saveTheme').onclick=()=>{const v=$('theme').value;if(!favs.includes(v)){favs.push(v);try{localStorage.setItem('w2h-fav-themes',JSON.stringify(favs))}catch(e){}}toast('Theme saved');};
 $('stickyOpen').onclick=()=>$('open').click();
+
+renderStudio();syncStudioSelection();
 
 /* ---------- honest processing modal ---------- */
 function setStage(n,state,detail){
@@ -1181,24 +1241,10 @@ let toastTimer=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
 
-/* theme search / favourites / random */
-function filterThemes(){
- const q=$('themeSearch').value.trim().toLowerCase(),favOnly=$('favOnly').checked;let shown=0;
- document.querySelectorAll('#swatches > div').forEach(w=>{
-  const b=w.querySelector('.swatch'),t=THEMES.find(x=>x[0]===b.dataset.theme);
-  const hit=(!q||t[1].toLowerCase().includes(q))&&(!favOnly||favs.includes(t[0]));
-  w.style.display=hit?'':'none';if(hit)shown++;});
- $('themeCount').textContent=shown+' of 30 themes';}
-$('themeSearch').oninput=filterThemes;$('favOnly').onchange=filterThemes;
-document.querySelectorAll('.fav').forEach(b=>b.onclick=()=>{
- const v=b.dataset.fav;
- favs=favs.includes(v)?favs.filter(x=>x!==v):[...favs,v];
- b.setAttribute('aria-pressed',favs.includes(v));
- try{localStorage.setItem('w2h-fav-themes',JSON.stringify(favs))}catch(e){}
- filterThemes();toast(favs.includes(v)?'Added to favourites':'Removed from favourites');});
+/* surprise theme */
 function randomTheme(){const t=THEMES[Math.floor(Math.random()*THEMES.length)];
  setTheme(t[0]);toast('Theme: '+t[1]);}
-$('randomTheme').onclick=randomTheme;filterThemes();
+$('randomTheme').onclick=randomTheme;
 
 /* custom accent + density + section visibility (injected into preview AND download) */
 let customAccent='';

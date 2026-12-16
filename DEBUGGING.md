@@ -145,4 +145,18 @@ python -m unittest discover -s tests -v
 - Latency (local, median): PDF extract 1.46ms, parse 0.58ms, render
   0.58ms, all 120 theme/layout renders 113.8ms, API generate e2e
   4.59ms. Landing 116KB served in 1.7ms locally.
-- Full suite: 1238 tests, all passing (discover, ~1.9s).
+- Full suite: 1242 tests, all passing (discover, ~1.9s).
+
+## Featured themes + merged gallery (17 Dec 2026, local)
+- All 30 themes preserved. Landing gallery order: top 20 featured first
+  (Cobalt Glass, Indigo, Cyber Tech, Deep Space, Iridescent Glow lead),
+  remaining 10 behind "Explore More Themes (10 more)" / "Show Fewer".
+- Duplicate style sections merged: removed the simple swatch grid and the
+  post-generation studio theme picker; one "Find the Look That Defines
+  You" gallery now holds search, category pills, favourites filter,
+  surprise-me, prev/next + description, identity-preview cards (motif
+  shape, palette dots, identity line, own name/headline/skills after
+  generation), layout chooser, custom accent and personalise controls.
+  Search/category/favourites filter across all 30 themes.
+- Tests: tests/test_featured_themes_merged_gallery.py (4 tests); full
+  suite 1242 tests passing.
