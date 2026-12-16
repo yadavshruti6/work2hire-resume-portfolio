@@ -710,7 +710,7 @@ html[data-mode="light"] .dark-band{background:linear-gradient(160deg,#16306e,#0a
 <div class="proj-img-panel" id="projImgPanel" hidden>
 <div class="proj-img-head"><div><span class="sec-eyebrow">YOUR PROJECTS HAVE NOTHING TO HIDE.</span>
 <h3>Screenshots speak louder than descriptions.</h3>
-<p>Give your projects the visual treatment they deserve. Add real screenshots to replace the default covers and let visitors see what you've actually built. JPG, PNG or WebP · Up to 1.5 MB each · 6 MB total. Images are embedded in the downloaded portfolio, as supported by the implementation.</p></div>
+<p>Give your projects the visual treatment they deserve. Every project already gets its own auto-generated, project-specific visual by default — add a real screenshot anytime to replace it and show what you've actually built. JPG, PNG or WebP · Up to 1.5 MB each · 6 MB total. Images are embedded in the downloaded portfolio, as supported by the implementation.</p></div>
 <span class="proj-img-count" id="projImgCount" aria-live="polite"></span></div>
 <div class="proj-img-list" id="projImgList"></div>
 <p class="proj-img-msg" id="projImgMsg" role="status" aria-live="polite"></p>
@@ -1259,12 +1259,12 @@ function renderProjImgPanel(){
   const thumb=document.createElement('div');thumb.className='proj-img-thumb';
   if(has){const img=document.createElement('img');img.src=projImgData[i];
    img.alt=title+' project image preview';thumb.appendChild(img);}
-  else thumb.textContent='No image yet';
+  else thumb.textContent='Auto visual';
   const info=document.createElement('div');info.className='proj-img-info';
   const b=document.createElement('b');b.className='proj-img-title';b.textContent=title;
   const st=document.createElement('span');st.className='proj-img-status';
   st.textContent=has?('Your project image added · '+projImgMeta[i].name+' · '+fmtSize(projImgMeta[i].size))
-                     :'No image yet — Illustration cover — ready for your own work.';
+                     :'Auto-generated project visual is live — add your own screenshot anytime to replace it.';
   info.append(b,st);
   const controls=document.createElement('div');controls.className='proj-img-controls';
   const input=document.createElement('input');

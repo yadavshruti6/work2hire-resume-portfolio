@@ -60,7 +60,7 @@ class PremiumCopy20261217(unittest.TestCase):
             "Copy Portfolio HTML", "Print", "Show what matters.",
             "YOUR PROJECTS HAVE NOTHING TO HIDE.",
             "Screenshots speak louder than descriptions.",
-            "Add a Screenshot", "No image yet",
+            "Add a Screenshot", "Auto-generated project visual is live",
             "NOT JUST ANOTHER PRETTY WEBSITE.",
             "Serious functionality. Seriously good design.",
             "Your Style, Your Signature.", "Your Story, Without the Clutter.",

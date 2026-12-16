@@ -1,7 +1,7 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5039%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5048%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5039 tests) | Stdlib, runs anywhere with no setup |
+| Tests | `unittest` (5048 tests) | Stdlib, runs anywhere with no setup |
 
 The assessment brief recommends React + Vite + Tailwind, Flask, PyMuPDF
 and Pydantic; see the honest-deviation note at the end of this README for
@@ -162,9 +162,20 @@ external images, works offline in the download, light and dark.
 - **Real project imagery (opt-in)** — GitHub enrichment reads only
   repositories linked in the resume (or a URL you paste), embeds actual
   README screenshots (badged "Real GitHub screenshot") and live-demo
-  links, within a 2.5 MB total image budget. Without a screenshot, a
-  clean gradient cover badged "Illustration" is shown — never a fake
-  screenshot.
+  links, within a 2.5 MB total image budget.
+- **Auto-generated project visuals (default for every project)** — each
+  project automatically gets its own project-specific dashboard visual,
+  generated at render time from its name, description and tech stack
+  (e.g. an agriculture project gets crop-analytics / irrigation /
+  weather / IoT-telemetry / AI-prediction panels; an attendance system
+  gets a face-recognition dashboard; a Kanban app gets a task board).
+  21 domain styles, seeded so every project's chart shapes and hue are
+  unique yet deterministic, embedded inline as SVG — no external image
+  service, no API key, works offline in the preview and in the
+  downloaded standalone HTML. Uploaded screenshots and real GitHub
+  screenshots override the generated visual, which stays honestly
+  badged "Illustration" — never presented as a real screenshot, and
+  with no invented statistics or claims.
 - **Tech-specific skill badges** — skills render with recognizable
   original inline-SVG badges (cyan React atom, black Next.js circle,
   green Node.js hexagon, MongoDB leaf, AWS wordmark with orange smile
@@ -232,7 +243,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5039 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5048 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -431,7 +442,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5039 tests), and documentation (this README, real screenshots, sample
+5048 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)

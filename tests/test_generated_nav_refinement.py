@@ -125,7 +125,7 @@ class AchievementsAndProjects(unittest.TestCase):
             self.assertIn(kind, h)
         self.assertRegex(h, r"cover-v[0-3]")
         # tech chips deduped: React once on the dashboard card
-        card = h.split("Analytics Dashboard")[1].split("</article>")[0]
+        card = h.split("<h3>Analytics Dashboard</h3>")[1].split("</article>")[0]
         self.assertEqual(card.count(">React</span>"), 1)
         self.assertIn('href="https://example.com/demo" target="_blank"', h)
 

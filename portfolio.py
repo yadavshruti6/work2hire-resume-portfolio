@@ -668,54 +668,191 @@ def _stats_band(p):
 
 def _project_kind(text):
     """Classify a project by whole words/phrases only, so "Dashboard"
-    is not kanban (board) and "Domain"/"Email" are not AI."""
+    is not kanban (board) and "Domain"/"Email" are not AI. Domain rules
+    run before generic ones, so an agriculture AI project is agri (not
+    ai) and a face-recognition attendance system is vision."""
     x = " " + re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()) + " "
     words = set(x.split())
-    rules = [(("agri", "agrisense", "farm", "crop", "plant", "soil", "leaf"), "agri"),
-    (("attendance", "face", "biometric", "recognition"), "vision"),
-    (("trello", "trelloban", "kanban", "task", "board", "todo", "project manager"), "kanban"),
-    (("shop", "cart", "commerce", "store", "food", "restaurant", "delivery"), "commerce"),
-    (("chat", "chatbot", "message", "social", "forum"), "chat"),
-    (("dashboard", "analytics", "chart", "data", "metric", "finance", "expense", "bank", "banking"), "dashboard"),
+    if any((" " + k + " ") in x for k in
+           ("machine learning", "deep learning", "neural network")):
+        return "ai"
+    rules = [(("agri", "agrisense", "agriculture", "farm", "farming", "crop", "plant", "soil", "leaf", "irrigation", "harvest"), "agri"),
+    (("attendance", "face", "facial", "biometric", "recognition"), "vision"),
+    (("trello", "trelloban", "kanban", "task", "board", "todo", "project manager", "workflow"), "kanban"),
+    (("iot", "sensor", "sensors", "smart home", "arduino", "raspberry", "embedded", "telemetry"), "iot"),
+    (("security", "cyber", "encryption", "authentication", "fraud", "password manager"), "security"),
+    (("travel", "hotel", "flight", "booking", "trip", "tourism"), "travel"),
+    (("music", "audio", "song", "playlist", "podcast"), "music"),
+    (("video", "streaming", "movie", "movies", "cinema"), "video"),
+    (("game", "gaming", "chess", "snake", "puzzle"), "game"),
+    (("blockchain", "crypto", "nft", "web3", "ethereum"), "blockchain"),
+    (("shop", "cart", "commerce", "store", "food", "restaurant", "delivery", "ecommerce"), "commerce"),
+    (("chat", "chatbot", "message", "messaging", "social", "forum"), "chat"),
     (("mobile", "android", "ios", "flutter", "react native"), "mobile"),
-    (("health", "medical", "hospital", "fitness"), "health"),
-    (("learn", "education", "course", "quiz", "school", "student"), "education"),
-    (("api", "backend", "server", "microservice", "database"), "backend"),
-    (("ai", "ml", "machine learning", "vision", "model", "nlp"), "ai")]
+    (("health", "medical", "hospital", "fitness", "patient", "clinic"), "health"),
+    (("learn", "learning", "education", "course", "quiz", "school", "student", "classroom"), "education"),
+    (("devops", "kubernetes", "deployment", "cloud", "ci cd", "infrastructure"), "devops"),
+    (("dashboard", "analytics", "chart", "data", "metric", "metrics", "finance", "expense", "bank", "banking", "stock", "trading"), "dashboard"),
+    (("api", "backend", "server", "microservice", "microservices", "database"), "backend"),
+    (("ai", "ml", "machine learning", "vision", "model", "nlp", "prediction", "predictive"), "ai"),
+    (("weather", "forecast", "climate"), "weather")]
     for keys, kind in rules:
         for k in keys:
             if (" " + k + " ") in x if " " in k else k in words:
                 return kind
     return "web"
 
+
+# Domain presentation for the auto-generated project visual: a dashboard
+# label plus three KPI panel labels. Labels only — never invented numbers,
+# statistics or claims about the project.
+_PROJECT_VISUAL_LABELS = {
+    "agri": ("Crop analytics", ("Crop health", "Irrigation", "Weather"), "IoT telemetry \u00b7 AI prediction"),
+    "vision": ("Face recognition", ("Attendance", "Face scan", "Records"), "Live verification"),
+    "kanban": ("Task board", ("To do", "In progress", "Done"), "Team workflow"),
+    "iot": ("IoT monitoring", ("Devices", "Sensors", "Alerts"), "Live telemetry"),
+    "security": ("Security console", ("Access", "Threats", "Audit"), "Protection status"),
+    "travel": ("Travel planner", ("Trips", "Bookings", "Explore"), "Journey overview"),
+    "music": ("Music player", ("Tracks", "Playlists", "Queue"), "Now playing"),
+    "video": ("Video streaming", ("Library", "Player", "Queue"), "Watch overview"),
+    "game": ("Game interface", ("Levels", "Players", "Progress"), "Game overview"),
+    "blockchain": ("Web3 dashboard", ("Wallet", "Blocks", "Transactions"), "Chain activity"),
+    "commerce": ("Storefront", ("Orders", "Products", "Cart"), "Sales overview"),
+    "chat": ("Messaging", ("Chats", "Messages", "Community"), "Conversation activity"),
+    "mobile": ("Mobile app", ("Screens", "Activity", "Settings"), "App overview"),
+    "health": ("Health dashboard", ("Vitals", "Activity", "Records"), "Wellness overview"),
+    "education": ("Learning platform", ("Courses", "Lessons", "Progress"), "Learning overview"),
+    "devops": ("Cloud console", ("Deploys", "Services", "Pipelines"), "System status"),
+    "dashboard": ("Analytics", ("Overview", "Trends", "Reports"), "Insights"),
+    "backend": ("API console", ("Requests", "Services", "Database"), "System activity"),
+    "ai": ("AI workspace", ("Models", "Predictions", "Data"), "Model activity"),
+    "weather": ("Weather insights", ("Forecast", "Rain", "Wind"), "Conditions"),
+    "web": ("Web application", ("Pages", "Performance", "Content"), "Site overview"),
+}
+
+
 def _project_cover_art(title, tech="", details=None):
-    """Rich original AI-style SVG cover per project type; offline, theme-aware."""
-    kind=_project_kind(" ".join([title,tech]+list(details or [])))
-    uid=re.sub(r"[^a-z0-9]","",title.lower())[:18] or "project"
+    """Auto-generated, project-specific dashboard visual for EVERY project.
+
+    Generated procedurally at render time from the project's own name,
+    description and tech stack — no external image service, no network,
+    no API key — and embedded inline as SVG, so it is the default cover
+    in the live preview and survives in the downloaded standalone HTML
+    offline. A user-uploaded screenshot or a real GitHub screenshot still
+    overrides it; the visual is honestly badged "Illustration" in the
+    card and never presented as a real screenshot. The seed (title +
+    tech + details) makes chart shapes, bars and hue variant unique per
+    project while staying deterministic across renders/themes.
+    """
+    # Classify on name + description first (domain truth); tech stack is
+    # only a fallback hint, so e.g. a web app built with Docker does not
+    # get a DevOps visual and AgriSense-AI stays agriculture, not "AI".
+    kind = _project_kind(" ".join([title] + list(details or [])))
+    if kind == "web" and tech:
+        kind = _project_kind(tech)
     import hashlib as _hl
-    _digest=_hl.md5((title+"|"+tech).encode()).hexdigest()
-    uid=f"{kind}-{uid}-{_digest[:5]}"
-    variant=int(_digest[:2],16)%4
-    scenes={
- "agri":'<circle cx="258" cy="48" r="26" fill="var(--a2)"/><path d="M0 150Q80 112 160 142T320 132v68H0Z" fill="var(--a3)" opacity=".55"/><path d="M0 172q90-34 180-8t140-4v40H0Z" fill="var(--a1)" opacity=".45"/><path d="M160 158c0-42 4-72 0-104" stroke="var(--text)" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M160 92c-34 4-54-16-58-44 34-2 54 16 58 44Zm0-24c30-12 42-34 40-60-30 8-42 30-40 60Z" fill="var(--a2)"/><g stroke="var(--text)" stroke-opacity=".45" stroke-width="3"><path d="M28 188l58-34M92 196l54-38M196 196l48-40M252 190l44-32"/></g><rect x="24" y="28" width="86" height="52" rx="14" fill="var(--panel)" fill-opacity=".82"/><path d="M38 64l18-16 16 10 24-24" fill="none" stroke="var(--a1)" stroke-width="5" stroke-linecap="round"/>',
- "vision":'<rect x="104" y="24" width="112" height="152" rx="28" fill="var(--panel)" fill-opacity=".75"/><circle cx="160" cy="88" r="42" fill="var(--a2)"/><circle cx="144" cy="80" r="6" fill="var(--bg)"/><circle cx="176" cy="80" r="6" fill="var(--bg)"/><path d="M140 108q20 16 40 0" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M84 52V34a10 10 0 0 1 10-10h18M208 24h18a10 10 0 0 1 10 10v18M236 148v18a10 10 0 0 1-10 10h-18M112 176H94a10 10 0 0 1-10-10v-18" fill="none" stroke="var(--a1)" stroke-width="7" stroke-linecap="round"/><path d="M84 104h152" stroke="var(--a3)" stroke-width="4" stroke-dasharray="8 7"/><circle cx="58" cy="150" r="24" fill="var(--a1)"/><path d="m47 150 8 8 15-17" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>',
- "kanban":'<g><rect x="34" y="34" width="76" height="138" rx="16" fill="var(--panel)" fill-opacity=".85"/><rect x="122" y="34" width="76" height="138" rx="16" fill="var(--panel)" fill-opacity=".7"/><rect x="210" y="34" width="76" height="138" rx="16" fill="var(--panel)" fill-opacity=".85"/></g><g fill="var(--a1)"><rect x="48" y="54" width="48" height="34" rx="9"/><rect x="136" y="54" width="48" height="48" rx="9" opacity=".75"/><rect x="224" y="54" width="48" height="28" rx="9"/></g><g fill="var(--a2)"><rect x="48" y="100" width="48" height="28" rx="9"/><rect x="224" y="94" width="48" height="42" rx="9"/></g><rect x="136" y="114" width="48" height="30" rx="9" fill="var(--a3)"/><g fill="var(--bg)"><circle cx="60" cy="66" r="5"/><circle cx="148" cy="66" r="5"/><circle cx="236" cy="66" r="5"/></g><path d="M48 146h48M224 150h48" stroke="var(--text)" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>',
- "commerce":'<path d="M58 58h34l18 92h126l20-72H92" fill="none" stroke="var(--text)" stroke-width="9" stroke-linejoin="round"/><path d="M96 92h148l-10 42H106Z" fill="var(--a1)" opacity=".85"/><circle cx="126" cy="172" r="15" fill="var(--a2)"/><circle cx="222" cy="172" r="15" fill="var(--a2)"/><rect x="196" y="24" width="82" height="54" rx="16" fill="var(--panel)" fill-opacity=".88"/><path d="M214 51h46M214 64h30" stroke="var(--a1)" stroke-width="6" stroke-linecap="round"/><circle cx="72" cy="42" r="20" fill="var(--a3)"/><path d="M72 30v24M63 37q9-7 18 0M63 47q9 7 18 0" stroke="var(--bg)" stroke-width="4" fill="none"/>',
- "chat":'<rect x="38" y="42" width="158" height="82" rx="24" fill="var(--a1)"/><path d="m74 122-8 34 48-32" fill="var(--a1)"/><rect x="128" y="96" width="154" height="72" rx="24" fill="var(--panel)" fill-opacity=".92"/><path d="m248 166 8 30-46-28" fill="var(--panel)"/><g fill="var(--bg)"><circle cx="78" cy="82" r="9"/><circle cx="116" cy="82" r="9"/><circle cx="154" cy="82" r="9"/></g><path d="M156 124h92M156 144h62" stroke="var(--a2)" stroke-width="7" stroke-linecap="round"/><circle cx="272" cy="48" r="22" fill="var(--a3)"/><path d="m262 48 7 7 14-15" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/>',
- "dashboard":'<rect x="34" y="30" width="252" height="142" rx="20" fill="var(--panel)" fill-opacity=".88"/><path d="M34 62h252" stroke="var(--line)" stroke-width="3"/><g fill="var(--a1)"><rect x="58" y="116" width="28" height="38" rx="7"/><rect x="100" y="94" width="28" height="60" rx="7" opacity=".8"/><rect x="142" y="106" width="28" height="48" rx="7" opacity=".65"/></g><path d="M196 142l28-34 24 18 34-48" fill="none" stroke="var(--a2)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="282" cy="78" r="8" fill="var(--a3)"/><circle cx="224" cy="108" r="7" fill="var(--a3)"/><path d="M58 82h70M58 96h44" stroke="var(--text)" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>',
- "mobile":'<rect x="118" y="16" width="92" height="172" rx="26" fill="var(--panel)" stroke="var(--a1)" stroke-width="5"/><rect x="132" y="42" width="64" height="42" rx="14" fill="var(--a1)"/><g fill="var(--a2)"><rect x="132" y="98" width="64" height="14" rx="7"/><rect x="132" y="122" width="46" height="14" rx="7" opacity=".7"/></g><circle cx="164" cy="164" r="10" fill="var(--a3)"/><circle cx="72" cy="72" r="30" fill="var(--a3)" opacity=".8"/><circle cx="252" cy="126" r="38" fill="var(--a2)" opacity=".65"/><path d="M58 72h28M72 58v28M236 126h32M252 110v32" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>',
- "health":'<path d="M160 168S58 118 58 66c0-28 22-46 46-46 24 0 42 14 56 34 14-20 32-34 56-34 24 0 46 18 46 46 0 52-102 102-102 102Z" fill="var(--a1)"/><path d="M82 96h42l14-28 24 52 16-24h62" fill="none" stroke="var(--bg)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="264" cy="44" r="24" fill="var(--a2)"/><path d="M264 30v28M250 44h28" stroke="var(--bg)" stroke-width="7" stroke-linecap="round"/>',
- "education":'<path d="M160 52C128 30 82 28 48 42v118c34-14 80-12 112 10 32-22 78-24 112-10V42c-34-14-80-12-112 10Z" fill="var(--panel)" fill-opacity=".92"/><path d="M160 52v118" stroke="var(--a1)" stroke-width="6"/><path d="M72 70q42-12 70 4M72 98q42-12 70 4M178 74q28-16 70-4M178 102q28-16 70-4" fill="none" stroke="var(--a2)" stroke-width="6" stroke-linecap="round"/><path d="m112 30 48-18 48 18-48 18Z" fill="var(--a1)"/><path d="M208 38v34" stroke="var(--a3)" stroke-width="6" stroke-linecap="round"/><circle cx="208" cy="80" r="8" fill="var(--a3)"/>',
- "backend":'<g fill="var(--panel)" fill-opacity=".9"><rect x="54" y="38" width="212" height="46" rx="16"/><rect x="54" y="96" width="212" height="46" rx="16"/></g><g fill="var(--a1)"><circle cx="84" cy="61" r="10"/><circle cx="84" cy="119" r="10" opacity=".75"/></g><path d="M112 56h92M112 72h58M112 114h92M112 130h58" stroke="var(--text)" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><path d="M160 84v12M92 142v18h136v-18" fill="none" stroke="var(--a2)" stroke-width="6"/><circle cx="92" cy="168" r="12" fill="var(--a3)"/><circle cx="160" cy="168" r="12" fill="var(--a1)"/><circle cx="228" cy="168" r="12" fill="var(--a2)"/>',
- "ai":'<circle cx="160" cy="100" r="58" fill="var(--panel)" fill-opacity=".9"/><circle cx="160" cy="100" r="34" fill="var(--a1)"/><g stroke="var(--a2)" stroke-width="5"><path d="M160 42V18M160 182v-24M102 100H72M248 100h-30M119 59 98 38M222 141l21 21M201 59l21-21M98 162l21-21"/></g><g fill="var(--a3)"><circle cx="160" cy="14" r="10"/><circle cx="160" cy="188" r="10"/><circle cx="66" cy="100" r="10"/><circle cx="254" cy="100" r="10"/><circle cx="94" cy="34" r="8"/><circle cx="226" cy="166" r="8"/><circle cx="226" cy="34" r="8"/><circle cx="94" cy="166" r="8"/></g><circle cx="146" cy="92" r="7" fill="var(--bg)"/><circle cx="174" cy="92" r="7" fill="var(--bg)"/><path d="M142 116q18 14 36 0" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>',
- "web":'<rect x="38" y="30" width="244" height="142" rx="20" fill="var(--panel)" fill-opacity=".9"/><path d="M38 64h244" stroke="var(--line)" stroke-width="3"/><g fill="var(--a1)"><circle cx="60" cy="47" r="6"/><circle cx="80" cy="47" r="6" opacity=".7"/><circle cx="100" cy="47" r="6" opacity=".45"/></g><rect x="60" y="84" width="104" height="18" rx="9" fill="var(--a1)"/><path d="M60 120h132M60 140h96" stroke="var(--text)" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/><rect x="214" y="82" width="48" height="62" rx="16" fill="var(--a2)"/><path d="m228 100-12 13 12 13M248 100l12 13-12 13" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/>',
+    seed_src = "|".join([title, tech] + list(details or []))
+    _digest = _hl.md5(seed_src.encode()).hexdigest()
+    uid = re.sub(r"[^a-z0-9]", "", title.lower())[:18] or "project"
+    uid = f"{kind}-{uid}-{_digest[:5]}"
+    variant = int(_digest[:2], 16) % 4
+    label, kpis, panel_title = _PROJECT_VISUAL_LABELS.get(
+        kind, _PROJECT_VISUAL_LABELS["web"])
+    # Seeded chart geometry: unique per project, identical on re-render.
+    nums = [int(_digest[i:i + 2], 16) for i in range(0, 32, 2)]
+    pts = " ".join(f"{452 + i * 22},{300 - (n % 64)}" for i, n in enumerate(nums[:7]))
+    bars = "".join(
+        f'<rect x="{452 + i * 22}" y="{356 - 14 - (n % 34)}" width="13" '
+        f'height="{14 + (n % 34)}" rx="4" fill="var(--a{1 + i % 3})" opacity=".85"/>'
+        for i, n in enumerate(nums[7:14]))
+    kpi_cards = ""
+    for i, kpi in enumerate(kpis):
+        kx = 112 + i * 168
+        spark = " ".join(
+            f"{kx + 14 + j * 26},{128 - (nums[(i * 5 + j) % 16] % 22)}"
+            for j in range(5))
+        kpi_cards += (
+            f'<rect x="{kx}" y="84" width="152" height="56" rx="14" fill="var(--panel)" '
+            f'fill-opacity=".9" stroke="var(--line)"/>'
+            f'<circle cx="{kx + 20}" cy="104" r="7" fill="var(--a{1 + i % 3})"/>'
+            f'<text x="{kx + 34}" y="109" font-size="14" font-weight="700" '
+            f'fill="var(--text)">{escape(kpi)}</text>'
+            f'<polyline points="{spark}" fill="none" stroke="var(--a{1 + i % 3})" '
+            f'stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
+    scenes = {
+ "agri": '<circle cx="262" cy="34" r="22" fill="var(--a2)"/><ellipse cx="70" cy="36" rx="34" ry="16" fill="var(--panel)" fill-opacity=".9"/><ellipse cx="96" cy="30" rx="24" ry="13" fill="var(--panel)" fill-opacity=".9"/><path d="M0 138Q80 104 160 132T320 122v78H0Z" fill="var(--a3)" opacity=".55"/><path d="M0 166q90-32 180-8t140-4v46H0Z" fill="var(--a1)" opacity=".45"/><g stroke="var(--text)" stroke-opacity=".4" stroke-width="3"><path d="M20 196l70-52M84 200l58-56M196 200l50-54M254 196l46-48"/></g><g><path d="M86 150c0-26 2-44 0-64" stroke="var(--text)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M86 108c-24 3-38-11-41-31 24-2 38 11 41 31Zm0-17c21-8 30-24 28-42-21 6-30 21-28 42Z" fill="var(--a2)"/><path d="M196 156c0-22 2-38 0-56" stroke="var(--text)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M196 120c-20 3-32-9-35-26 20-1 32 10 35 26Zm0-14c18-7 25-20 24-36-18 5-25 18-24 36Z" fill="var(--a1)"/></g><g fill="var(--a3)"><path d="M138 62c6 9 9 14 9 19a9 9 0 1 1-18 0c0-5 3-10 9-19Z"/><path d="M164 78c5 7 7 11 7 15a7 7 0 1 1-14 0c0-4 2-8 7-15Z"/></g><g><circle cx="42" cy="118" r="7" fill="var(--a1)"/><path d="M32 106a14 14 0 0 1 20 0M26 96a24 24 0 0 1 32 0" fill="none" stroke="var(--a1)" stroke-width="4" stroke-linecap="round"/><circle cx="282" cy="112" r="7" fill="var(--a2)"/><path d="M272 100a14 14 0 0 1 20 0M266 90a24 24 0 0 1 32 0" fill="none" stroke="var(--a2)" stroke-width="4" stroke-linecap="round"/></g><rect x="214" y="140" width="92" height="48" rx="13" fill="var(--panel)" fill-opacity=".9"/><path d="M228 174l16-18 14 9 22-24" fill="none" stroke="var(--a1)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="280" cy="141" r="5" fill="var(--a3)"/>',
+ "vision": '<rect x="104" y="24" width="112" height="152" rx="28" fill="var(--panel)" fill-opacity=".75"/><circle cx="160" cy="88" r="42" fill="var(--a2)"/><circle cx="144" cy="80" r="6" fill="var(--bg)"/><circle cx="176" cy="80" r="6" fill="var(--bg)"/><path d="M140 108q20 16 40 0" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M84 52V34a10 10 0 0 1 10-10h18M208 24h18a10 10 0 0 1 10 10v18M236 148v18a10 10 0 0 1-10 10h-18M112 176H94a10 10 0 0 1-10-10v-18" fill="none" stroke="var(--a1)" stroke-width="7" stroke-linecap="round"/><path d="M84 104h152" stroke="var(--a3)" stroke-width="4" stroke-dasharray="8 7"/><g><rect x="24" y="128" width="86" height="24" rx="12" fill="var(--panel)" fill-opacity=".9"/><circle cx="40" cy="140" r="7" fill="var(--a1)"/><path d="m36 140 3 3 6-6" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><path d="M54 140h42" stroke="var(--text)" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/><rect x="212" y="44" width="86" height="24" rx="12" fill="var(--panel)" fill-opacity=".9"/><circle cx="228" cy="56" r="7" fill="var(--a2)"/><path d="m224 56 3 3 6-6" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><path d="M242 56h42" stroke="var(--text)" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/></g>',
+ "kanban": '<g><rect x="34" y="34" width="76" height="138" rx="16" fill="var(--panel)" fill-opacity=".85"/><rect x="122" y="34" width="76" height="138" rx="16" fill="var(--panel)" fill-opacity=".7"/><rect x="210" y="34" width="76" height="138" rx="16" fill="var(--panel)" fill-opacity=".85"/></g><g fill="var(--a1)"><rect x="48" y="54" width="48" height="34" rx="9"/><rect x="136" y="54" width="48" height="48" rx="9" opacity=".75"/><rect x="224" y="54" width="48" height="28" rx="9"/></g><g fill="var(--a2)"><rect x="48" y="100" width="48" height="28" rx="9"/><rect x="224" y="94" width="48" height="42" rx="9"/></g><rect x="136" y="114" width="48" height="30" rx="9" fill="var(--a3)"/><g fill="var(--bg)"><circle cx="60" cy="66" r="5"/><circle cx="148" cy="66" r="5"/><circle cx="236" cy="66" r="5"/></g><path d="M48 146h48M224 150h48" stroke="var(--text)" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>',
+ "iot": '<circle cx="160" cy="100" r="34" fill="var(--a1)"/><path d="M160 84v32M144 100h32" stroke="var(--bg)" stroke-width="7" stroke-linecap="round"/><g stroke="var(--a2)" stroke-width="4" fill="none"><path d="M160 66 74 48M160 84l-84 44M160 116l72 40M160 76l84-28M160 124l-18 54"/></g><g fill="var(--panel)" stroke="var(--a2)" stroke-width="3"><circle cx="66" cy="46" r="20"/><circle cx="66" cy="134" r="20"/><circle cx="242" cy="162" r="20"/><circle cx="252" cy="44" r="20"/><circle cx="140" cy="186" r="16"/></g><g fill="var(--a3)"><circle cx="66" cy="46" r="7"/><circle cx="66" cy="134" r="7"/><circle cx="242" cy="162" r="7"/><circle cx="252" cy="44" r="7"/><circle cx="140" cy="186" r="6"/></g><path d="M48 30a24 24 0 0 1 36 0M234 28a24 24 0 0 1 36 0" fill="none" stroke="var(--a1)" stroke-width="4" stroke-linecap="round"/>',
+ "security": '<path d="M160 22l74 26v54c0 48-32 78-74 96-42-18-74-48-74-96V48Z" fill="var(--panel)" fill-opacity=".9" stroke="var(--a1)" stroke-width="5"/><path d="M160 42l54 19v42c0 36-24 59-54 74-30-15-54-38-54-74V61Z" fill="var(--a1)" opacity=".28"/><rect x="132" y="98" width="56" height="44" rx="12" fill="var(--a1)"/><path d="M144 98V82a16 16 0 0 1 32 0v16" fill="none" stroke="var(--a2)" stroke-width="8"/><circle cx="160" cy="118" r="8" fill="var(--bg)"/><path d="M160 124v10" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><g fill="var(--a3)"><circle cx="52" cy="62" r="9"/><circle cx="268" cy="62" r="9"/><circle cx="52" cy="150" r="9"/><circle cx="268" cy="150" r="9"/></g>',
+ "travel": '<path d="M28 158c56-64 104-18 150-58 34-30 72-34 114-20" fill="none" stroke="var(--a1)" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round"/><circle cx="34" cy="152" r="13" fill="var(--a2)"/><path d="M282 52c14 0 24 10 24 23 0 18-24 38-24 38s-24-20-24-38c0-13 10-23 24-23Z" fill="var(--a3)"/><circle cx="282" cy="75" r="9" fill="var(--bg)"/><path d="M118 66l74-28-20 62-16-24-30 10 12-18Z" fill="var(--a1)"/><g fill="var(--panel)" fill-opacity=".92"><rect x="36" y="36" width="88" height="52" rx="14"/><rect x="196" y="132" width="96" height="52" rx="14"/></g><path d="M52 58h56M52 74h36M212 154h64M212 170h40" stroke="var(--a2)" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="176" r="10" fill="var(--a1)"/>',
+ "music": '<circle cx="128" cy="104" r="66" fill="var(--panel)" fill-opacity=".92"/><circle cx="128" cy="104" r="44" fill="none" stroke="var(--a1)" stroke-width="5" opacity=".6"/><circle cx="128" cy="104" r="20" fill="var(--a1)"/><circle cx="128" cy="104" r="7" fill="var(--bg)"/><g fill="var(--a2)"><rect x="218" y="76" width="12" height="52" rx="6"/><rect x="240" y="58" width="12" height="70" rx="6" opacity=".8"/><rect x="262" y="88" width="12" height="40" rx="6" opacity=".65"/><rect x="284" y="68" width="12" height="60" rx="6"/></g><path d="M218 158h84" stroke="var(--text)" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/><circle cx="244" cy="158" r="9" fill="var(--a3)"/><path d="M52 44q14-12 28 0M40 30q26-20 52 0" fill="none" stroke="var(--a3)" stroke-width="5" stroke-linecap="round"/>',
+ "video": '<rect x="36" y="34" width="248" height="132" rx="20" fill="var(--panel)" fill-opacity=".92"/><circle cx="160" cy="100" r="34" fill="var(--a1)"/><path d="M150 84l30 16-30 16Z" fill="var(--bg)"/><path d="M56 184h208" stroke="var(--text)" stroke-opacity=".4" stroke-width="7" stroke-linecap="round"/><path d="M56 184h118" stroke="var(--a2)" stroke-width="7" stroke-linecap="round"/><circle cx="174" cy="184" r="9" fill="var(--a3)"/><g fill="var(--a2)"><rect x="56" y="52" width="44" height="28" rx="8" opacity=".75"/><rect x="220" y="52" width="44" height="28" rx="8" opacity=".55"/></g>',
+ "game": '<rect x="52" y="58" width="216" height="104" rx="52" fill="var(--panel)" fill-opacity=".92"/><path d="M104 92v40M84 112h40" stroke="var(--a1)" stroke-width="11" stroke-linecap="round"/><g><circle cx="216" cy="94" r="12" fill="var(--a2)"/><circle cx="244" cy="120" r="12" fill="var(--a3)"/><circle cx="188" cy="120" r="12" fill="var(--a1)"/><circle cx="216" cy="146" r="12" fill="var(--a2)" opacity=".7"/></g><g fill="var(--a3)"><path d="M160 22l6 14 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2Z"/><circle cx="54" cy="38" r="7"/><circle cx="272" cy="36" r="7"/></g><path d="M128 184h64" stroke="var(--text)" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>',
+ "blockchain": '<g stroke="var(--a2)" stroke-width="5"><path d="M96 66l64 34 64-34M160 100v62M96 66v62l64 34 64-34V66"/></g><path d="M160 28l64 38-64 34-64-34Z" fill="var(--a1)" opacity=".85"/><path d="M96 66l64 34v62l-64-34Z" fill="var(--a2)" opacity=".65"/><path d="M224 66l-64 34v62l64-34Z" fill="var(--a3)" opacity=".7"/><g fill="var(--panel)" stroke="var(--a1)" stroke-width="3"><circle cx="52" cy="52" r="17"/><circle cx="272" cy="52" r="17"/><circle cx="52" cy="158" r="17"/><circle cx="272" cy="158" r="17"/></g><g fill="var(--a1)"><circle cx="52" cy="52" r="6"/><circle cx="272" cy="52" r="6"/><circle cx="52" cy="158" r="6"/><circle cx="272" cy="158" r="6"/></g>',
+ "commerce": '<path d="M58 58h34l18 92h126l20-72H92" fill="none" stroke="var(--text)" stroke-width="9" stroke-linejoin="round"/><path d="M96 92h148l-10 42H106Z" fill="var(--a1)" opacity=".85"/><circle cx="126" cy="172" r="15" fill="var(--a2)"/><circle cx="222" cy="172" r="15" fill="var(--a2)"/><rect x="196" y="24" width="82" height="54" rx="16" fill="var(--panel)" fill-opacity=".88"/><path d="M214 51h46M214 64h30" stroke="var(--a1)" stroke-width="6" stroke-linecap="round"/><circle cx="72" cy="42" r="20" fill="var(--a3)"/><path d="M72 30v24M63 37q9-7 18 0M63 47q9 7 18 0" stroke="var(--bg)" stroke-width="4" fill="none"/>',
+ "chat": '<rect x="38" y="42" width="158" height="82" rx="24" fill="var(--a1)"/><path d="m74 122-8 34 48-32" fill="var(--a1)"/><rect x="128" y="96" width="154" height="72" rx="24" fill="var(--panel)" fill-opacity=".92"/><path d="m248 166 8 30-46-28" fill="var(--panel)"/><g fill="var(--bg)"><circle cx="78" cy="82" r="9"/><circle cx="116" cy="82" r="9"/><circle cx="154" cy="82" r="9"/></g><path d="M156 124h92M156 144h62" stroke="var(--a2)" stroke-width="7" stroke-linecap="round"/><circle cx="272" cy="48" r="22" fill="var(--a3)"/><path d="m262 48 7 7 14-15" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/>',
+ "mobile": '<rect x="118" y="16" width="92" height="172" rx="26" fill="var(--panel)" stroke="var(--a1)" stroke-width="5"/><rect x="132" y="42" width="64" height="42" rx="14" fill="var(--a1)"/><g fill="var(--a2)"><rect x="132" y="98" width="64" height="14" rx="7"/><rect x="132" y="122" width="46" height="14" rx="7" opacity=".7"/></g><circle cx="164" cy="164" r="10" fill="var(--a3)"/><circle cx="72" cy="72" r="30" fill="var(--a3)" opacity=".8"/><circle cx="252" cy="126" r="38" fill="var(--a2)" opacity=".65"/><path d="M58 72h28M72 58v28M236 126h32M252 110v32" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>',
+ "health": '<path d="M160 168S58 118 58 66c0-28 22-46 46-46 24 0 42 14 56 34 14-20 32-34 56-34 24 0 46 18 46 46 0 52-102 102-102 102Z" fill="var(--a1)"/><path d="M82 96h42l14-28 24 52 16-24h62" fill="none" stroke="var(--bg)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="264" cy="44" r="24" fill="var(--a2)"/><path d="M264 30v28M250 44h28" stroke="var(--bg)" stroke-width="7" stroke-linecap="round"/>',
+ "education": '<path d="M160 52C128 30 82 28 48 42v118c34-14 80-12 112 10 32-22 78-24 112-10V42c-34-14-80-12-112 10Z" fill="var(--panel)" fill-opacity=".92"/><path d="M160 52v118" stroke="var(--a1)" stroke-width="6"/><path d="M72 70q42-12 70 4M72 98q42-12 70 4M178 74q28-16 70-4M178 102q28-16 70-4" fill="none" stroke="var(--a2)" stroke-width="6" stroke-linecap="round"/><path d="m112 30 48-18 48 18-48 18Z" fill="var(--a1)"/><path d="M208 38v34" stroke="var(--a3)" stroke-width="6" stroke-linecap="round"/><circle cx="208" cy="80" r="8" fill="var(--a3)"/>',
+ "devops": '<ellipse cx="138" cy="86" rx="66" ry="42" fill="var(--panel)" fill-opacity=".94"/><ellipse cx="196" cy="72" rx="52" ry="36" fill="var(--panel)" fill-opacity=".94"/><rect x="84" y="80" width="150" height="40" rx="20" fill="var(--panel)" fill-opacity=".94"/><g><rect x="58" y="140" width="62" height="34" rx="12" fill="var(--a1)"/><rect x="132" y="140" width="62" height="34" rx="12" fill="var(--a2)" opacity=".85"/><rect x="206" y="140" width="62" height="34" rx="12" fill="var(--a3)" opacity=".85"/></g><path d="M120 157h12M194 157h12M160 120v20" stroke="var(--text)" stroke-opacity=".55" stroke-width="5"/><g fill="var(--bg)"><circle cx="80" cy="157" r="6"/><circle cx="154" cy="157" r="6"/><circle cx="228" cy="157" r="6"/></g><path d="M138 66l16 16-16 16M182 66l-16 16 16 16" fill="none" stroke="var(--a1)" stroke-width="6" stroke-linecap="round"/>',
+ "dashboard": '<rect x="34" y="30" width="252" height="142" rx="20" fill="var(--panel)" fill-opacity=".88"/><path d="M34 62h252" stroke="var(--line)" stroke-width="3"/><g fill="var(--a1)"><rect x="58" y="116" width="28" height="38" rx="7"/><rect x="100" y="94" width="28" height="60" rx="7" opacity=".8"/><rect x="142" y="106" width="28" height="48" rx="7" opacity=".65"/></g><path d="M196 142l28-34 24 18 34-48" fill="none" stroke="var(--a2)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="282" cy="78" r="8" fill="var(--a3)"/><circle cx="224" cy="108" r="7" fill="var(--a3)"/><path d="M58 82h70M58 96h44" stroke="var(--text)" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>',
+ "backend": '<g fill="var(--panel)" fill-opacity=".9"><rect x="54" y="38" width="212" height="46" rx="16"/><rect x="54" y="96" width="212" height="46" rx="16"/></g><g fill="var(--a1)"><circle cx="84" cy="61" r="10"/><circle cx="84" cy="119" r="10" opacity=".75"/></g><path d="M112 56h92M112 72h58M112 114h92M112 130h58" stroke="var(--text)" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><path d="M160 84v12M92 142v18h136v-18" fill="none" stroke="var(--a2)" stroke-width="6"/><circle cx="92" cy="168" r="12" fill="var(--a3)"/><circle cx="160" cy="168" r="12" fill="var(--a1)"/><circle cx="228" cy="168" r="12" fill="var(--a2)"/>',
+ "ai": '<circle cx="160" cy="100" r="58" fill="var(--panel)" fill-opacity=".9"/><circle cx="160" cy="100" r="34" fill="var(--a1)"/><g stroke="var(--a2)" stroke-width="5"><path d="M160 42V18M160 182v-24M102 100H72M248 100h-30M119 59 98 38M222 141l21 21M201 59l21-21M98 162l21-21"/></g><g fill="var(--a3)"><circle cx="160" cy="14" r="10"/><circle cx="160" cy="188" r="10"/><circle cx="66" cy="100" r="10"/><circle cx="254" cy="100" r="10"/><circle cx="94" cy="34" r="8"/><circle cx="226" cy="166" r="8"/><circle cx="226" cy="34" r="8"/><circle cx="94" cy="166" r="8"/></g><circle cx="146" cy="92" r="7" fill="var(--bg)"/><circle cx="174" cy="92" r="7" fill="var(--bg)"/><path d="M142 116q18 14 36 0" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>',
+ "weather": '<circle cx="104" cy="70" r="36" fill="var(--a2)"/><g stroke="var(--a2)" stroke-width="6" stroke-linecap="round"><path d="M104 18v-8M58 34l-7-7M150 34l7-7M44 70H34M174 70h-10"/></g><ellipse cx="196" cy="112" rx="72" ry="38" fill="var(--panel)" fill-opacity=".95"/><ellipse cx="240" cy="94" rx="48" ry="32" fill="var(--panel)" fill-opacity=".95"/><g stroke="var(--a1)" stroke-width="6" stroke-linecap="round"><path d="M164 162l-8 20M204 162l-8 20M244 162l-8 20"/></g><path d="M44 168h84M44 186h56" stroke="var(--a3)" stroke-width="7" stroke-linecap="round"/>',
+ "web": '<rect x="38" y="30" width="244" height="142" rx="20" fill="var(--panel)" fill-opacity=".9"/><path d="M38 64h244" stroke="var(--line)" stroke-width="3"/><g fill="var(--a1)"><circle cx="60" cy="47" r="6"/><circle cx="80" cy="47" r="6" opacity=".7"/><circle cx="100" cy="47" r="6" opacity=".45"/></g><rect x="60" y="84" width="104" height="18" rx="9" fill="var(--a1)"/><path d="M60 120h132M60 140h96" stroke="var(--text)" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/><rect x="214" y="82" width="48" height="62" rx="16" fill="var(--a2)"/><path d="m228 100-12 13 12 13M248 100l12 13-12 13" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/>',
     }
-    return (f'<svg class="cover-svg cover-{kind} cover-v{variant}" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
-      f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a1)" stop-opacity=".38"/><stop offset=".55" stop-color="var(--a3)" stop-opacity=".22"/><stop offset="1" stop-color="var(--a2)" stop-opacity=".42"/></linearGradient></defs>'
-      f'<rect width="320" height="200" fill="url(#{uid})"/>'
-      '<circle cx="282" cy="18" r="64" fill="var(--a2)" opacity=".18"/><circle cx="18" cy="188" r="58" fill="var(--a1)" opacity=".16"/>'
-      '<g stroke="var(--text)" stroke-opacity=".12"><path d="M0 50h320M0 100h320M0 150h320M80 0v200M160 0v200M240 0v200"/></g>'
-      f'{scenes[kind]}</svg>')
+    shown_title = title.strip()
+    if len(shown_title) > 26:
+        shown_title = shown_title[:25].rstrip() + "\u2026"
+    chip_w = 26 + len(label) * 8
+    tech_line = ""
+    if tech.strip():
+        t = tech.strip()
+        if len(t) > 24:
+            t = t[:23].rstrip() + "\u2026"
+        tech_line = (f'<text x="452" y="382" font-size="13" font-weight="600" '
+                     f'fill="var(--muted)">{escape(t)}</text>')
+    return (f'<svg class="cover-svg cover-{kind} cover-v{variant} generated-visual" '
+      f'data-visual-kind="{kind}" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" '
+      f'aria-hidden="true" focusable="false">'
+      f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="1" y2="1">'
+      f'<stop offset="0" stop-color="var(--a1)" stop-opacity=".42"/>'
+      f'<stop offset=".55" stop-color="var(--a3)" stop-opacity=".24"/>'
+      f'<stop offset="1" stop-color="var(--a2)" stop-opacity=".46"/></linearGradient></defs>'
+      f'<rect width="640" height="400" fill="url(#{uid})"/>'
+      '<circle cx="596" cy="22" r="110" fill="var(--a2)" opacity=".18"/>'
+      '<circle cx="22" cy="384" r="96" fill="var(--a1)" opacity=".16"/>'
+      '<rect x="28" y="24" width="584" height="352" rx="26" fill="var(--panel)" '
+      'fill-opacity=".72" stroke="var(--line)"/>'
+      '<g><circle cx="56" cy="52" r="7" fill="var(--a3)"/><circle cx="80" cy="52" r="7" '
+      'fill="var(--a2)"/><circle cx="104" cy="52" r="7" fill="var(--a1)"/></g>'
+      f'<text x="128" y="60" font-size="20" font-weight="800" fill="var(--text)">'
+      f'{escape(shown_title)}</text>'
+      f'<rect x="{612 - chip_w}" y="36" width="{chip_w}" height="30" rx="15" '
+      f'fill="var(--a1)" fill-opacity=".9"/>'
+      f'<text x="{612 - chip_w / 2:.0f}" y="56" font-size="14" font-weight="700" '
+      f'text-anchor="middle" fill="var(--bg)">{escape(label)}</text>'
+      '<g><rect x="44" y="84" width="52" height="268" rx="16" fill="var(--panel)" '
+      'fill-opacity=".85" stroke="var(--line)"/>'
+      '<circle cx="70" cy="112" r="11" fill="var(--a1)"/>'
+      '<circle cx="70" cy="152" r="11" fill="var(--a2)" opacity=".8"/>'
+      '<circle cx="70" cy="192" r="11" fill="var(--a3)" opacity=".8"/>'
+      '<circle cx="70" cy="232" r="11" fill="var(--a1)" opacity=".55"/>'
+      '<path d="M58 286h24M58 306h24M58 326h16" stroke="var(--text)" '
+      'stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/></g>'
+      f'{kpi_cards}'
+      '<rect x="112" y="154" width="316" height="214" rx="18" fill="var(--panel)" '
+      'fill-opacity=".55" stroke="var(--line)"/>'
+      f'<g transform="translate(110,161) scale(0.98)">{scenes[kind]}</g>'
+      '<rect x="440" y="154" width="172" height="214" rx="18" fill="var(--panel)" '
+      'fill-opacity=".85" stroke="var(--line)"/>'
+      f'<text x="452" y="184" font-size="14" font-weight="700" fill="var(--text)">'
+      f'{escape(panel_title)}</text>'
+      '<g stroke="var(--text)" stroke-opacity=".14"><path d="M452 224h148M452 262h148M452 300h148"/></g>'
+      f'<polyline points="{pts}" fill="none" stroke="var(--a1)" stroke-width="5" '
+      f'stroke-linecap="round" stroke-linejoin="round"/>'
+      f'{bars}{tech_line}</svg>')
 
 
 def _normalize_skills(p):

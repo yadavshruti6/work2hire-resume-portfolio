@@ -199,3 +199,14 @@ python -m unittest discover -s tests -v
   randomized hash) and stay labelled Illustration. Sample portfolio
   regenerated. Tests: tests/test_generated_nav_refinement.py (9 tests) +
   icons-only contact rewrite; full suite 5039 tests passing.
+- Auto project visuals (17 Dec): every project now gets a default
+  project-specific dashboard visual generated procedurally at render
+  time (21 domain kinds incl. agri crop/IoT/weather/AI panels, vision,
+  kanban, iot, security, travel, music, video, game, blockchain,
+  devops, weather), seeded unique-but-deterministic per project,
+  embedded inline SVG (offline in preview + download), honestly
+  badged Illustration; uploaded/GitHub screenshots override. No
+  external AI image service is called or claimed. Landing copy updated
+  in both index copies. Tests: tests/test_auto_project_visuals.py
+  (9 tests); sample portfolio regenerated. Full suite 5048 tests
+  passing.
