@@ -1,0 +1,127 @@
+# Resume → Portfolio
+
+A full-stack web application that automatically transforms an uploaded PDF
+resume into a professional, responsive portfolio website — with **no manual
+data entry**.
+
+Built for the Work2Hire Full Stack Technical Screening Assessment
+(IIIT Kota campus recruitment).
+
+## Features
+
+- 📄 **PDF resume upload** — drag & drop or file picker (max 8 MB)
+- 🔍 **Resume parsing** — extracts name, headline, about, email, phone,
+  professional links, skills, experience, projects, education and
+  certifications/achievements
+- 🎨 **Portfolio generation** — a polished dark-theme portfolio with hero,
+  skill chips and section cards; empty sections are hidden automatically and
+  no details are invented
+- ⬇️ **Download** — the generated portfolio is a single self-contained
+  `portfolio.html` file that works anywhere
+- 📱 **Responsive** — desktop and mobile layouts
+- ⚠️ **Error handling** — invalid files, non-PDF files, oversized files,
+  password-protected PDFs and scanned (no-text) PDFs all return friendly
+  error messages
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML, CSS, vanilla JavaScript (no build step) |
+| Backend | Python 3 standard-library HTTP server |
+| PDF parsing | [pypdf](https://pypi.org/project/pypdf/) |
+| Storage | None required — processing is in-memory |
+
+No API keys or environment variables are needed. The optional `PORT`
+environment variable changes the port (default `8000`).
+
+## Setup & Run
+
+```bash
+# 1. Install the single dependency
+pip install -r requirements.txt
+
+# 2. Start the app
+python app.py
+
+# 3. Open in your browser
+#    http://localhost:8000
+```
+
+Then upload a PDF resume (a synthetic one is provided at
+`sample/sample-resume.pdf`) and the portfolio is generated instantly.
+
+## Project Structure
+
+```
+├── app.py                  # HTTP server + /api/generate endpoint
+├── parser.py               # PDF text extraction + structured profile parsing
+├── portfolio.py            # Profile -> standalone portfolio HTML
+├── templates/index.html    # Upload UI (drag & drop, preview, download)
+├── sample/
+│   ├── sample-resume.pdf       # Synthetic demo resume
+│   └── generated-portfolio.html# Portfolio generated from it
+├── screenshots/            # App + generated portfolio screenshots
+└── tests/test_app.py       # Parser/renderer tests
+```
+
+## How It Works (Implementation Approach)
+
+1. **Upload** — the browser sends the PDF as `multipart/form-data` to
+   `POST /api/generate`.
+2. **Extract** — `pypdf` pulls the text layer out of every page.
+3. **Parse** — `parser.py` splits the text into sections using common resume
+   headings (Summary, Skills, Experience, Projects, Education,
+   Certifications…) and regexes for email, phone and links. Skills are
+   matched against a known-skills list so chips stay clean.
+4. **Generate** — `portfolio.py` renders the structured profile into one
+   standalone HTML file (inline CSS, no external assets). All resume text is
+   HTML-escaped, and sections with no data are omitted.
+5. **Preview & download** — the API returns the profile JSON plus the
+   portfolio HTML; the UI previews it in an iframe and offers a one-click
+   download.
+
+### API
+
+`POST /api/generate` — form field `resume` (PDF file)
+
+```json
+{ "profile": { "name": "...", "skills": ["React", "Python"], "...": "..." },
+  "portfolio_html": "<!DOCTYPE html>..." }
+```
+
+Errors return HTTP 400 with `{ "error": "friendly message" }`.
+`GET /health` returns `{ "status": "ok" }`.
+
+## Tests
+
+```bash
+python tests/test_app.py   # 3 tests: parsing, empty-section hiding, HTML escaping
+```
+
+Verified end-to-end with the sample resume and a real resume: upload →
+parse → generate → preview → download, plus invalid-file handling.
+
+## Screenshots
+
+| Upload page | Generated preview |
+|---|---|
+| ![Upload](screenshots/01-upload.png) | ![Preview](screenshots/02-generated-preview.png) |
+
+| Portfolio (desktop) | Portfolio (mobile) |
+|---|---|
+| ![Desktop](screenshots/03-portfolio-desktop.png) | ![Mobile](screenshots/04-portfolio-mobile.png) |
+
+## Notes
+
+- Demo data is synthetic/anonymised, as recommended.
+- No credentials are committed; there are no secrets in this project.
+- Possible future improvements: OCR for scanned resumes, multiple templates,
+  LLM-assisted parsing, hosted portfolio URLs.
+
+## Live Deployment (Vercel, free)
+
+The app is Vercel-ready: `index.html` (upload UI) + `api/generate.py`
+(Python serverless function, same logic as `app.py`) + `vercel.json`.
+Deploy with `vercel deploy --prod` or by importing this repo in Vercel;
+no environment variables are required.
