@@ -1,6 +1,7 @@
 """Resume -> Portfolio web app. Run: python app.py  (http://localhost:8000)"""
 import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "api"))
 from generate import COMBINED_MAX, UploadError, generate
 
@@ -17,20 +18,21 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        path = urlparse(self.path).path  # ignore ?query (cache-busters etc.)
+        if path in ("/", "/index.html"):
             self._send(200, INDEX)
-        elif self.path == "/sample/sample-resume.pdf":
+        elif path == "/sample/sample-resume.pdf":
             path = os.path.join(os.path.dirname(__file__), "sample", "sample-resume.pdf")
             with open(path, "rb") as fh:
                 self._send(200, fh.read(), "application/pdf")
-        elif self.path == "/health":
+        elif path == "/health":
             self._send(200, json.dumps({"status": "ok"}), "application/json")
         else:
             self._send(404, json.dumps({"error": "Not found"}), "application/json")
 
     def do_POST(self):
         # Accept both paths: Vercel may route /api/generate.py here.
-        if self.path.rstrip("/") not in ("/api/generate", "/api/generate.py"):
+        if urlparse(self.path).path.rstrip("/") not in ("/api/generate", "/api/generate.py"):
             return self._send(404, json.dumps({"error": "Not found"}), "application/json")
         try:
             try:

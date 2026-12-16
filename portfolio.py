@@ -174,7 +174,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
             nav.append((sid, label))
             sections.append(
                 f'<section id="{sid}" class="reveal"><div class="sec-head">'
-                f'<span class="kicker">{len(sections)+1:02d} &middot; {escape(kicker)}</span>'
+                f'<span class="kicker"><span class="k-num" aria-hidden="true"></span> &middot; {escape(kicker)}</span>'
                 f'<h2>{escape(title)}</h2></div>{inner}</section>')
 
     stats = []
@@ -521,6 +521,18 @@ nav .links a.active{{color:var(--a1)}}
 .img-kind{{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#000a;color:#fff;padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px)}}
 .proj-cover{{position:relative}}
 button.btn{{cursor:pointer;font:inherit}}
+/* polish: no horizontal scrollbar from aurora/grid pseudo-elements,
+   full theme names in nav selects, auto-renumbering section kickers */
+html,body{{overflow-x:hidden}}
+@supports(overflow:clip){{html,body{{overflow-x:clip}}}}
+main{{counter-reset:w2h-sec}}
+main section{{counter-increment:w2h-sec}}
+.k-num:before{{content:counter(w2h-sec,decimal-leading-zero)}}
+nav{{flex-wrap:wrap;row-gap:8px}}
+nav select,nav button{{flex:0 1 auto;text-overflow:ellipsis}}
+#themeSel{{min-width:min(198px,72vw);max-width:min(224px,80vw)}}
+#layoutSel{{min-width:104px;max-width:150px}}
+@media(max-width:820px){{nav select{{max-width:none}}#themeSel{{min-width:min(198px,80vw)}}}}
 @media print{{nav,#topBtn,#progress,.marquee,.skill-tools{{display:none!important}}body{{background:#fff!important;color:#111!important}}.hero{{padding:24px 0}}main{{padding:0}}section{{padding:18px 0}}.card,.chart-card,.stat{{box-shadow:none;border-color:#ccc;break-inside:avoid}}.reveal{{opacity:1!important;transform:none!important}}a{{color:#111}}}}
 </style></head>
 <body data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>

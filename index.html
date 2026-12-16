@@ -327,6 +327,16 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
 .sticky-bar .dots{display:flex;gap:5px}.sticky-bar .dots i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
 @media(max-width:640px){.studio{padding:22px 18px;border-radius:24px}.modal-card{padding:26px 22px}.sticky-bar{border-radius:999px;padding:8px 10px;bottom:12px;flex-wrap:nowrap;gap:8px;width:96vw}.sticky-bar .sel{font-size:12px;min-width:0}#stickySel{display:none}.sticky-bar .btn{padding:10px 15px!important;font-size:13px;white-space:nowrap}#toast{bottom:150px;max-width:88vw}}
 @media(prefers-reduced-motion:reduce){.stage .spin{animation:none}.studio-card:hover{transform:none}}
+/* sticky bar clearance: page can scroll fully past the fixed bar, and
+   toast / back-to-top float above it instead of underneath it */
+:root{--sticky-clearance:124px}
+html{scroll-padding-bottom:var(--sticky-clearance)}
+body.has-sticky{padding-bottom:var(--sticky-clearance)}
+body.has-sticky #toast{bottom:calc(var(--sticky-clearance) - 14px)}
+body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
+#result{scroll-margin-bottom:var(--sticky-clearance)}
+#theme2{min-width:min(198px,86vw);max-width:232px}
+@media(max-width:640px){:root{--sticky-clearance:104px}body.has-sticky #toast{bottom:calc(var(--sticky-clearance) + 6px)}}
 </style></head><body>
 <a class="skip" href="#create">Skip to portfolio generator</a>
 <div id="scrollProgress" aria-hidden="true"></div>
@@ -819,6 +829,8 @@ function stepTheme(dir){
 }
 $('prevTheme').onclick=()=>stepTheme(-1);
 $('nextTheme').onclick=()=>stepTheme(1);
+function setSticky(on){$('stickyBar').classList.toggle('show',on);
+ document.body.classList.toggle('has-sticky',on);}
 $('stickyDownload').onclick=()=>$('download').click();
 $('stickyOpen').onclick=()=>$('open').click();
 
@@ -972,7 +984,7 @@ async function generate(){
   portfolio=data.portfolio_html;previewLight=false;applyCustom();$('previewMode').textContent='Light';
   const p=data.profile||{};profileName=p.name||'';profileData=p;renderStudio();syncStudioSelection();
   setStage(2,'done');setStage(3,'done');setTimeout(hideProcess,750);
-  $('stickyBar').classList.add('show');
+  setSticky(true);
   $('preview').srcdoc=portfolio;
   $('result').style.display='block';
   $('resultTitle').textContent='Ready'+(profileName?', '+profileName.split(' ')[0]:'')+'.';
@@ -1020,7 +1032,7 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{
 $('startOver').onclick=()=>$('again').click();
 $('fullscreen').onclick=()=>{const w=$('frameWrap');
  if(w.requestFullscreen)w.requestFullscreen().catch(()=>{$('err').textContent='Fullscreen is not available in this browser.';});};
-$('again').onclick=()=>{clearFile();$('result').style.display='none';portfolio='';profileData=null;$('stickyBar').classList.remove('show');renderStudio();
+$('again').onclick=()=>{clearFile();$('result').style.display='none';portfolio='';profileData=null;setSticky(false);renderStudio();
  $('create').scrollIntoView({behavior:reduced?'auto':'smooth'});$('pick').focus();};
 $('open').onclick=()=>{const w=window.open('','_blank');
  if(!w){$('err').textContent='Popup blocked — please allow popups, or use Download instead.';return;}
