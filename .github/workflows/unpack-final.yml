@@ -1,0 +1,61 @@
+name: Unpack final Work2Hire zip
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/unpack-final.yml"]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: "!contains(github.event.head_commit.message, '[skip unpack]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Show zip contents and unpack over root
+        run: |
+          set -eux
+          test -f work2hire-resume-portfolio.zip
+          unzip -l work2hire-resume-portfolio.zip | head -100
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          find /tmp/unpacked -maxdepth 2 -type f | head -100
+          SRC=/tmp/unpacked
+          if [ ! -f "$SRC/index.html" ]; then SRC=$(find /tmp/unpacked -mindepth 1 -maxdepth 1 -type d | head -1); fi
+          echo "SRC=$SRC"
+          test -f "$SRC/index.html"
+          test -f "$SRC/README.md"
+          grep -q "5079" "$SRC/README.md"
+          rsync -a --exclude work2hire-resume-portfolio.zip --exclude .github/ "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip
+          rm -rf .github
+          test -f index.html
+          test -f README.md
+          test -f vercel.json
+          test -f api/generate.py
+          test -f sample/sample-resume.pdf
+          grep -q "5079" README.md
+          grep -qi "light" index.html
+          grep -qi "preview" index.html
+          ls -la
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install and run full tests
+        run: |
+          python -m pip install -r requirements.txt
+          python -m py_compile app.py parser.py portfolio.py api/generate.py
+          python -m unittest discover -s tests 2>&1 | tee /tmp/tests.log
+          grep -E "Ran 5079 tests" /tmp/tests.log
+          grep -E "^OK" /tmp/tests.log
+          tail -5 /tmp/tests.log
+      - name: Commit unpacked
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Deploy final Work2Hire zip unpacked (5079 tests) [skip unpack]"
+          git push
