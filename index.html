@@ -391,6 +391,27 @@ h1,h2,h3,p,li,td,th,.file-chip b{overflow-wrap:anywhere}
 html[data-mode="light"] .success-ic{color:#fff8ec}
 @media(max-width:640px){.sk-row{grid-template-columns:1fr}.success-banner{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}.btn:hover{transform:none}}
+
+/* visual polish priorities (17 Dec): compact hero, static toolbar, bigger cards */
+.hero{padding:clamp(30px,4.5vw,56px) 0 clamp(40px,5vw,64px)}
+.hero-decor{width:min(300px,38vw);opacity:.42}
+.ba{margin-top:34px}.resume-card{width:132px;top:-56px}
+.nav-in{padding:16px clamp(18px,4vw,44px)}
+.logo{font-size:22px}.nav-links a{font-size:16px}
+.cta-dark{padding:12px 24px;font-size:15.5px}
+.btn{padding:15px 32px;font-size:16px;border-radius:999px}
+.sticky-bar{position:static;transform:none;visibility:hidden;display:none;margin:18px auto 4px;max-width:100%;border-radius:24px;padding:14px 18px;box-shadow:0 14px 40px #6e4f2222}
+.sticky-bar.show{visibility:visible;display:flex;transform:none}
+body.has-sticky{padding-bottom:0}
+.studio-grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px}
+.studio-card{position:relative;border-radius:30px;box-shadow:0 12px 34px #6e4f2218}
+.studio-mock{min-height:178px;padding:24px 24px 20px}
+.studio-card[aria-pressed="true"]:after{content:"✓ Selected";position:absolute;top:14px;right:14px;background:var(--a1);color:var(--ink);font-size:12px;font-weight:850;padding:6px 12px;border-radius:999px;box-shadow:0 8px 20px #0003}
+.stage{padding:18px 0}.stage .sic{width:48px;height:48px;font-size:17px}
+.stage b{font-size:17px}.modal-card{border-radius:36px;padding:36px 34px}
+section{padding-top:clamp(48px,6vw,80px)}
+.upload-card,.studio,.proj-img-panel{border-radius:34px}
+@media(max-width:640px){.sticky-bar{width:100%;flex-wrap:wrap}.sticky-bar .btn{padding:12px 18px!important}}
 </style></head><body>
 <a class="skip" href="#create">Skip to portfolio generator</a>
 <div id="scrollProgress" aria-hidden="true"></div>
@@ -729,7 +750,7 @@ html[data-mode="light"] .success-ic{color:#fff8ec}
 <a class="logo" href="#top" style="font-size:16px">
 <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" style="fill:var(--a1)"/><path d="M17 55V31a15 15 0 0 1 30 0v24Z" style="fill:var(--bg)"/><path d="M32 47c-6-7-6-16 0-23 6 7 6 16 0 23Z" style="fill:var(--a2)"/><circle cx="51" cy="13" r="5" style="fill:var(--a3)"/></svg>
 <span>Portfolio<b> Studio</b></span></a>
-<nav aria-label="Footer"><a href="#top">Overview</a><a href="#how">How It Works</a><a href="#themes">Explore Themes</a><a href="#features">Features</a><a href="#example">Showcase</a><a href="#faq">FAQ</a><a href="https://github.com/yadavshruti6/work2hire-resume-portfolio">GitHub</a></nav>
+<nav aria-label="Footer"><a href="#top">Overview</a><a href="#how">How It Works</a><a href="#themes">Explore Themes</a><a href="#features">Features</a><a href="#example">Showcase</a><a href="#faq">FAQ</a><a href="https://github.com/yadavshruti6/work2hire-resume-portfolio" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 <small>Your resume is processed in memory and is not stored by this application. Built for the Work2Hire Full Stack Technical Assessment.</small>
 <small>Designed with intention. Built around your work.</small>
 </div></footer>
@@ -940,6 +961,7 @@ function stepTheme(dir){
 }
 $('prevTheme').onclick=()=>stepTheme(-1);
 $('nextTheme').onclick=()=>stepTheme(1);
+try{$('frameWrap').after($('stickyBar'));}catch(e){}
 function setSticky(on){$('stickyBar').classList.toggle('show',on);$('stickyBar').setAttribute('aria-hidden',on?'false':'true');
  document.body.classList.toggle('has-sticky',on);}
 $('stickyDownload').onclick=()=>$('download').click();

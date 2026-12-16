@@ -65,3 +65,13 @@ def test_premium_copy_exact():
     if True:
         for marker in ("Turn Your Resume Into a","Portfolio That Stands Out.","Transform your experience, skills and projects into a refined personal website designed to make a lasting professional impression.","One resume. A portfolio built around you.","Create Your Professional Presence","Drop your resume to get started","Generate My Portfolio","Explore Themes","From Resume to Portfolio in Three Steps","Find the Look That Defines You","Choose Your Layout","Personalise Your Portfolio","Everything Your Professional Profile Needs","A Better Way to Showcase What You Do","Your Portfolio Is Ready","Bring Your Projects to Life","Your Work Deserves More Than a Resume","Designed with intention. Built around your work.","Overview","Showcase","Create Your Portfolio","Preview Portfolio","Download HTML Portfolio","Open Full Preview","Save Theme","Generate New Portfolio","Sample Preview"):
             assert marker in INDEX, marker
+
+
+# Allow `python -m unittest discover` to run these pytest-style functions.
+import unittest as _unittest
+def load_tests(loader, tests, pattern):
+    suite = _unittest.TestSuite()
+    for _name, _obj in sorted(globals().items()):
+        if _name.startswith("test_") and callable(_obj):
+            suite.addTest(_unittest.FunctionTestCase(_obj))
+    return suite

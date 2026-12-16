@@ -125,3 +125,24 @@ python -m unittest discover -s tests -v
 - Visual: contain may letterbox wide photos inside arch frames (by
   design, no crop); deep-purple headings stay 300 (200 would fail
   readability/contrast).
+
+## Exhaustive QA (17 Dec 2026, local)
+- New tests/test_qa_exhaustive.py: 1079 parametrized cases — 30 themes x
+  4 layouts x 8 invariants (render, no placeholder/unsafe href, external
+  target/rel, offline zero external resources, dark contrast, light AA
+  accents, anchors resolve, sections+clickable links), _safe_url table,
+  linkify/XSS, 60 synthetic resumes end-to-end, parser/API edge errors
+  (415/400/413), landing anchor/rel/alt checks.
+- Bugs found & fixed: (1) contact Email/Phone/Location labels leaked
+  literal {_icon(...)} template text (missing f-string prefixes) —
+  regression test added; (2) invalid email/phone rendered broken
+  mailto/tel — now validated, plain text only; (3) URLs in subtitles/
+  about were dead plain text — now linkified/sanitized; (4) landing
+  footer GitHub link lacked target/rel.
+- Classy generated-portfolio layer: floating pill nav, hello chip,
+  arch photo frame, serif name, truthful count stats only (no fake
+  stats), CTA band/footer; theme vars adapt cream/dark-gold/lavender.
+- Latency (local, median): PDF extract 1.46ms, parse 0.58ms, render
+  0.58ms, all 120 theme/layout renders 113.8ms, API generate e2e
+  4.59ms. Landing 116KB served in 1.7ms locally.
+- Full suite: 1227 tests, all passing (discover, ~1.9s).

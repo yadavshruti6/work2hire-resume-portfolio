@@ -695,7 +695,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
         if headline:
             about_copy += f'<p class="about-role">{escape(headline)}</p>'
         if p.get("about"):
-            about_copy += f'<p class="lead">{escape(p["about"])}</p>'
+            about_copy += f'<p class="lead">{_linkify(p["about"])}</p>'
         about_parts = [_about_media(p, name)]
         if about_copy:
             about_parts.append(f'<div class="about-copy">{about_copy}</div>')
@@ -732,7 +732,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             badge = f'<span class="date-badge">{escape(dm.group(0))}</span>' if dm else ""
             items += (f'<article class="t-item"><span class="dot">{_icon("briefcase", "ic dot-ic")}</span><div class="card">'
                       f'<div class="card-top"><h3>{_linkify(t)}</h3>{badge}</div>'
-                      + (f'<p class="sub">{escape(sub)}</p>' if sub else "")
+                      + (f'<p class="sub">{_linkify(sub)}</p>' if sub else "")
                       + _details(det) + "</div></article>")
         add("experience", "Experience", "Experience", "Professional experience",
             f'<div class="timeline">{items}</div>')
@@ -825,7 +825,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
                 t, sub, det = _entry(e)
                 _ei = "cap" if key == "education" else "award"
                 cards += (f'<div class="card"><h3>{_icon(_ei, "ic card-ic")} {_linkify(t)}</h3>'
-                          + (f'<p class="sub">{escape(sub)}</p>' if sub else "")
+                          + (f'<p class="sub">{_linkify(sub)}</p>' if sub else "")
                           + _details(det) + "</div>")
             add(sid, label, label, title, f'<div class="grid">{cards}</div>')
 
@@ -833,7 +833,8 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
     _initials_early = "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)[:2]).upper() or "P"
     # Contact: exactly one button per platform, repo/drive links excluded
     contact, seen_label = [], set()
-    if p.get("email"):
+    _email_ok = bool(p.get("email")) and bool(re.fullmatch(r"[\w.+-]+@[\w-]+\.[\w.-]+", str(p["email"]).strip()))
+    if _email_ok:
         contact.append(f'<a class="btn" href="mailto:{escape(p["email"])}">{_icon("mail", "ic btn-ic")} Email me</a>')
         seen_label.add("Email")
     for link in p.get("links", []):
@@ -856,19 +857,19 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
         contact.append(f'<a class="btn ghost" href="{escape(u)}" target="_blank" rel="noopener noreferrer">{label} &#8599;</a>')
     # Contact as clean card rows — only fields actually present in the resume.
     rows = []
-    if p.get("email"):
+    if _email_ok:
         rows.append(
-            '<div class="contact-row"><span class="cr-label">{_icon("mail", "ic cr-ic")}Email</span>'
+            f'<div class="contact-row"><span class="cr-label">{_icon("mail", "ic cr-ic")}Email</span>'
             f'<a class="cr-value" href="mailto:{escape(p["email"])}">{escape(p["email"])}</a>'
             f'<button class="btn ghost small" type="button" id="copyEmail" data-email="{escape(p["email"])}">Copy email</button></div>')
-    if p.get("phone"):
-        tel = re.sub(r"[^+0-9]", "", p["phone"])
+    if p.get("phone") and len(re.sub(r"\D", "", str(p["phone"]))) >= 7:
+        tel = re.sub(r"[^+0-9]", "", str(p["phone"]))
         rows.append(
-            '<div class="contact-row"><span class="cr-label">{_icon("phone", "ic cr-ic")}Phone</span>'
+            f'<div class="contact-row"><span class="cr-label">{_icon("phone", "ic cr-ic")}Phone</span>'
             f'<a class="cr-value" href="tel:{escape(tel)}">{escape(p["phone"])}</a></div>')
     if p.get("location"):
         rows.append(
-            '<div class="contact-row"><span class="cr-label">{_icon("pin", "ic cr-ic")}Location</span>'
+            f'<div class="contact-row"><span class="cr-label">{_icon("pin", "ic cr-ic")}Location</span>'
             f'<span class="cr-value">{escape(p["location"])}</span></div>')
     for link in p.get("links", []):
         u = _safe_url(link)
@@ -1268,6 +1269,18 @@ body[data-theme="midnight-cyan"] h1,body[data-theme="graphite"] h1{{letter-spaci
 .about-feature-text b{{font-size:16.5px;line-height:1.3}}
 .about-feature-text small{{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}}
 .stats-band,.cta-band{{width:min(1120px,calc(100% - 40px))}}
+
+/* visual polish: hero name max 2 lines, about smaller illo bigger text, thumbs */
+.hero h1{{font-size:clamp(38px,5.2vw,64px);line-height:1.05;max-width:14ch;text-wrap:balance}}
+.hero .sub,.hero .lead{{font-size:clamp(17px,2vw,20px)}}
+.about-grid{{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:34px}}
+.about-media{{max-width:460px;justify-self:center;width:100%}}
+.about-copy p,.about-copy .lead{{font-size:18px;line-height:1.75}}
+.about-feature-text b{{font-size:17.5px}}.about-feature-text small{{font-size:14.5px}}
+.proj-cover{{margin:0 0 20px;border-radius:20px}}
+.grid{{gap:24px}}.card{{border-radius:26px;padding:26px;box-shadow:0 16px 44px #0002}}
+section{{padding:clamp(52px,7vw,88px) 0}}
+@media(max-width:760px){{.about-grid{{grid-template-columns:1fr}}.about-media{{max-width:380px}}}}
 .stats-band{{margin:22px auto 0;padding:28px clamp(22px,5vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:20px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(120deg,color-mix(in srgb,var(--a1) 13%,var(--panel)),color-mix(in srgb,var(--a3) 11%,var(--panel)));box-shadow:0 22px 55px #0003}}
 .stats-band-item{{display:flex;gap:14px;align-items:center;min-width:0}}
 .stats-band-item+.stats-band-item{{border-left:1px solid var(--line);padding-left:20px}}
@@ -1390,6 +1403,24 @@ body.light[data-theme="coral"]{{--bg:#F8F4EF;--panel:#ffffff;--card:#ffffff;--li
 body.light[data-theme="arctic"]{{--bg:#EAF5FA;--panel:#ffffff;--card:#ffffff;--line:#31566e26;--text:#173D59;--muted:#31566e;--a1:#1f6a8c;--a2:#173D59;--a3:#287FA5}}
 @media(max-width:760px){{body[data-theme="cream-gold"] .avatar,body[data-theme="midnight-gold"] .avatar{{width:176px;height:243px}}body[data-theme="cream-gold"] .float-badge,body[data-theme="midnight-gold"] .float-badge{{width:48px;height:54px}}body[data-theme="cream-gold"] .float-badge-icon,body[data-theme="midnight-gold"] .float-badge-icon{{width:32px;height:36px}}}}
 
+/* Classy portfolio layer (original, reference-inspired ideas only):
+   floating pill nav, hello chip, arch photo, serif name, CTA footer.
+   Colours come from theme vars so cream/dark-gold/lavender all adapt. */
+nav{{inset:14px clamp(12px,4vw,40px) auto;border:1px solid var(--line);border-radius:999px;box-shadow:0 18px 44px #0000002b;padding:10px 18px}}
+nav .links a{{padding:7px 13px;border-radius:999px}}
+nav .links a:hover,nav .links a.active{{background:color-mix(in srgb,var(--a1) 16%,transparent);text-decoration:none}}
+.hero{{padding-top:168px}}
+.hello-chip{{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);letter-spacing:.14em}}
+.hello-dot{{width:8px;height:8px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 4px color-mix(in srgb,var(--a1) 22%,transparent)}}
+.hero h1{{font-family:var(--font-display);font-weight:500}}
+.photo-ring{{border-radius:999px 999px 28px 28px}}
+.avatar{{border-radius:999px 999px 22px 22px}}
+.card,.chart-card{{border-radius:26px}}
+.cta-band{{border-radius:32px}}
+footer{{letter-spacing:.02em}}
+@media(max-width:820px){{nav{{border-radius:26px}}nav .links{{top:calc(100% + 8px);border-radius:22px;border:1px solid var(--line)}}}}
+@media(max-width:700px){{.hero{{padding-top:150px}}}}
+
 </style></head>
 <body data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
@@ -1398,7 +1429,7 @@ body.light[data-theme="arctic"]{{--bg:#EAF5FA;--panel:#ffffff;--card:#ffffff;--l
 <select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
 <select id="layoutSel" aria-label="Layout">{layout_opts}</select>
 <button id="mode" type="button" aria-label="Toggle light or dark mode" title="Light / Dark">☀ Light</button></nav>
-<header class="hero" id="top">{hero_motifs}<div class="hero-grid"><div><div class="eyebrow">Hello, I&rsquo;m</div>
+<header class="hero" id="top">{hero_motifs}<div class="hero-grid"><div><div class="eyebrow hello-chip"><span class="hello-dot" aria-hidden="true"></span>Hello, I&rsquo;m</div>
 <h1>{escape(name)}{f'<br><span class="grad">{escape(headline)}</span>' if headline else ''}</h1>
 {f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></div>{photo_html}</div></header>
 {marquee}<main id="main">{''.join(sections)}</main>

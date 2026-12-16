@@ -1,0 +1,20 @@
+# Copy this file to .github/workflows/ci.yml in the GitHub web UI
+# (Add file -> Create new file) to enable automated checks.
+# It is kept under docs/ because automated pushes cannot create
+# workflow files without the workflows permission.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q app.py parser.py portfolio.py github_enrich.py api
+      - run: python -m unittest discover -s tests -v

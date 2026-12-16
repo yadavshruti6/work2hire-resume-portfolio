@@ -1,5 +1,41 @@
 # Portfolio Studio — Turn Your Resume Into a Portfolio That Stands Out
 
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-1227%20passing-brightgreen)
+![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
+![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
+![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
+
+> **Live demo:** https://work2hire-resume-portfolio.vercel.app ·
+> **Repository:** https://github.com/yadavshruti6/work2hire-resume-portfolio
+
+## Problem statement
+
+A resume is a flat document; recruiters skim it in seconds and it cannot
+show projects, design sense, or working links the way a personal website
+can. Building that website by hand means re-typing everything already in
+the resume. Portfolio Studio closes the gap: upload the resume you already
+have and get a polished, responsive portfolio website generated from its
+actual contents — no manual data entry, nothing invented, missing sections
+omitted — as one standalone HTML file you own and can host anywhere or
+open offline.
+
+## Tech stack
+
+| Layer | Technology | Why |
+|---|---|---|
+| Frontend | Vanilla HTML/CSS/JS, single file, no build step | Zero tooling, instant load, works offline |
+| Backend (local) | Python 3.10+ standard-library HTTP server (`app.py`) | No framework needed for two JSON endpoints |
+| Backend (production) | Vercel Python serverless functions (`api/`) | Same `generate()` logic, deploy = static + functions |
+| PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
+| DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
+| Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
+| Tests | `unittest` (1227 tests) | Stdlib, runs anywhere with no setup |
+
+The assessment brief recommends React + Vite + Tailwind, Flask, PyMuPDF
+and Pydantic; see the honest-deviation note at the end of this README for
+why the equivalent zero-build stack was chosen and how the contract matches.
+
 **Your Portfolio Studio** is a premium, developer-focused resume-to-portfolio
 studio. Upload a **PDF or DOCX resume** and turn your experience into a
 digital presence: a polished personal website with your experience, projects,
@@ -17,9 +53,6 @@ accents and gold buttons, serif headings and arch shapes. System mode
 follows `prefers-color-scheme` into the same pair, the labelled
 **Mode: Light / Dark / System** toggle is in the nav, and text/background
 pairs in both modes meet WCAG AA contrast (≥ 4.5:1).
-
-**Live demo:** https://work2hire-resume-portfolio.vercel.app
-**Repository:** https://github.com/yadavshruti6/work2hire-resume-portfolio
 
 ![Landing page — Cream Gold light mode](screenshots/07-landing-light.png)
 
@@ -194,7 +227,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-148 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+1227 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 light-mode AA contrast, theme-switch regression, 20 synthetic resumes
@@ -280,6 +313,91 @@ unsupported/invalid file or photo type, `422` corrupted,
 password-protected, scanned (no text) or over-page-limit documents.
 Internal errors return a generic `500` without leaking details.
 
+All endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/generate-portfolio` | Upload resume (+ optional photo) → profile JSON + portfolio HTML |
+| `POST` | `/api/generate` | Alias of the above |
+| `POST` | `/api/render-profile` | Re-render after Review-Your-Profile edits (stateless, sanitized) |
+| `GET` | `/api/health` | Health check → `{"status": "ok"}` |
+| `GET` | `/health` | Alias of the above |
+
+Example request:
+
+```bash
+curl -X POST http://localhost:8000/api/generate-portfolio \
+  -F "resume=@sample/sample-resume.pdf" \
+  -F "theme=cream-gold" \
+  -F "layout=modern"
+```
+
+Example response (`200`, truncated):
+
+```json
+{
+  "profile": {
+    "name": "Kabir Malhotra",
+    "headline": "Full Stack Developer",
+    "skills": ["React", "Python", "Flask"],
+    "projects": [{"title": "...", "description": "...", "links": []}],
+    "links": [{"label": "GitHub", "url": "https://github.com/..."}]
+  },
+  "portfolio_html": "<!DOCTYPE html>...",
+  "timings_ms": {"extract": 12, "parse": 30, "total": 138},
+  "processing_ms": 138
+}
+```
+
+Example error response (`422`):
+
+```json
+{"error": "This PDF appears to be scanned or image-only, so no text could be extracted."}
+```
+
+## Environment variables
+
+None are required and no secrets exist in this project. The single
+optional variable is documented in `.env.example`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `8000` | Local dev server port (`python app.py`) |
+
+## Troubleshooting
+
+| Symptom | Cause & fix |
+|---|---|
+| `422` scanned PDF | Image-only PDF has no text layer (no OCR). Export a text PDF from your resume editor. |
+| `422` password-protected | Unlock the PDF before uploading. |
+| `413` too large | Resume ≤ 4 MB, photo ≤ 1.5 MB, combined ≤ 4.3 MB. Compress images in the PDF. |
+| `415` unsupported type | Only PDF/DOCX resumes and JPG/PNG/WebP photos are accepted. |
+| Sections missing in output | They were not detected in the resume; use **Review Your Profile** to correct entries before download. Exotic multi-column layouts parse less reliably — single-column works best. |
+| Port already in use | Run with another port: `PORT=8765 python app.py`. |
+| GitHub screenshots missing | Enrichment is opt-in and needs public repos + network; the portfolio still generates without it. |
+
+## Future improvements
+
+- OCR fallback for scanned PDFs.
+- Optional LLM-assisted parsing behind the same validation contract.
+- More layouts and a printable one-page resume view.
+- Hosted shareable links (currently the output is deliberately a file you own).
+
+## Continuous integration
+
+`docs/ci.yml` contains a ready GitHub Actions workflow (install, compile
+check, full test suite on Python 3.12). To enable it, create
+`.github/workflows/ci.yml` in the GitHub web UI and paste that file's
+contents — automated pushes cannot create workflow files without the
+`workflows` permission, so it is intentionally not committed under
+`.github/` from here.
+
+## License
+
+No license has been chosen yet. Until the owner adds one, all rights are
+reserved by default; do not assume MIT or any other terms. (Owner: adding
+a `LICENSE` file via GitHub's "Add file" flow is a one-minute decision.)
+
 ## Deployment
 
 Deployed on Vercel: static `index.html` plus the Python serverless
@@ -308,7 +426,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-148 tests), and documentation (this README, real screenshots, sample
+1227 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
@@ -323,6 +441,23 @@ files).
 
 ![Generated portfolio preview — mobile (sample data)](screenshots/12-generated-mobile-uiux.png)
 
+
+## Latest screenshots (17 Dec 2026 build)
+
+![Landing page, desktop — premium copy, Cream Gold](screenshots/13-landing-desktop-latest.png)
+*Landing (desktop): hero, upload card, labelled Sample Preview.*
+
+![Upload section](screenshots/14-upload-section.png)
+*Upload: drag-and-drop, PDF/DOCX, size guidance.*
+
+![Generated sample with Review Your Profile](screenshots/15-generated-sample.png)
+*After generation: real counts, sections detected, Review Your Profile, theme studio.*
+
+![Theme selection and review](screenshots/16-theme-review.png)
+*Personalise Your Portfolio: 30 themes previewed with extracted data.*
+
+![Landing page, mobile](screenshots/17-landing-mobile-latest.png)
+*Landing (mobile, 390 px): responsive, no horizontal overflow.*
 
 ## Preview iframe & sandboxing
 

@@ -1,11 +1,20 @@
 __pycache__/
-*.pyc
-.env
-.env.*
-!.env.example
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
 node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
 .DS_Store
 *.zip
 .vercel/
+# Personal resumes must never be committed (sample/ fictional files are tracked)
+*.pdf
+!sample/sample-resume.pdf

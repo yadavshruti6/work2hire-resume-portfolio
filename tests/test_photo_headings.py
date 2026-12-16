@@ -21,3 +21,13 @@ def test_photo_taller_no_crop():
     assert "aspect-ratio:32/27" in PF  # about photo +12.5% height
     assert ".about-photo{{width:100%;height:100%;display:block;object-fit:contain}}" in PF
     assert ".avatar{{width:112px;height:129px}}" in PF  # mobile +15%
+
+
+# Allow `python -m unittest discover` to run these pytest-style functions.
+import unittest as _unittest
+def load_tests(loader, tests, pattern):
+    suite = _unittest.TestSuite()
+    for _name, _obj in sorted(globals().items()):
+        if _name.startswith("test_") and callable(_obj):
+            suite.addTest(_unittest.FunctionTestCase(_obj))
+    return suite
