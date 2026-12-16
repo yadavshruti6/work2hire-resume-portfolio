@@ -30,6 +30,13 @@ THEMES = {
     "crimson":     ("#2b0710", "#3d0d1a", "#fff1f2", "#e3aebc", "#BE123C", "#e11d48", "#fb7185"),
     "indigo":      ("#0d0b2e", "#171445", "#eef2ff", "#b3b8e8", "#4F46E5", "#6366f1", "#818cf8"),
     "slate":       ("#0f172a", "#1a2438", "#f8fafc", "#aebdd2", "#64748B", "#94a3b8", "#cbd5e1"),
+    # Premium multi-colour combinations (16 Dec upgrade) — exact palettes
+    "royal-blue-white": ("#102A56", "#16356b", "#FFFFFF", "#b9cdf0", "#3985FF", "#7db1ff", "#FFFFFF"),
+    "charcoal-orange":  ("#202124", "#2b2c2f", "#F5F5F5", "#c9c9c9", "#FF8A35", "#ffb36b", "#F5F5F5"),
+    "ivory-champagne":  ("#292929", "#38332a", "#FAF7F0", "#d8cdb4", "#C6A15B", "#e7c58b", "#FAF7F0"),
+    "emerald-cream":    ("#0b3a2e", "#145B48", "#F7F3E8", "#cfe3d4", "#D7A95B", "#34d399", "#F7F3E8"),
+    "deep-purple-lavender": ("#35205D", "#422a70", "#FFFFFF", "#E8DFFF", "#a78bfa", "#E8DFFF", "#c4b5fd"),
+    "midnight-cyan":    ("#101D35", "#16283f", "#F5F8FC", "#a8c4d8", "#35D5E8", "#38bdf8", "#F5F8FC"),
 }
 THEME_LABELS = {k: k.replace("-", " ").title() for k in THEMES}
 THEME_LABELS["rodic"] = "Rodic Navy (default)"

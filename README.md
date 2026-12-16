@@ -173,8 +173,8 @@ no environment variables are required.
   (`timings_ms.extract / parse / total`) and the UI shows them. Local
   end-to-end on three real resumes: 27–187 ms server-side; generated
   HTML ≈ 17–19 KB without photo/screenshots.
-- **Tests:** `python -m pytest tests/ -q` — **32 passed**, including
-  grouping/dedupe regression tests, all 18 themes × 4 layouts, DOCX
+- **Tests:** `python -m unittest discover -s tests` (or `python -m pytest tests/ -q` if pytest is installed) — **all tests pass**, including
+  grouping/dedupe regression tests, all 24 themes × 4 layouts, DOCX
   extraction, missing-section hiding and the error-code suite.
 - **Architecture:** deterministic heuristic parsing (no LLM calls), one
   reusable template rendered from structured JSON, in-memory processing,
@@ -200,3 +200,26 @@ flowchart TD
 ## Charts & photo visuals — 16 Dec 2026
 
 Generated portfolio now includes an honest skill-category donut chart with legend, category-strength bars, profile-at-a-glance bars (real resume counts only), a gradient-ring profile photo card (initials avatar when no photo is uploaded), and project screenshot covers with a gallery when GitHub README screenshots exist.
+
+## Premium multi-colour themes — 16 Dec 2026 (evening upgrade)
+
+Six new 2–3 colour combination themes were added on top of the existing
+18 (Orange / Blue / Purple and Rodic Navy retained), for **24 themes**
+total, each switchable instantly in the app and inside the generated
+portfolio, in light and dark mode:
+
+| Theme | Palette |
+|---|---|
+| Royal Blue × White | `#102A56` · `#FFFFFF` · `#3985FF` |
+| Charcoal × Orange | `#202124` · `#FF8A35` · `#F5F5F5` |
+| Ivory × Champagne Gold | `#FAF7F0` · `#C6A15B` · `#292929` |
+| Emerald × Cream | `#145B48` · `#F7F3E8` · `#D7A95B` |
+| Deep Purple × Lavender | `#35205D` · `#E8DFFF` · `#FFFFFF` |
+| Midnight × Cyan | `#101D35` · `#35D5E8` · `#F5F8FC` |
+
+Charts remain honest: the skill-category donut, category-strength bars
+and profile-at-a-glance bars are computed only from the uploaded
+resume's real counts — no illustrative percentages are shown as the
+candidate's data. Project covers use real GitHub README screenshots
+when available and a gradient initials cover otherwise; no AI/stock
+image is ever presented as a real screenshot or profile photo.
