@@ -103,7 +103,7 @@ for _ti, _theme in enumerate(THEMES):
             p = {"name": name, "headline": "Developer", "skills": [skill, "Python"],
                  "projects": [{"title": proj, "subtitle": "", "details": ["Built it"]}]}
             h = render_portfolio(p, theme=theme, layout=layout)
-            s.assertIn(f'<body data-theme="{theme}" data-layout="{layout}">', h)
+            s.assertIn(f'data-theme="{theme}" data-layout="{layout}">', h)
             s.assertIn(name, h)
             s.assertIn(skill, h)
             s.assertIn(proj, h)

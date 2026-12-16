@@ -887,6 +887,10 @@ def _normalize_skills(p):
         if groups: p["skills"]=clean(sum(groups.values(),[]))
     return p
 
+_ACRONYMS={"ai":"AI","ml":"ML","ai/ml":"AI/ML","ui":"UI","ux":"UX","ui/ux":"UI/UX","api":"API","sql":"SQL","aws":"AWS","gcp":"GCP","iot":"IoT","dsa":"DSA","html":"HTML","css":"CSS"}
+def _canon_acronym(v):
+    v=str(v or "").strip()
+    return _ACRONYMS.get(v.lower(), re.sub(r"\b(ai|ml|ui|ux|api|sql|aws|iot)\b", lambda m:_ACRONYMS[m.group(1).lower()], v, flags=re.I))
 def render_portfolio(p, theme="cream-gold", layout="modern"):
     p=_normalize_skills(p)
     theme = theme if theme in THEMES else "cream-gold"
@@ -919,13 +923,13 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             f'<div class="about-grid about-no-media"><div class="about-copy">{about_copy}</div></div>')
     stats_band = _stats_band(p)
 
-    groups = p.get("skill_groups") or {}
+    groups = {_canon_acronym(k): v for k, v in (p.get("skill_groups") or {}).items()}
     if not groups and p.get("skills"):
         groups = {"Technical Skills": p["skills"]}
     if groups:
         max_count = max((len(vals) for vals in groups.values() if vals), default=1)
         cards = "".join(
-            f'<div class="card skill-card"><div class="card-top"><h3>{_icon(_cat_icon(cat), "ic card-ic")} {escape(cat)}</h3>'
+            f'<div class="card skill-card"><div class="card-top"><h3>{_icon(_cat_icon(cat), "ic card-ic")} {escape(_canon_acronym(cat))}</h3>'
             f'<span class="count-badge">{len(vals)}</span></div>'
             f'<div class="meter" aria-hidden="true"><span style="width:{round(len(vals) / max_count * 100)}%"></span></div>'
             '<div class="chips">'
@@ -954,7 +958,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
     enriched = {re.sub(r"[^a-z0-9]", "", e.get("name", "").lower()): e
                 for e in p.get("github_projects", [])}
     if p.get("projects") or enriched:
-        cards, shown = [], set()
+        cards, shown, seen_titles = [], set(), set()
         for proj in p.get("projects", []):
             t, sub, det = _entry(proj)
             title = re.split(r"\s+[-–—|]\s+|\s*\(", t, maxsplit=1)[0] or t
@@ -965,6 +969,9 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             elif "—" in t:
                 tech = t.split("—", 1)[1].strip()
             core = re.sub(r"[^a-z0-9]", "", title.lower())
+            if core and core in seen_titles:
+                continue  # duplicate project entry (e.g. demo listed twice)
+            seen_titles.add(core)
             match = next((e for k, e in enriched.items()
                           if k and core and (k.startswith(core) or core.startswith(k) or k in core or core in k)), None)
             extra = ""
@@ -982,7 +989,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
                 cover = (f'<div class="proj-cover img-cover"><img src="{shot0}" alt="{escape(title)} screenshot" loading="lazy">'
                          f'<span class="img-kind">Real GitHub screenshot</span>'
                          f'<span class="cover-badge">{escape(initials)}</span>'
-                         f'<small>{escape(tech or "Featured project")}</small></div>')
+                         f'<small>{escape(tech or "Project")}</small></div>')
             else:
                 _tech_parts = [x.strip() for x in re.split(r"[,/]", tech) if x.strip()][:4]
                 _cover_icons = "".join(_tech_badge(x, "tech-badge cover-badge-icon") for x in _tech_parts) or _icon("code", "ic cover-ic")
@@ -990,7 +997,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
                          f'<span class="cover-initials" aria-hidden="true">{escape(initials)}</span>'
                          f'<span class="img-kind illo">Illustration</span>'
                          f'<span class="cover-icons">{_cover_icons}</span>'
-                         f'<small>{escape(tech or "Featured project")}</small></div>')
+                         f'<small>{escape(tech or "Project")}</small></div>')
             tech_chips = ""
             if tech:
                 parts = _normalize_skills({"skills": [x.strip() for x in re.split(r"[,/]", tech) if x.strip()]})["skills"][:8]
@@ -1015,7 +1022,8 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
                          + tech_chips
                          + extra + _details(det) + proj_btns + "</article>")
         for e in p.get("github_projects", []):
-            if e["repo"] not in shown:
+            _gk = re.sub(r"[^a-z0-9]", "", e.get("name", "").lower())
+            if e["repo"] not in shown and _gk not in seen_titles:
                 initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", e["name"])[:2]).upper() or "P"
                 cards.append(f'<article class="card proj"><div class="proj-cover art-cover"><span class="cover-art" aria-hidden="true">{_project_cover_art(e["name"], "GitHub", [e.get("description","")])}</span><span class="cover-initials" aria-hidden="true">{escape(initials)}</span><span class="img-kind illo">Illustration</span><span class="cover-icons">{_tech_badge("GitHub", "tech-badge cover-badge-icon")}</span><small>GitHub project</small></div><h3>{escape(e["name"])}</h3>{_shots(e)}</article>')
         add("projects", "Projects", "Projects", "Selected projects",
@@ -1152,11 +1160,11 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
         f'body[data-theme="{k}"] .motif-{THEME_MOTIFS[k]}{{display:block}}'
         for k in THEMES)
     _roles=[]
-    for _r in re.split(r"[/|•·]", headline or ""):
+    for _r in re.split(r"\s+[/|•·]\s+|[|•·]", headline or ""):
         _r=_r.strip()
         if _r and _r not in _roles: _roles.append(_r)
     for _r in _top_skills(p,3):
-        _label=f"{_r} Developer"
+        _label=f"{_canon_acronym(_r)} Developer"
         if _label not in _roles and len(_roles)<4: _roles.append(_label)
     typing_html=(f'<p class="typing-line" aria-label="{escape(headline)}"><span id="typingRole" data-roles="{escape(json.dumps(_roles), quote=True)}">{escape(_roles[0])}</span><span class="typing-caret" aria-hidden="true"></span></p>' if _roles else "")
     hero_motifs = ('<div class="hero-motifs" aria-hidden="true">'
@@ -1240,7 +1248,7 @@ body[data-layout="editorial"] body,body[data-layout="editorial"]{{font-family:va
 body[data-layout="editorial"] h1,body[data-layout="editorial"] h2{{font-family:var(--font-display);letter-spacing:-.01em}}
 body[data-layout="editorial"] .card{{border-radius:2px;border-left:4px solid var(--a1)}}
 #menuBtn{{display:none}}
-@media(max-width:820px){{#menuBtn{{display:block}}nav .links{{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line)}}nav .links.open{{display:flex}}nav{{flex-wrap:wrap;gap:8px}}nav select{{max-width:104px}}nav button{{padding:6px 8px}}}}
+@media(max-width:820px){{nav{{gap:7px;padding:10px 12px}}#themeSel{{min-width:0;flex:1 1 92px}}#layoutSel{{min-width:0;flex:0 1 86px}}nav button#mode{{padding:7px 10px}}#menuBtn{{display:block;flex:none}}nav .links{{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line)}}nav .links.open{{display:flex}}nav{{flex-wrap:wrap;gap:8px}}nav select{{max-width:104px}}nav button{{padding:6px 8px}}}}
 @media(max-width:700px){{.hero{{padding-top:118px}}section{{padding-top:40px}}body[data-layout="bento"] .card:nth-child(3n+1){{grid-column:span 1}}}}
 
 body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,var(--a1) 16%,transparent),transparent),radial-gradient(820px 500px at 96% 12%,color-mix(in srgb,var(--a3) 16%,transparent),transparent)}}
@@ -1320,7 +1328,7 @@ html,body{{overflow-x:hidden}}
 main{{counter-reset:w2h-sec}}
 main section{{counter-increment:w2h-sec}}
 .k-num:before{{content:counter(w2h-sec,decimal-leading-zero)}}
-nav{{flex-wrap:wrap;row-gap:8px}}
+nav{{flex-wrap:nowrap;row-gap:8px}}nav .logo{{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}nav select{{min-width:0}}
 nav select,nav button{{flex:0 1 auto;text-overflow:ellipsis}}
 #themeSel{{min-width:min(198px,72vw);max-width:min(224px,80vw)}}
 #layoutSel{{min-width:104px;max-width:150px}}
@@ -1678,7 +1686,7 @@ section[id],header[id],main[id]{{scroll-margin-top:118px}}
 .achievement-card .trophy-ic{{width:22px;height:22px;color:var(--a3)}}
 .cover-v1{{filter:hue-rotate(16deg)}}.cover-v2{{filter:hue-rotate(-16deg)}}
 .cover-v3{{filter:hue-rotate(32deg) saturate(1.2)}}
-@media(max-width:560px){{.contact-icon{{width:48px;height:48px}}.contact-ic{{width:22px;height:22px}}section[id],header[id],main[id]{{scroll-margin-top:132px}}}}
+@media(max-width:560px){{.contact-icon{{width:48px;height:48px}}.contact-ic{{width:22px;height:22px}}section[id],header[id],main[id]{{scroll-margin-top:150px}}.hero{{padding-top:150px}}}}
 @media(prefers-reduced-motion:reduce){{.contact-icon{{transition:none}}.contact-icon:hover{{transform:none}}}}
 
 /* Mobile responsiveness + spacing (17 Dec): even phone rhythm for the
@@ -1732,13 +1740,13 @@ section[id],header[id],main[id]{{scroll-margin-top:118px}}
  .eyebrow,.hello-chip{{letter-spacing:.1em}}
 }}
 </style></head>
-<body data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>
+<body{" class=\"light\"" if theme=="cream-gold" else ""} data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
 <button id="menuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
 <div class="links" id="navLinks">{nav_html}</div>
 <select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
 <select id="layoutSel" aria-label="Layout">{layout_opts}</select>
-<button id="mode" type="button" aria-label="Switch to Dark" title="Light / Dark">☀ Light</button></nav>
+<button id="mode" type="button" aria-label="Switch to {'Dark' if theme=='cream-gold' else 'Light'}" title="Light / Dark">{'🌙 Dark' if theme=='cream-gold' else '☀ Light'}</button></nav>
 <header class="hero" id="top">{hero_motifs}<div class="hero-grid"><div><div class="eyebrow hello-chip"><span class="hello-dot" aria-hidden="true"></span>Hello, I&rsquo;m</div>
 <h1>{escape(name)}</h1>{typing_html}
 {f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></div>{photo_html}</div></header>
@@ -1753,7 +1761,7 @@ document.getElementById('layoutSel').onchange=function(){{b.dataset.layout=this.
 var menuBtn=document.getElementById('menuBtn');
 menuBtn.onclick=function(){{var l=document.getElementById('navLinks');l.classList.toggle('open');menuBtn.setAttribute('aria-expanded',l.classList.contains('open'))}};
 var mode=document.getElementById('mode');
-function label(){{var light=b.classList.contains('light');mode.textContent=light?'🌙 Dark':'☀ Light';mode.setAttribute('aria-label',light?'Switch to Light':'Switch to Dark')}}label();
+function label(){{var light=b.classList.contains('light');mode.textContent=light?'🌙 Dark':'☀ Light';mode.setAttribute('aria-label',light?'Switch to Dark':'Switch to Light')}}label();
 mode.onclick=function(){{b.classList.toggle('light');label()}};
 var reveals=document.querySelectorAll('.reveal');
 function showReveal(el){{el.classList.add('in')}}

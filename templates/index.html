@@ -218,7 +218,7 @@ html[data-mode="light"] .dark-band{background:linear-gradient(160deg,#7a4f22,#24
 .summary span{color:var(--muted);font-size:13.5px}
 .sections-line{color:var(--muted);font-size:14.5px;margin:0 0 22px}
 .sections-line b{color:var(--text)}
-.toolbar{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar>*{min-width:0;max-width:100%}.toolbar .btn,.toolbar .pill-btn{white-space:normal;text-align:center}.device-group{flex-wrap:wrap;max-width:100%}
 .toolbar select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:9px 13px;font:inherit;font-weight:650;font-size:14px;max-width:190px}
 .device-group{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .device-group button{background:var(--panel);color:var(--muted);border:0;padding:9px 16px;cursor:pointer;font:inherit;font-weight:700;font-size:13.5px}
@@ -840,7 +840,7 @@ h1,h2{letter-spacing:-.015em}
 <script>
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let portfolio='',busy=false,selectedFile=null,profileName='',previewLight=false;
+let portfolio='',busy=false,selectedFile=null,profileName='',previewLight=false,customAccent='';
 
 /* ---------- themes ---------- */
 const THEMES=[
@@ -933,16 +933,27 @@ function applyChoice(){
   .replace('<option value="'+$('layout').value+'">','<option value="'+$('layout').value+'" selected>');
  setPreview();
 }
-$('previewMode').onclick=()=>{
- previewLight=!previewLight;
+function syncPreviewMode(light){
+ previewLight=!!light;
  $('previewMode').textContent=previewLight?'🌙 Dark':'☀ Light';
- $('previewMode').setAttribute('aria-label',previewLight?'Switch preview to Light':'Switch preview to Dark');
+ $('previewMode').setAttribute('aria-label',previewLight?'Switch preview to Dark':'Switch preview to Light');
+ $('previewMode').setAttribute('aria-pressed',previewLight?'true':'false');
  if(!portfolio)return;
  portfolio=previewLight
-  ?portfolio.replace(/<body(?![^>]*class=)/,'<body class="light"')
-  :portfolio.replace(/<body([^>]*?) class="light"/,'<body$1');
+  ?portfolio.replace(/<body(?![^>]*\bclass=)/,'<body class="light"')
+        .replace(/<body([^>]*?)class="(?!light\b)([^"]*)"/,'<body$1class="light $2"')
+  :portfolio.replace(/<body([^>]*?)class="light ?([^"]*)"/,(m,a,rest)=>rest?'<body'+a+'class="'+rest+'"':'<body'+a);
  setPreview();
-};
+}
+function resetPerPortfolioState(){
+ document.querySelectorAll('.vis').forEach(c=>c.checked=true);
+ $('densitySel').value='comfortable';$('zoomSel').value='1';$('preview').style.zoom='1';
+ customAccent='';$('accentPick').value='#8c5a24';
+ document.querySelectorAll('[data-device]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.device==='100%'?'true':'false'));
+ $('frameInner').style.maxWidth='100%';
+}
+$('previewMode').onclick=()=>syncPreviewMode(!previewLight);
+syncPreviewMode(document.documentElement.dataset.mode==='light');
 
 /* ---------- theme categories, descriptions, style studio ---------- */
 const THEME_META={
@@ -1083,12 +1094,12 @@ function modeLabel(){const next=document.documentElement.dataset.mode==='dark'?'
  $('modeLabel').textContent=next==='dark'?'Dark':'Light';
  $('mode').setAttribute('aria-label',next==='dark'?'Switch to Dark':'Switch to Light');}
 modeLabel();
-try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',e=>{if(document.documentElement.dataset.modePref==='system'){document.documentElement.dataset.mode=e.matches?'light':'dark';modeLabel();}});}catch(e){}
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',e=>{if(document.documentElement.dataset.modePref==='system'){document.documentElement.dataset.mode=e.matches?'light':'dark';modeLabel();syncPreviewMode(e.matches);}});}catch(e){}
 $('mode').onclick=()=>{
  const next=document.documentElement.dataset.mode==='dark'?'light':'dark';
  document.documentElement.dataset.modePref=next;
  document.documentElement.dataset.mode=next;
- modeLabel();
+ modeLabel();syncPreviewMode(next==='light');
  try{localStorage.setItem('w2h-mode',next)}catch(e){}
  toast(next==='dark'?'🌙 Dark':'☀ Light');};
 $('menuBtn').onclick=()=>{const n=$('navLinks');n.classList.toggle('open');
@@ -1109,7 +1120,7 @@ function selectFile(f){if(!f||f.name!=='sample-resume.pdf')isSample=false;
  if(!/\.(pdf|docx)$/i.test(f.name)){clearFile();$('err').textContent='Only PDF or DOCX resumes are supported.';return;}
  if(f.size>4*1024*1024){clearFile();$('err').textContent='File too large (max 4 MB). Please upload a smaller resume.';return;}
  if(f.size===0){clearFile();$('err').textContent='That file is empty.';return;}
- selectedFile=f;warmApi();
+ selectedFile=f;warmApi();resetPerPortfolioState();
  $('fileName').textContent=f.name;
  $('fileMeta').textContent='File selected · '+fmtSize(f.size)+' · '+(f.name.toLowerCase().endsWith('.docx')?'DOCX':'PDF')+' resume';
  $('fileChip').classList.add('show');
@@ -1185,7 +1196,7 @@ async function generate(){
     throw e;}
   }
   if(!data)throw lastErr||new Error('Upload failed. Please try again.');
-  portfolio=data.portfolio_html;previewLight=false;applyCustom();$('previewMode').textContent='☀ Light';$('previewMode').setAttribute('aria-label','Switch preview to Dark');
+  portfolio=data.portfolio_html;resetPerPortfolioState();syncPreviewMode(document.documentElement.dataset.mode==='light');applyCustom();
   const p=data.profile||{};profileName=p.name||'';profileData=p;resetProjImgState();projImgSay('');syncStudioSelection();requestAnimationFrame(()=>{renderProjImgPanel();renderStudio();syncStudioSelection();fillReview(p);});
   setSticky(true);
   $('result').style.display='block';$('example').style.display='block';
@@ -1230,7 +1241,7 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{
 $('startOver').onclick=()=>$('again').click();
 $('fullscreen').onclick=()=>{const w=$('frameWrap');
  if(w.requestFullscreen)w.requestFullscreen().catch(()=>{$('err').textContent='Fullscreen is not available in this browser.';});};
-$('again').onclick=()=>{isSample=false;clearFile();$('result').style.display='none';$('example').style.display='none';portfolio='';profileData=null;profileName='';previewLight=false;$('previewMode').textContent='☀ Light';resetProjImgState();renderProjImgPanel();setSticky(false);renderStudio();
+$('again').onclick=()=>{isSample=false;clearFile();$('result').style.display='none';$('example').style.display='none';portfolio='';profileData=null;profileName='';syncPreviewMode(document.documentElement.dataset.mode==='light');resetProjImgState();renderProjImgPanel();setSticky(false);renderStudio();
  $('preview').srcdoc='';$('meta').textContent='';$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('sampleBanner').hidden=true;$('frameUrl').textContent='your-portfolio.html';$('err').textContent='';$('retry').style.display='none';
  document.querySelectorAll('.vis').forEach(c=>c.checked=true);$('densitySel').value='comfortable';$('zoomSel').value='1';$('preview').style.zoom='1';customAccent='';$('accentPick').value='#8c5a24';
  document.querySelectorAll('[data-device]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.device==='100%'?'true':'false'));$('frameInner').style.maxWidth='100%';
@@ -1258,7 +1269,6 @@ function randomTheme(){const t=THEMES[Math.floor(Math.random()*THEMES.length)];
 $('randomTheme').onclick=randomTheme;
 
 /* custom accent + density + section visibility (injected into preview AND download) */
-let customAccent='';
 function lum(hex){const h=hex.replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)
  .map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));
  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
@@ -1484,7 +1494,11 @@ $('sampleDemo').onclick=async()=>{const b=$('sampleDemo');if(b.disabled||busy)re
  try{const r=await fetch('sample/sample-resume.pdf');
   if(!r.ok)throw new Error('sample unavailable');
   const blob=await r.blob();
-  isSample=true;selectFile(new File([blob],'sample-resume.pdf',{type:'application/pdf'}));
+  isSample=true;
+  $('photo').value='';$('photoprev').innerHTML='';$('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';
+  document.querySelector('label[for="photo"]').textContent='Add your photo';
+  $('enhance').checked=false;$('githubWrap').style.display='none';$('githuburl').value='';
+  selectFile(new File([blob],'sample-resume.pdf',{type:'application/pdf'}));
   await generate();
  }catch(e){$('err').textContent='Sample resume could not be loaded here. Please upload your own resume.';}
  finally{b.disabled=false;b.textContent='Try the Demo';}};

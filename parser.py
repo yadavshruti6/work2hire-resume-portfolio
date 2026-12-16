@@ -155,7 +155,7 @@ def parse_skills(items, full_text):
             cat, rest = line.split(":", 1)
             vals = [v.strip(" .") for v in re.split(r"[,|•]", rest) if 0 < len(v.strip()) < 45]
             if vals:
-                groups.setdefault(cat.strip().title(), []).extend(vals)
+                groups.setdefault(re.sub(r"\b(ai|ml|ui|ux|api|sql|aws|iot)\b",lambda m:{"ai":"AI","ml":"ML","ui":"UI","ux":"UX","api":"API","sql":"SQL","aws":"AWS","iot":"IoT"}[m.group(1).lower()],cat.strip().title(),flags=re.I), []).extend(vals)
                 flat.extend(vals)
                 continue
         vals = [v.strip(" .") for v in re.split(r"[,|•]", line) if 0 < len(v.strip()) < 45]

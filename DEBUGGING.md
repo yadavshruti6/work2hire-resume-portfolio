@@ -256,3 +256,17 @@ python -m unittest discover -s tests -v
   strictly circular (mobile avatar clamp keeps 1:1). Sample portfolio
   regenerated. Tests: tests/test_mobile_spacing_20261217.py (6 tests).
   Full suite 5073 tests passing.
+
+- Live glitches (17 Dec night): light/dark mismatch (Cream Gold portfolio
+  defaulted dark while landing was light; preview toggle now syncs with
+  landing mode, cream-gold renders light by default, generated mode
+  aria-label fixed), duplicate demo project entries deduped by title
+  (incl. GitHub duplicates) and Featured label shown once, generated
+  sticky nav no longer wraps/clips (nowrap, shrinkable selects, 150px
+  mobile scroll margin), landing toolbar children min-width:0, state
+  carryover reset on new file/generation (visibility, density, zoom,
+  device, accent; demo clears photo/enhance/GitHub URL), AI/ML acronym
+  casing preserved (parser categories, skill groups, charts), role
+  cycling no longer splits "AI/ML Engineer" on the slash. Cream gold
+  preserved. Tests: tests/test_live_glitches_20261217.py (6 tests).
+  Full suite 5079 tests passing.

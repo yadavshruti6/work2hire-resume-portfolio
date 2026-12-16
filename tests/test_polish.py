@@ -60,7 +60,7 @@ class GeneratedOverflowAndSelects(unittest.TestCase):
         self.assertIn("html,body{overflow-x:hidden}", html)
         self.assertIn("@supports(overflow:clip){html,body{overflow-x:clip}}", html)
         self.assertIn("#themeSel{min-width:min(198px,72vw);max-width:min(224px,80vw)}", html)
-        self.assertIn("nav{flex-wrap:wrap;row-gap:8px}", html)
+        self.assertIn("nav{flex-wrap:nowrap;row-gap:8px}", html)
         # landing preview toolbar select also fits the longest label
         self.assertIn("#theme2{min-width:min(198px,86vw);max-width:232px}", index_html())
 
@@ -163,7 +163,7 @@ class LightDarkToggleVisibility(unittest.TestCase):
         # after a fresh generation resets it.
         self.assertIn('id="previewMode" class="pill-btn" type="button" '
                       'aria-label="Switch preview to Dark">☀ Light</button>', index)
-        self.assertIn("$('previewMode').textContent='☀ Light'", index)
+        self.assertIn("syncPreviewMode(document.documentElement.dataset.mode==='light')", index)
 
     def test_generated_light_dark_toggle_prominent(self):
         from portfolio import render_portfolio
@@ -173,6 +173,6 @@ class LightDarkToggleVisibility(unittest.TestCase):
         self.assertIn("☀ Light", html)
         self.assertIn("🌙 Dark", html)
         self.assertIn('aria-label="Switch to Dark"', html)
-        self.assertIn("mode.setAttribute('aria-label',light?'Switch to Light':'Switch to Dark')", html)
+        self.assertIn("mode.setAttribute('aria-label',light?'Switch to Dark':'Switch to Light')", html)
         self.assertNotIn("light or dark mode", html)
         self.assertIn("nav button#mode", html)

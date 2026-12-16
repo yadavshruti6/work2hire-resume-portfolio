@@ -122,16 +122,16 @@ class SignatureThemes(unittest.TestCase):
         self.assertIn("30 × 4 × 2", index)
 
     def test_default_and_fallback_are_cream_gold(self):
-        self.assertIn('<body data-theme="cream-gold"',
+        self.assertIn('<body class="light" data-theme="cream-gold"',
                       render_portfolio(PROFILE))
-        self.assertIn('<body data-theme="cream-gold"',
+        self.assertIn('<body class="light" data-theme="cream-gold"',
                       render_portfolio(PROFILE, theme="nope"))
 
     def test_both_themes_rich_in_light_and_dark(self):
         for theme in ("cream-gold", "midnight-gold"):
             html = render_portfolio(PROFILE, theme=theme)
             for marker in (
-                    f'<body data-theme="{theme}"',
+                    (f'<body class="light" data-theme="{theme}"' if theme=="cream-gold" else f'<body data-theme="{theme}"'),
                     f'body[data-theme="{theme}"] h1',
                     f'body.light[data-theme="{theme}"]{{--bg:',
                     f'body[data-theme="{theme}"] .btn{{background:linear-gradient',
