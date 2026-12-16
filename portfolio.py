@@ -1,30 +1,53 @@
 """Structured profile -> premium standalone portfolio HTML.
 
-Design language inspired by the reference portfolio (dark glass nav,
-numbered sections, gradient hero, timeline, project cards) but fully
-dynamic: every word comes from the uploaded resume. No photo, no
-hardcoded personal data, missing sections are omitted.
+Fully dynamic: every word comes from the uploaded resume. One entry =
+one card. Missing sections are omitted, nothing is invented.
+Theme system: existing Orange / Blue / Purple retained, plus premium
+multi-colour combinations and the Rodic dark-navy theme. Layouts:
+Modern, Minimal, Bento, Editorial. Switching is instant (CSS vars),
+no re-processing. Light/dark mode included.
 """
 import re
 from html import escape
 
-SKILL_GROUPS = [
-    ("Programming Languages", {"Python", "JavaScript", "TypeScript", "Java", "C++", "C", "SQL"}),
-    ("Frontend", {"React", "Next.js", "HTML", "CSS", "Tailwind", "Redux", "Angular", "Vue"}),
-    ("Backend", {"Node.js", "Flask", "Django", "Express", "REST API", "GraphQL"}),
-    ("Databases", {"MySQL", "PostgreSQL", "MongoDB", "Redis", "Firebase", "Supabase"}),
-    ("AI / ML", {"TensorFlow", "PyTorch", "scikit-learn", "Pandas", "NumPy", "OpenCV"}),
-    ("Cloud & Tools", {"Git", "GitHub", "Docker", "Kubernetes", "AWS", "Azure", "GCP", "Linux"}),
-]
+# name -> (bg, panel, text, muted, accent, accent2, accent3, light_bg, light_text)
+THEMES = {
+    "rodic":       ("#070b16", "#0e1526", "#eef2ff", "#a7b0cc", "#2dd4bf", "#38bdf8", "#a78bfa"),
+    "orange":      ("#160d07", "#241209", "#fff4ec", "#cbb3a3", "#F97316", "#fb923c", "#FFB36B"),
+    "blue":        ("#070d1f", "#0d1730", "#eaf1ff", "#a3b4d6", "#2563EB", "#3B82F6", "#60A5FA"),
+    "purple":      ("#130722", "#1e0f38", "#f3eaff", "#bda9dd", "#9333EA", "#a855f7", "#EC4899"),
+    "arctic-blue": ("#0a1128", "#101c3f", "#ffffff", "#b9c8e8", "#3B82F6", "#172554", "#93c5fd"),
+    "royal-purple": ("#1E1038", "#2a1850", "#f5f0ff", "#c4b5e8", "#7C3AED", "#60A5FA", "#a78bfa"),
+    "charcoal-ember": ("#202124", "#2b2c2f", "#fff7ed", "#c9c2b8", "#F97316", "#FFB36B", "#ea580c"),
+    "midnight-mint": ("#0F172A", "#16233d", "#f8fafc", "#a8bdd6", "#14B8A6", "#2dd4bf", "#38bdf8"),
+    "cosmic-violet": ("#181028", "#241640", "#fdf4ff", "#cdb8e8", "#9333EA", "#EC4899", "#f472b6"),
+    "ocean-breeze": ("#082f49", "#0c3f63", "#f0f9ff", "#a5cbe8", "#1D4ED8", "#06B6D4", "#67e8f9"),
+    "obsidian-gold": ("#171717", "#232323", "#fffbeb", "#d6c9a8", "#D97706", "#E7C58B", "#f59e0b"),
+    "sunset-luxe": ("#2a1408", "#3d1e0c", "#FFF7ED", "#e3c3a5", "#EA580C", "#F97316", "#7C2D12"),
+    "rose-amethyst": ("#2b0a1e", "#3d1030", "#FDF2F8", "#e5b8d2", "#BE185D", "#7C3AED", "#f472b6"),
+    "emerald-forest": ("#052e22", "#0a4030", "#ECFDF5", "#a7d8c4", "#16A34A", "#A3E635", "#34d399"),
+    "emerald-teal": ("#04211f", "#08302d", "#ecfdfa", "#9fd4cc", "#0D9488", "#14b8a6", "#5eead4"),
+    "crimson":     ("#2b0710", "#3d0d1a", "#fff1f2", "#e3aebc", "#BE123C", "#e11d48", "#fb7185"),
+    "indigo":      ("#0d0b2e", "#171445", "#eef2ff", "#b3b8e8", "#4F46E5", "#6366f1", "#818cf8"),
+    "slate":       ("#0f172a", "#1a2438", "#f8fafc", "#aebdd2", "#64748B", "#94a3b8", "#cbd5e1"),
+}
+THEME_LABELS = {k: k.replace("-", " ").title() for k in THEMES}
+THEME_LABELS["rodic"] = "Rodic Navy (default)"
+LAYOUTS = ["modern", "minimal", "bento", "editorial"]
 URL_RE = re.compile(r"https?://[^\s)]+")
 
 
+def _entry(e):
+    if isinstance(e, dict):
+        return e.get("title", ""), e.get("subtitle", ""), list(e.get("details", []))
+    return str(e), "", []
+
+
 def _safe_url(u):
-    return u if u.startswith(("https://", "http://")) else ""
+    return u if isinstance(u, str) and u.startswith(("https://", "http://")) else ""
 
 
 def _linkify(text):
-    """Escape text, turning bare URLs into safe clickable links."""
     parts, last = [], 0
     for m in URL_RE.finditer(text):
         parts.append(escape(text[last:m.start()]))
@@ -35,27 +58,27 @@ def _linkify(text):
     return "".join(parts)
 
 
+def _details(details):
+    if not details:
+        return ""
+    return "<ul>" + "".join(f"<li>{_linkify(d)}</li>" for d in details) + "</ul>"
+
+
 def _shots(e):
-    """Embedded README screenshots + repo/live buttons for one project."""
     out = ""
-    if e.get("screenshots"):
-        imgs = "".join(
-            f'<img class="shot" src="{src}" alt="{escape(e["name"])} screenshot" loading="lazy">'
-            for src in e["screenshots"] if src.startswith("data:image/"))
-        out += f'<div class="shots">{imgs}</div>'
+    imgs = [s for s in e.get("screenshots", []) if s.startswith("data:image/")][:1]
+    if imgs:
+        out += '<div class="shots">' + "".join(
+            f'<img class="shot" src="{s}" alt="{escape(e["name"])} screenshot" loading="lazy">' for s in imgs) + "</div>"
     btns = [f'<a class="btn ghost small" href="{escape(e["repo"])}" target="_blank" rel="noopener">GitHub &#8599;</a>']
-    if e.get("live") and _safe_url(e["live"]):
+    if _safe_url(e.get("live", "")):
         btns.append(f'<a class="btn small" href="{escape(e["live"])}" target="_blank" rel="noopener">Live Demo &#8599;</a>')
     return out + f'<div class="cta">{"".join(btns)}</div>'
 
 
-def _section(num, sid, kicker, title, inner):
-    return (f'<section id="{sid}" class="reveal"><div class="sec-head">'
-            f'<span class="kicker">{num:02d} &middot; {escape(kicker)}</span>'
-            f'<h2>{escape(title)}</h2></div>{inner}</section>')
-
-
-def render_portfolio(p):
+def render_portfolio(p, theme="rodic", layout="modern"):
+    theme = theme if theme in THEMES else "rodic"
+    layout = layout if layout in LAYOUTS else "modern"
     name = p.get("name") or "Your Name"
     headline = p.get("headline") or ""
     first = name.split()[0] if name.split() else name
@@ -64,18 +87,20 @@ def render_portfolio(p):
     def add(sid, label, kicker, title, inner):
         if inner:
             nav.append((sid, label))
-            sections.append(_section(len(sections) + 1, sid, kicker, title, inner))
+            sections.append(
+                f'<section id="{sid}" class="reveal"><div class="sec-head">'
+                f'<span class="kicker">{len(sections)+1:02d} &middot; {escape(kicker)}</span>'
+                f'<h2>{escape(title)}</h2></div>{inner}</section>')
 
-    # About + derived stats (only from resume data)
     stats = []
     if p.get("skills"):
         stats.append((str(len(p["skills"])), "Technical skills"))
     if p.get("projects"):
-        stats.append((str(len(p["projects"])), "Project highlights"))
+        stats.append((str(len(p["projects"])), "Projects"))
     if p.get("experience"):
-        stats.append((str(len(p["experience"])), "Experience highlights"))
+        stats.append((str(len(p["experience"])), "Experience entries"))
     if p.get("certifications"):
-        stats.append((str(len(p["certifications"])), "Certifications & achievements"))
+        stats.append((str(len(p["certifications"])), "Achievements"))
     about_inner = ""
     if p.get("about"):
         about_inner += f'<p class="lead">{escape(p["about"])}</p>'
@@ -85,82 +110,95 @@ def render_portfolio(p):
             for v, k in stats) + "</div>"
     add("about", "About", "About Me", "Engineer first, problem-solver always", about_inner)
 
-    # Categorised skills
-    if p.get("skills"):
-        used, cards = set(), []
-        for group, members in SKILL_GROUPS:
-            got = [s for s in p["skills"] if s in members]
-            used.update(got)
-            if got:
-                chips = "".join(f'<span class="chip">{escape(s)}</span>' for s in got)
-                cards.append(f'<div class="card"><h3>{escape(group)}</h3><div class="chips">{chips}</div></div>')
-        rest = [s for s in p["skills"] if s not in used]
-        if rest:
-            chips = "".join(f'<span class="chip">{escape(s)}</span>' for s in rest)
-            cards.append(f'<div class="card"><h3>More Skills</h3><div class="chips">{chips}</div></div>')
+    groups = p.get("skill_groups") or {}
+    if not groups and p.get("skills"):
+        groups = {"Technical Skills": p["skills"]}
+    if groups:
+        cards = "".join(
+            f'<div class="card"><h3>{escape(cat)}</h3><div class="chips">'
+            + "".join(f'<span class="chip">{escape(s)}</span>' for s in vals) + "</div></div>"
+            for cat, vals in groups.items() if vals)
         add("skills", "Skills", "Technical Skills", "A stack I have actually shipped with",
-            f'<div class="grid">{"".join(cards)}</div>')
+            f'<div class="grid">{cards}</div>')
 
-    # Experience timeline
     if p.get("experience"):
-        items = "".join(
-            f'<article class="t-item"><span class="dot"></span><div class="card"><p>{_linkify(e)}</p></div></article>'
-            for e in p["experience"])
+        items = ""
+        for e in p["experience"]:
+            t, sub, det = _entry(e)
+            items += (f'<article class="t-item"><span class="dot"></span><div class="card">'
+                      f'<h3>{_linkify(t)}</h3>'
+                      + (f'<p class="sub">{escape(sub)}</p>' if sub else "")
+                      + _details(det) + "</div></article>")
         add("experience", "Experience", "Experience", "Professional experience",
             f'<div class="timeline">{items}</div>')
 
-    # Project cards (+ optional GitHub README screenshots, embedded)
     enriched = {re.sub(r"[^a-z0-9]", "", e.get("name", "").lower()): e
                 for e in p.get("github_projects", [])}
     if p.get("projects") or enriched:
         cards, shown = [], set()
         for proj in p.get("projects", []):
-            title = re.split(r"\s+[-–—|:]\s+", proj, maxsplit=1)[0][:80]
-            core = re.sub(r"[^a-z0-9]", "", title.split("(")[0].lower())
+            t, sub, det = _entry(proj)
+            title = re.split(r"\s+[-–—|]\s+|\s*\(", t, maxsplit=1)[0][:80] or t[:80]
+            tech = ""
+            m = re.search(r"\(([^)]{3,120})\)", t)
+            if m:
+                tech = m.group(1)
+            elif "—" in t:
+                tech = t.split("—", 1)[1].strip()
+            core = re.sub(r"[^a-z0-9]", "", title.lower())
             match = next((e for k, e in enriched.items()
-                          if k and core and (k.startswith(core) or core.startswith(k)
-                                             or k in core or core in k
-                                             or len(__import__('os').path.commonprefix([k, core])) >= 10)), None)
+                          if k and core and (k.startswith(core) or core.startswith(k) or k in core or core in k)), None)
             extra = ""
             if match and match["repo"] in shown:
-                match = None  # one enriched card per repository
+                match = None
             if match:
                 shown.add(match["repo"])
                 extra = _shots(match)
-            cards.append(f'<article class="card proj"><span class="tag">Project</span>'
-                         f'<h3>{escape(title)}</h3>{extra}<p>{_linkify(proj)}</p></article>')
+            cards.append(f'<article class="card proj"><h3>{escape(title)}</h3>'
+                         + (f'<p class="tech">{escape(tech)}</p>' if tech else "")
+                         + extra + _details(det) + "</article>")
         for e in p.get("github_projects", []):
-            if e["repo"] not in shown:  # repo linked in resume, no text card
-                cards.append(f'<article class="card proj"><span class="tag">Project</span>'
-                             f'<h3>{escape(e["name"])}</h3>{_shots(e)}'
-                             f'<p><a href="{escape(e["repo"])}" target="_blank" rel="noopener">GitHub repository &#8599;</a></p></article>')
+            if e["repo"] not in shown:
+                cards.append(f'<article class="card proj"><h3>{escape(e["name"])}</h3>{_shots(e)}</article>')
         add("projects", "Projects", "Featured Projects", "Built end-to-end, deployed for real",
             f'<div class="grid">{"".join(cards)}</div>')
 
-    # Education
-    if p.get("education"):
-        cards = "".join(f'<div class="card"><p>{_linkify(e)}</p></div>' for e in p["education"])
-        add("education", "Education", "Education", "Education", f'<div class="grid">{cards}</div>')
+    for key, sid, label, title in [
+            ("education", "education", "Education", "Education"),
+            ("certifications", "certifications", "Achievements", "Proof, not promises")]:
+        if p.get(key):
+            cards = ""
+            for e in p[key]:
+                t, sub, det = _entry(e)
+                cards += (f'<div class="card"><h3>{_linkify(t)}</h3>'
+                          + (f'<p class="sub">{escape(sub)}</p>' if sub else "")
+                          + _details(det) + "</div>")
+            add(sid, label, label, title, f'<div class="grid">{cards}</div>')
 
-    # Certifications & achievements
-    if p.get("certifications"):
-        cards = "".join(f'<div class="card"><p>{_linkify(c)}</p></div>' for c in p["certifications"])
-        add("certifications", "Achievements", "Achievements & Certifications",
-            "Proof, not promises", f'<div class="grid">{cards}</div>')
-
-    # Contact
-    contact = []
+    # Contact: exactly one button per platform, repo/drive links excluded
+    contact, seen_label = [], set()
     if p.get("email"):
         contact.append(f'<a class="btn" href="mailto:{escape(p["email"])}">Email me</a>')
+        seen_label.add("Email")
     for link in p.get("links", []):
         u = _safe_url(link)
-        if u:
-            label = ("GitHub" if "github.com" in u else
-                     "LinkedIn" if "linkedin.com" in u else "Portfolio / Link")
-            contact.append(f'<a class="btn ghost" href="{escape(u)}" target="_blank" rel="noopener">{label} &#8599;</a>')
-    contact_inner = ""
-    if contact:
-        contact_inner += f'<div class="cta">{"".join(contact)}</div>'
+        if not u or "drive.google" in u:
+            continue
+        if "github.com" in u:
+            if len([x for x in u.split("/") if x]) > 3:
+                continue  # repo link, belongs on project card
+            label = "GitHub"
+        elif "linkedin.com" in u:
+            label = "LinkedIn"
+        elif "leetcode.com" in u:
+            label = "LeetCode"
+        else:
+            label = "Portfolio / Link"
+        if label in seen_label:
+            continue
+        seen_label.add(label)
+        contact.append(f'<a class="btn ghost" href="{escape(u)}" target="_blank" rel="noopener">{label} &#8599;</a>')
+    contact_inner = f'<div class="cta">{"".join(contact)}</div>' if contact else ""
     bits = [b for b in [p.get("email", ""), p.get("phone", "")] if b]
     if bits:
         contact_inner += '<p class="muted">' + " &middot; ".join(escape(b) for b in bits) + "</p>"
@@ -168,10 +206,17 @@ def render_portfolio(p):
 
     photo = p.get("photo", "")
     photo_html = (f'<img class="avatar" src="{photo}" alt="{escape(name)}">'
-                  if photo.startswith("data:image/") else "")
+                  if isinstance(photo, str) and photo.startswith("data:image/") else "")
     nav_html = "".join(f'<a href="#{sid}">{escape(label)}</a>' for sid, label in nav)
-    hero_cta = "".join(contact[:3])
-    intro = escape(p["about"][:220]) if p.get("about") else escape(headline)
+    intro = escape(p["about"][:220]) if p.get("about") else ""
+    theme_opts = "".join(
+        f'<option value="{k}"{" selected" if k == theme else ""}>{escape(THEME_LABELS[k])}</option>'
+        for k in THEMES)
+    layout_opts = "".join(
+        f'<option value="{k}"{" selected" if k == layout else ""}>{k.title()}</option>' for k in LAYOUTS)
+    theme_css = "\n".join(
+        f'body[data-theme="{k}"]{{--bg:{v[0]};--panel:{v[1]};--text:{v[2]};--muted:{v[3]};--a1:{v[4]};--a2:{v[5]};--a3:{v[6]}}}'
+        for k, v in THEMES.items())
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -179,67 +224,90 @@ def render_portfolio(p):
 <title>{escape(name)} — {escape(headline or 'Portfolio')}</title>
 <meta name="description" content="{escape((headline + ' portfolio of ' + name).strip())}">
 <style>
-:root{{--bg:#070b16;--panel:#0e1526;--card:#ffffff0a;--line:#ffffff1c;--text:#eef2ff;--muted:#a7b0cc;--teal:#2dd4bf;--blue:#38bdf8;--violet:#a78bfa}}
-body.light{{--bg:#f6f8fc;--panel:#fff;--card:#0f172a08;--line:#0f172a1f;--text:#0f172a;--muted:#475569}}
+{theme_css}
+body{{--card:#ffffff0a;--line:#ffffff22;background:var(--bg);color:var(--text)}}
+body.light{{--bg:#f6f8fc;--panel:#fff;--card:#0f172a08;--line:#0f172a22;--text:#0f172a;--muted:#475569}}
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth}}
-body{{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}}
-a{{color:var(--teal)}}
-nav{{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;gap:22px;padding:14px clamp(16px,4vw,44px);background:#070b16b8;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}}
-body.light nav{{background:#ffffffc9}}
-.logo{{font-weight:800;letter-spacing:.02em;color:var(--text);text-decoration:none}}
-.logo b{{background:linear-gradient(90deg,var(--teal),var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}}
-nav .links{{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}}
+body{{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;line-height:1.65;transition:background .3s,color .3s}}
+a{{color:var(--a1)}}
+nav{{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;gap:16px;padding:12px clamp(14px,4vw,44px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}}
+.logo{{font-weight:800;color:var(--text);text-decoration:none}}
+.logo b{{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}}
+nav .links{{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}}
 nav .links a{{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}}
-nav .links a:hover,nav .links a.active{{color:var(--teal)}}
-#theme{{background:none;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}}
-.hero{{padding:150px clamp(20px,6vw,72px) 80px;max-width:1120px;margin:auto;position:relative}}
-.hero:before{{content:"";position:absolute;inset:-120px -20% auto;height:520px;background:radial-gradient(560px 300px at 25% 20%,#2dd4bf33,transparent),radial-gradient(560px 320px at 80% 10%,#a78bfa33,transparent);pointer-events:none}}
-.eyebrow{{color:var(--teal);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:13px}}
+nav .links a:hover{{color:var(--a1)}}
+nav select,nav button{{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 10px;cursor:pointer;font-weight:600;font-size:13px;max-width:150px}}
+.hero{{padding:150px clamp(20px,6vw,72px) 70px;max-width:1120px;margin:auto;position:relative}}
+.hero:before{{content:"";position:absolute;inset:-120px -20% auto;height:520px;background:radial-gradient(560px 300px at 25% 20%,color-mix(in srgb,var(--a1) 22%,transparent),transparent),radial-gradient(560px 320px at 80% 10%,color-mix(in srgb,var(--a3) 22%,transparent),transparent);pointer-events:none}}
+.eyebrow{{color:var(--a1);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:13px}}
 h1{{font-size:clamp(42px,8vw,84px);line-height:1.02;margin:14px 0 10px;letter-spacing:-.02em}}
-h1 .grad{{background:linear-gradient(90deg,var(--teal),var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}}
-.headline{{font-size:clamp(18px,3vw,27px);color:var(--muted);font-weight:600}}
+h1 .grad{{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}}
 .intro{{max-width:680px;color:var(--muted);font-size:17px}}
-.cta{{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}}
-.btn{{display:inline-block;padding:12px 24px;border-radius:999px;background:linear-gradient(135deg,var(--teal),var(--blue));color:#04121a;font-weight:800;text-decoration:none}}
+.cta{{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}}
+.btn{{display:inline-block;padding:12px 24px;border-radius:999px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-weight:800;text-decoration:none}}
 .btn.ghost{{background:transparent;color:var(--text);border:1px solid var(--line)}}
+.btn.small{{padding:8px 18px;font-size:14px}}
 main{{max-width:1120px;margin:auto;padding:10px clamp(20px,6vw,72px) 90px}}
 section{{padding:52px 0 8px}}
-.kicker{{color:var(--teal);font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.08em}}
-h2{{font-size:clamp(27px,4.5vw,40px);margin:8px 0 24px;letter-spacing:-.01em}}
+.kicker{{color:var(--a1);font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.08em}}
+h2{{font-size:clamp(27px,4.5vw,40px);margin:8px 0 24px}}
 .lead{{font-size:18px;color:var(--muted);max-width:820px}}
 .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:26px}}
 .stat{{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}}
-.stat strong{{display:block;font-size:34px;background:linear-gradient(90deg,var(--teal),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}}
+.stat strong{{display:block;font-size:34px;color:var(--a1)}}
 .stat span{{color:var(--muted);font-size:14px}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;transition:transform .25s,border-color .25s}}
-.card:hover{{transform:translateY(-4px);border-color:#2dd4bf66}}
-.card h3{{margin:0 0 10px;font-size:19px}}.card p{{color:var(--muted);margin:0;overflow-wrap:anywhere}}
+.card:hover{{transform:translateY(-4px);border-color:var(--a1)}}
+.card h3{{margin:0 0 8px;font-size:19px;overflow-wrap:anywhere}}
+.card p,.card li{{color:var(--muted)}}
+.card ul{{margin:8px 0 0;padding-left:18px}}
+.sub{{font-weight:700;color:var(--a2)!important;margin:0}}
+.tech{{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--a3)!important}}
 .chips{{display:flex;flex-wrap:wrap;gap:9px}}
-.chip{{padding:7px 14px;border-radius:999px;background:#2dd4bf1a;border:1px solid #2dd4bf55;font-size:14px;font-weight:600}}
-.tag{{color:var(--violet);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}}
+.chip{{padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--a1) 12%,transparent);border:1px solid var(--a1);font-size:14px;font-weight:600}}
 .timeline{{position:relative;margin-left:10px;padding-left:30px;border-left:2px solid var(--line);display:grid;gap:16px}}
-.t-item{{position:relative}}.dot{{position:absolute;left:-39px;top:26px;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--violet));box-shadow:0 0 0 5px #2dd4bf22}}
+.t-item{{position:relative}}.dot{{position:absolute;left:-39px;top:26px;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a3))}}
 .muted{{color:var(--muted);overflow-wrap:anywhere}}
-.avatar{{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,var(--teal),var(--violet)) border-box;margin-bottom:22px}}
-.shots{{display:grid;gap:10px;margin:12px 0}}.shot{{width:100%;border-radius:14px;border:1px solid var(--line);display:block}}
-.btn.small{{padding:8px 18px;font-size:14px}}
+.avatar{{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--a1);margin-bottom:22px}}
+.shots{{margin:12px 0}}.shot{{width:100%;border-radius:14px;border:1px solid var(--line);display:block}}
 footer{{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px solid var(--line)}}
 .reveal{{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}}
 .reveal.in{{opacity:1;transform:none}}
-@media(max-width:700px){{nav .links{{display:none}}.hero{{padding-top:118px}}section{{padding-top:40px}}}}
-@media(prefers-reduced-motion:reduce){{*{{transition:none!important;scroll-behavior:auto}}.reveal{{opacity:1;transform:none}}}}
-</style></head><body>
+body[data-layout="minimal"] .card{{border-radius:6px;box-shadow:none}}
+body[data-layout="minimal"] .hero:before{{display:none}}
+body[data-layout="minimal"] h1{{font-size:clamp(36px,6vw,60px)}}
+body[data-layout="bento"] .grid{{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
+body[data-layout="bento"] .card{{border-radius:28px}}
+body[data-layout="bento"] .card:nth-child(3n+1){{grid-column:span 2}}
+body[data-layout="editorial"] body,body[data-layout="editorial"]{{font-family:Georgia,'Times New Roman',serif}}
+body[data-layout="editorial"] h1,body[data-layout="editorial"] h2{{font-family:Georgia,serif;letter-spacing:-.01em}}
+body[data-layout="editorial"] .card{{border-radius:2px;border-left:4px solid var(--a1)}}
+@media(max-width:820px){{nav .links{{display:none}}nav select{{max-width:112px}}}}
+@media(max-width:700px){{.hero{{padding-top:118px}}section{{padding-top:40px}}body[data-layout="bento"] .card:nth-child(3n+1){{grid-column:span 1}}}}
+@media(prefers-reduced-motion:reduce){{*{{transition:none!important}}.reveal{{opacity:1;transform:none}}}}
+</style></head>
+<body data-theme="{theme}" data-layout="{layout}">
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
-<div class="links">{nav_html}</div><button id="theme" type="button" aria-label="Toggle theme">Theme</button></nav>
+<div class="links">{nav_html}</div>
+<select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
+<select id="layoutSel" aria-label="Layout">{layout_opts}</select>
+<button id="mode" type="button" aria-label="Toggle light or dark mode">Light</button></nav>
 <header class="hero" id="top">{photo_html}<div class="eyebrow">Hello, I'm</div>
 <h1>{escape(name)}<br><span class="grad">{escape(headline)}</span></h1>
-<p class="intro">{intro}</p><div class="cta">{hero_cta}</div></header>
+{f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{''.join(contact[:1])}<a class="btn ghost" href="#contact">Contact</a></div></header>
 <main>{''.join(sections)}</main>
 <footer>Generated from a resume with Resume &rarr; Portfolio</footer>
 <script>
-document.getElementById('theme').onclick=function(){{document.body.classList.toggle('light');try{{localStorage.setItem('pf-theme',document.body.className)}}catch(e){{}}}};
-try{{if(localStorage.getItem('pf-theme')==='light')document.body.classList.add('light')}}catch(e){{}}
+var b=document.body;
+function save(){{try{{localStorage.setItem('pf',JSON.stringify({{t:b.dataset.theme,l:b.dataset.layout,m:b.className}}))}}catch(e){{}}}}
+try{{var s=JSON.parse(localStorage.getItem('pf')||'null');if(s){{if(s.t)b.dataset.theme=s.t;if(s.l)b.dataset.layout=s.l;if(s.m==='light')b.classList.add('light');
+document.getElementById('themeSel').value=b.dataset.theme;document.getElementById('layoutSel').value=b.dataset.layout;}}}}catch(e){{}}
+document.getElementById('themeSel').onchange=function(){{b.dataset.theme=this.value;save()}};
+document.getElementById('layoutSel').onchange=function(){{b.dataset.layout=this.value;save()}};
+var mode=document.getElementById('mode');
+function label(){{mode.textContent=b.classList.contains('light')?'Dark':'Light'}}label();
+mode.onclick=function(){{b.classList.toggle('light');label();save()}};
 var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting)e.target.classList.add('in')}})}},{{threshold:.08}});
 document.querySelectorAll('.reveal').forEach(function(el){{io.observe(el)}});
 </script></body></html>"""

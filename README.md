@@ -150,3 +150,43 @@ no environment variables are required.
   and photo are embedded as data URIs, so the downloaded standalone HTML
   keeps them offline. Fully dynamic per user — nothing is hardcoded; a
   resume with no GitHub links just generates without enrichment.
+
+## Update — 16 Dec 2026 (grouping, themes, DOCX, measured timings)
+
+- **One entry = one card:** the parser now groups each project / job /
+  school into a single structured entry (`title`, `subtitle`, `details`).
+  Bullet lines and wrapped continuation lines belong to their entry,
+  duplicate lines and duplicate links are removed, PDF font glyphs are
+  stripped, and skill categories from the resume are preserved
+  (e.g. *Languages*, *Frameworks*). Counters count real entries, not lines.
+- **Themes & layouts:** existing **Orange, Blue, Purple** themes retained,
+  plus Rodic Navy (default) and 14 premium combinations (Arctic Blue,
+  Royal Purple, Charcoal Ember, Midnight Mint, Cosmic Violet, Ocean
+  Breeze, Obsidian Gold, Sunset Luxe, Rose Amethyst, Emerald Forest,
+  Emerald Teal, Crimson, Indigo, Slate). Layouts: Modern, Minimal,
+  Bento Grid, Editorial. Light/dark mode included. Switching is instant
+  CSS variables — no re-upload, no re-processing — and the choice is
+  remembered in the generated portfolio.
+- **DOCX support:** `.docx` resumes are parsed with the Python standard
+  library (`zipfile` + XML), no extra dependency.
+- **Measured timings:** the API returns real per-stage timings
+  (`timings_ms.extract / parse / total`) and the UI shows them. Local
+  end-to-end on three real resumes: 27–187 ms server-side; generated
+  HTML ≈ 17–19 KB without photo/screenshots.
+- **Tests:** `python -m pytest tests/ -q` — **32 passed**, including
+  grouping/dedupe regression tests, all 18 themes × 4 layouts, DOCX
+  extraction, missing-section hiding and the error-code suite.
+- **Architecture:** deterministic heuristic parsing (no LLM calls), one
+  reusable template rendered from structured JSON, in-memory processing,
+  nothing stored. Known limitation: scanned/image PDFs have no OCR and
+  return a clear error asking for a text-based resume.
+
+```mermaid
+flowchart TD
+    A[Upload PDF/DOCX] --> B{Valid file?}
+    B -->|No| C[Friendly error 400/413/415/422]
+    B -->|Yes| D[Extract text]
+    D --> E[Group into structured JSON]
+    E --> F[Render themed portfolio]
+    F --> G[Preview / Download HTML]
+```

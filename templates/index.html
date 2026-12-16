@@ -1,77 +1,139 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resume to Portfolio</title>
+<title>Resume → Portfolio Generator</title>
+<meta name="description" content="Upload a PDF or DOCX resume and instantly generate a professional portfolio website. No manual data entry.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#0f1226;color:#eef0ff}
-.wrap{max-width:1080px;margin:auto;padding:56px 20px}
-h1{font-size:clamp(34px,6vw,60px);margin:0 0 10px}.sub{color:#b9bfff;font-size:18px;max-width:680px;line-height:1.6}
-.drop{margin-top:34px;border:2px dashed #7c6cff88;border-radius:24px;padding:44px 24px;text-align:center;background:#ffffff0a}
-.drop.drag{background:#7c6cff22}button:disabled{opacity:.55;cursor:wait}button{background:linear-gradient(135deg,#7c6cff,#00c2a8);color:#fff;border:0;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}
-.err{color:#ff9db1;margin-top:14px;min-height:22px}
-#result{display:none;margin-top:34px}.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-iframe{width:100%;height:720px;border:1px solid #ffffff2a;border-radius:20px;background:#fff}
-@media(max-width:640px){iframe{height:560px}.wrap{padding-top:36px}}
+*{box-sizing:border-box}
+:root{--bg:#070b16;--panel:#0e1526;--card:#ffffff0a;--line:#ffffff22;--text:#eef2ff;--muted:#a7b0cc;--a1:#2dd4bf;--a2:#38bdf8;--a3:#a78bfa}
+body.light{--bg:#f6f8fc;--panel:#fff;--card:#0f172a08;--line:#0f172a22;--text:#0f172a;--muted:#475569}
+body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;transition:background .3s}
+.wrap{max-width:1080px;margin:auto;padding:48px 20px 80px;position:relative}
+.wrap:before{content:"";position:absolute;inset:-80px -10% auto;height:460px;background:radial-gradient(540px 280px at 20% 10%,#2dd4bf2b,transparent),radial-gradient(540px 300px at 85% 0%,#a78bfa2b,transparent);pointer-events:none}
+nav{display:flex;align-items:center;gap:14px;position:relative}
+.logo{font-weight:800;font-size:19px}.logo b{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav button{margin-left:auto;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600}
+h1{font-size:clamp(36px,6.5vw,64px);line-height:1.05;margin:44px 0 12px;letter-spacing:-.02em;position:relative}
+h1 .grad{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:18px;max-width:700px;position:relative}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:34px 0;position:relative}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step strong{color:var(--a1);display:block;margin-bottom:4px}.step span{color:var(--muted);font-size:14px}
+.drop{border:2px dashed color-mix(in srgb,var(--a1) 55%,transparent);border-radius:24px;padding:40px 24px;text-align:center;background:var(--card);position:relative;transition:background .2s}
+.drop.drag{background:color-mix(in srgb,var(--a1) 16%,transparent)}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--a1),var(--a2));color:#04121a;border:0;padding:14px 30px;border-radius:999px;font-size:16px;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:wait}
+.err{color:#fb7185;margin-top:14px;min-height:22px;font-weight:600}
+.opts{margin:28px auto 0;text-align:left;max-width:560px;display:grid;gap:14px}
+.opts label{font-weight:600}
+.opts select,.opts input[type=url]{width:100%;margin-top:6px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#stages{display:none;margin:22px auto 0;max-width:560px;text-align:left}
+#stages div{padding:8px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;color:var(--muted)}
+#stages div.on{color:var(--text);border-color:var(--a1)}
+#stages div.done{color:var(--a1)}
+#result{display:none;margin-top:36px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+#meta{color:var(--muted);font-size:14px}
+iframe{width:100%;height:740px;border:1px solid var(--line);border-radius:20px;background:#fff}
+footer{color:var(--muted);text-align:center;margin-top:60px;font-size:14px}
+@media(max-width:640px){iframe{height:580px}.row{grid-template-columns:1fr}h1{margin-top:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
-<h1>Resume &rarr; Portfolio</h1>
-<p class="sub">Upload a PDF resume and get a professional portfolio website instantly - no manual data entry. Preview it below or download it as a single HTML file.</p>
+<nav><span class="logo">Resume<b>→Portfolio</b></span><button id="mode" type="button">Light mode</button></nav>
+<h1>Your resume.<br><span class="grad">Your website. Instantly.</span></h1>
+<p class="sub">Upload a PDF or DOCX resume and get a professional, responsive portfolio website — extracted, structured and designed automatically, with no manual data entry and no invented details.</p>
+<div class="steps">
+<div class="step"><strong>1 · Upload</strong><span>PDF or DOCX, up to 4 MB. Optional profile photo.</span></div>
+<div class="step"><strong>2 · Extract &amp; structure</strong><span>Education, skills, experience and projects parsed into clean data.</span></div>
+<div class="step"><strong>3 · Choose a theme</strong><span>18 colour themes, 4 layouts, light &amp; dark — switch anytime.</span></div>
+<div class="step"><strong>4 · Preview &amp; download</strong><span>One standalone HTML file that works offline.</span></div>
+</div>
 <div class="drop" id="drop">
-<p id="label">Drag and drop your PDF resume here, or</p>
-<input type="file" id="file" accept="application/pdf,.pdf" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
-<label id="pick" for="file" role="button" tabindex="0" style="display:inline-block;background:linear-gradient(135deg,#7c6cff,#00c2a8);color:#fff;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer">Choose PDF Resume</label>
+<p id="label" style="font-size:18px;font-weight:700;margin-top:0">Drag and drop your resume here, or</p>
+<input type="file" id="file" accept="application/pdf,.pdf,.docx" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
+<label id="pick" for="file" role="button" tabindex="0" class="btn">Choose Resume (PDF / DOCX)</label>
 <div class="err" id="err" role="alert" aria-live="polite"></div>
-<div style="margin-top:26px;text-align:left;max-width:520px;margin-left:auto;margin-right:auto">
-<p style="margin:0 0 10px;font-weight:700">Personalize (optional)</p>
-<label for="photo" style="display:inline-block;border:1px solid #ffffff44;padding:10px 20px;border-radius:999px;cursor:pointer;font-weight:600">Upload Profile Photo</label>
+<div id="stages" aria-live="polite">
+<div data-s="0">Uploading resume…</div><div data-s="1">Extracting &amp; structuring information…</div><div data-s="2">Generating portfolio…</div>
+</div>
+<div class="opts">
+<div class="row">
+<div><label for="theme">Colour theme</label><select id="theme">
+<option value="rodic">Rodic Navy (default)</option><option value="orange">Orange</option>
+<option value="blue">Blue</option><option value="purple">Purple</option>
+<option value="arctic-blue">Arctic Blue</option><option value="royal-purple">Royal Purple</option>
+<option value="charcoal-ember">Charcoal Ember</option><option value="midnight-mint">Midnight Mint</option>
+<option value="cosmic-violet">Cosmic Violet</option><option value="ocean-breeze">Ocean Breeze</option>
+<option value="obsidian-gold">Obsidian Gold</option><option value="sunset-luxe">Sunset Luxe</option>
+<option value="rose-amethyst">Rose Amethyst</option><option value="emerald-forest">Emerald Forest</option>
+<option value="emerald-teal">Emerald Teal</option><option value="crimson">Crimson</option>
+<option value="indigo">Indigo</option><option value="slate">Slate</option></select></div>
+<div><label for="layout">Layout</label><select id="layout">
+<option value="modern">Modern</option><option value="minimal">Minimal</option>
+<option value="bento">Bento Grid</option><option value="editorial">Editorial</option></select></div>
+</div>
+<div><label for="photo" class="btn ghost" style="padding:10px 22px;font-size:14px">Upload Profile Photo (optional)</label>
 <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" style="position:absolute;opacity:0;width:1px;height:1px">
-<span id="photoname" style="color:#b9bfff;margin-left:10px">JPG/PNG/WebP, max 1.5 MB — or skip</span>
-<div id="photoprev" style="margin-top:12px"></div>
-<label style="display:block;margin-top:16px;cursor:pointer"><input type="checkbox" id="enhance" checked> Enhance projects with GitHub README screenshots</label>
-<input id="githuburl" type="url" placeholder="GitHub repo URL (optional, if not in resume)" style="width:100%;margin-top:10px;padding:11px 14px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff0d;color:#eef0ff">
+<span id="photoname" style="color:var(--muted);margin-left:10px">JPG/PNG/WebP, max 1.5 MB — or skip</span>
+<div id="photoprev" style="margin-top:12px"></div></div>
+<label style="cursor:pointer"><input type="checkbox" id="enhance" checked> Enhance projects with GitHub README screenshots</label>
+<input id="githuburl" type="url" placeholder="GitHub repo URL (optional, if not in resume)" aria-label="GitHub repo URL">
 </div>
 </div>
 <div id="result">
-<div class="bar"><button id="download" type="button">Download Portfolio HTML</button><button id="open" type="button">Open Portfolio in New Tab</button></div>
+<div class="bar"><button id="download" class="btn" type="button">Download Portfolio HTML</button>
+<button id="open" class="btn ghost" type="button">Open in New Tab</button><span id="meta"></span></div>
 <iframe id="preview" title="Generated portfolio preview"></iframe>
-</div></div>
+</div>
+<footer>Built for the Work2Hire Full Stack Technical Assessment · Your resume is processed in memory and never stored.</footer>
+</div>
 <script>
-const drop=document.getElementById('drop'),file=document.getElementById('file'),err=document.getElementById('err'),label=document.getElementById('label');
-let portfolio='';
-document.getElementById('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click();}});
-file.onchange=()=>file.files[0]&&upload(file.files[0]);
-['dragover','dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.toggle('drag',e==='dragover');if(e==='drop'&&ev.dataTransfer.files[0])upload(ev.dataTransfer.files[0]);}));
-let busy=false;
+const $=id=>document.getElementById(id);
+let portfolio='',busy=false;
+$('mode').onclick=()=>{document.body.classList.toggle('light');$('mode').textContent=document.body.classList.contains('light')?'Dark mode':'Light mode';};
+$('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
+$('file').onchange=()=>$('file').files[0]&&upload($('file').files[0]);
+['dragover','dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.toggle('drag',ev==='dragover');if(ev==='drop'&&e.dataTransfer.files[0])upload(e.dataTransfer.files[0]);}));
+function stage(n){document.querySelectorAll('#stages div').forEach(d=>{const i=+d.dataset.s;d.className=i<n?'done':i===n?'on':'';});}
 async function upload(f){
-if(busy)return;
-err.textContent='';
-if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){err.textContent='Only PDF resumes are supported.';return;}
-if(f.size>4*1024*1024){err.textContent='File too large (max 4 MB).';return;}
-if(f.size===0){err.textContent='That file is empty.';return;}
-busy=true;const pick=document.getElementById('pick');pick.style.opacity='.55';pick.style.pointerEvents='none';pick.textContent='Generating...';
-label.textContent='Generating portfolio from '+f.name+' ...';
-const body=new FormData();body.append('resume',f);
-const ph=document.getElementById('photo').files[0];if(ph)body.append('photo',ph);
-body.append('enhance',document.getElementById('enhance').checked?'1':'0');
-const gu=document.getElementById('githuburl').value.trim();if(gu)body.append('github_url',gu);
-try{
-const r=await fetch('/api/generate',{method:'POST',body});
-const data=await r.json().catch(()=>({}));
-if(!r.ok)throw new Error(data.error||(r.status===413?'File too large (max 4 MB). Please upload a smaller PDF.':'Upload failed ('+r.status+'). Please try again.'));
-portfolio=data.portfolio_html;
-document.getElementById('preview').srcdoc=portfolio;
-document.getElementById('result').style.display='block';
-label.textContent='Portfolio generated for '+data.profile.name;
-document.getElementById('result').scrollIntoView({behavior:'smooth'});
-}catch(e){err.textContent=e.message;label.textContent='Drag and drop your PDF resume here, or';}
-finally{busy=false;pick.style.opacity='';pick.style.pointerEvents='';pick.textContent='Choose PDF Resume';file.value='';}
+ if(busy)return;$('err').textContent='';
+ if(!/\.(pdf|docx)$/i.test(f.name)){$('err').textContent='Only PDF or DOCX resumes are supported.';return;}
+ if(f.size>4*1024*1024){$('err').textContent='File too large (max 4 MB).';return;}
+ if(f.size===0){$('err').textContent='That file is empty.';return;}
+ busy=true;const pick=$('pick');pick.style.opacity='.55';pick.style.pointerEvents='none';pick.textContent='Generating…';
+ $('label').textContent='Generating portfolio from '+f.name+' ('+Math.round(f.size/1024)+' KB)';
+ $('stages').style.display='block';stage(0);
+ const body=new FormData();body.append('resume',f);
+ const ph=$('photo').files[0];if(ph)body.append('photo',ph);
+ body.append('enhance',$('enhance').checked?'1':'0');
+ body.append('theme',$('theme').value);body.append('layout',$('layout').value);
+ const gu=$('githuburl').value.trim();if(gu)body.append('github_url',gu);
+ const t0=performance.now();
+ try{
+  stage(1);
+  const r=await fetch('/api/generate',{method:'POST',body});
+  stage(2);
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||(r.status===413?'File too large (max 4 MB). Please upload a smaller file.':'Upload failed ('+r.status+'). Please try again.'));
+  portfolio=data.portfolio_html;
+  $('preview').srcdoc=portfolio;$('result').style.display='block';
+  $('label').textContent='Portfolio generated for '+data.profile.name;
+  const t=data.timings_ms||{};
+  $('meta').textContent='Generated in '+Math.round(performance.now()-t0)+' ms total · server extract '+(t.extract??'–')+' ms · parse '+(t.parse??'–')+' ms · '+data.profile.skills.length+' skills · '+data.profile.projects.length+' projects · '+data.profile.experience.length+' experience entries';
+  stage(3);setTimeout(()=>$('stages').style.display='none',1200);
+  $('result').scrollIntoView({behavior:'smooth'});
+ }catch(e){$('err').textContent=e.message;$('label').textContent='Drag and drop your resume here, or';$('stages').style.display='none';}
+ finally{busy=false;pick.style.opacity='';pick.style.pointerEvents='';pick.textContent='Choose Resume (PDF / DOCX)';$('file').value='';}
 }
-document.getElementById('photo').onchange=e=>{const f=e.target.files[0],prev=document.getElementById('photoprev');
-if(!f){prev.innerHTML='';return;}
-if(f.size>1.5*1024*1024){err.textContent='Photo too large (max 1.5 MB).';e.target.value='';return;}
-document.getElementById('photoname').textContent=f.name;
-prev.innerHTML='<img alt="Profile photo preview" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #00c2a8"> <button type="button" id="photoremove">Remove photo</button>';
-prev.querySelector('img').src=URL.createObjectURL(f);
-document.getElementById('photoremove').onclick=()=>{e.target.value='';prev.innerHTML='';document.getElementById('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';};};
-document.getElementById('open').onclick=()=>{const w=window.open('','_blank');w.document.write(portfolio);w.document.close();};
-document.getElementById('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([portfolio],{type:'text/html'}));a.download='portfolio.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+$('photo').onchange=e=>{const f=e.target.files[0],prev=$('photoprev');
+ if(!f){prev.innerHTML='';return;}
+ if(f.size>1.5*1024*1024){$('err').textContent='Photo too large (max 1.5 MB).';e.target.value='';return;}
+ $('photoname').textContent=f.name;
+ prev.innerHTML='<img alt="Profile photo preview" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--a1)"> <button type="button" class="btn ghost" id="photoremove" style="padding:8px 18px;font-size:14px">Remove photo</button>';
+ prev.querySelector('img').src=URL.createObjectURL(f);
+ $('photoremove').onclick=()=>{e.target.value='';prev.innerHTML='';$('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';};};
+$('open').onclick=()=>{const w=window.open('','_blank');w.document.write(portfolio);w.document.close();};
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([portfolio],{type:'text/html'}));a.download='portfolio.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
 </script></body></html>

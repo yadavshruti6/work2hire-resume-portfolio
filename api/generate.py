@@ -13,7 +13,7 @@ from email.parser import BytesParser
 from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from parser import extract_pdf_text, parse_resume_text
+from parser import extract_pdf_text, extract_docx_text, parse_resume_text
 from portfolio import render_portfolio
 from github_enrich import enrich as github_enrich
 import base64
@@ -85,22 +85,28 @@ def generate(content_type, body):
     if "resume" not in fields or not fields["resume"][0]:
         raise UploadError("Please choose a PDF resume", 400)
     filename, data = fields["resume"]
-    if not filename.lower().endswith(".pdf"):
-        raise UploadError("Only PDF resumes are supported", 415)
+    is_pdf = filename.lower().endswith(".pdf")
+    is_docx = filename.lower().endswith(".docx")
+    if not (is_pdf or is_docx):
+        raise UploadError("Only PDF or DOCX resumes are supported", 415)
     if not data:
         raise UploadError("The uploaded file is empty", 400)
-    if not data.startswith(b"%PDF"):
+    if is_pdf and not data.startswith(b"%PDF"):
         raise UploadError("That file is not a valid PDF", 415)
+    if is_docx and not data.startswith(b"PK"):
+        raise UploadError("That file is not a valid DOCX", 415)
     if len(data) > MAX_BYTES:
         raise UploadError("File too large (max 4 MB)", 413)
     started = time.perf_counter()
     try:
-        text = extract_pdf_text(data)
+        text = extract_pdf_text(data) if is_pdf else extract_docx_text(data)
     except ValueError as exc:  # password / scanned / too many pages
         raise UploadError(str(exc), 422) from exc
     except Exception as exc:  # corrupted PDF internals
         raise UploadError("Could not read this PDF; it may be corrupted", 422) from exc
+    t_extract = time.perf_counter()
     profile = parse_resume_text(text)
+    t_parse = time.perf_counter()
     if "photo" in fields:
         photo = _photo_data_uri(*fields["photo"])
         if photo:
@@ -112,7 +118,14 @@ def generate(content_type, body):
             profile["github_projects"] = github_enrich(profile.get("links", []), github_url)
         except Exception:
             profile["github_projects"] = []  # enrichment never breaks generation
-    return {"profile": profile, "portfolio_html": render_portfolio(profile),
+    theme = fields.get("theme", ("", b"rodic"))[1].decode("utf-8", "ignore").strip()[:40]
+    layout = fields.get("layout", ("", b"modern"))[1].decode("utf-8", "ignore").strip()[:20]
+    html = render_portfolio(profile, theme=theme, layout=layout)
+    public = {k: v for k, v in profile.items() if k not in ("photo", "github_projects")}
+    return {"profile": public, "portfolio_html": html,
+            "timings_ms": {"extract": round((t_extract - started) * 1000, 1),
+                           "parse": round((t_parse - t_extract) * 1000, 1),
+                           "total": round((time.perf_counter() - started) * 1000, 1)},
             "processing_ms": round((time.perf_counter() - started) * 1000, 1)}
 
 
