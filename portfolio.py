@@ -2,8 +2,10 @@
 
 Fully dynamic: every word comes from the uploaded resume. One entry =
 one card. Missing sections are omitted, nothing is invented.
-Theme system: existing Orange / Blue / Purple retained, plus premium
-multi-colour combinations and the Rodic dark-navy theme. Layouts:
+Theme system: 30 themes led by the two signature looks — Cream Gold
+(warm cream/ivory, beige/taupe + soft gold-brown, serif, arch shapes; the default)
+and Midnight Gold (black + champagne gold, serif, arch photo frame, gold
+buttons) — plus the retained colour combinations. Layouts:
 Modern, Minimal, Bento, Editorial. Switching is instant (CSS vars),
 no re-processing. Light/dark mode included.
 """
@@ -12,34 +14,131 @@ from html import escape
 
 # name -> (bg, panel, text, muted, accent, accent2, accent3, light_bg, light_text)
 THEMES = {
-    "rodic":       ("#070b16", "#0e1526", "#eef2ff", "#a7b0cc", "#2dd4bf", "#38bdf8", "#a78bfa"),
-    "orange":      ("#160d07", "#241209", "#fff4ec", "#cbb3a3", "#F97316", "#fb923c", "#FFB36B"),
-    "blue":        ("#070d1f", "#0d1730", "#eaf1ff", "#a3b4d6", "#2563EB", "#3B82F6", "#60A5FA"),
-    "purple":      ("#130722", "#1e0f38", "#f3eaff", "#bda9dd", "#9333EA", "#a855f7", "#EC4899"),
-    "arctic-blue": ("#0a1128", "#101c3f", "#ffffff", "#b9c8e8", "#3B82F6", "#172554", "#93c5fd"),
-    "royal-purple": ("#1E1038", "#2a1850", "#f5f0ff", "#c4b5e8", "#7C3AED", "#60A5FA", "#a78bfa"),
-    "charcoal-ember": ("#202124", "#2b2c2f", "#fff7ed", "#c9c2b8", "#F97316", "#FFB36B", "#ea580c"),
-    "midnight-mint": ("#0F172A", "#16233d", "#f8fafc", "#a8bdd6", "#14B8A6", "#2dd4bf", "#38bdf8"),
-    "cosmic-violet": ("#181028", "#241640", "#fdf4ff", "#cdb8e8", "#9333EA", "#EC4899", "#f472b6"),
-    "ocean-breeze": ("#082f49", "#0c3f63", "#f0f9ff", "#a5cbe8", "#1D4ED8", "#06B6D4", "#67e8f9"),
-    "obsidian-gold": ("#171717", "#232323", "#fffbeb", "#d6c9a8", "#D97706", "#E7C58B", "#f59e0b"),
-    "sunset-luxe": ("#2a1408", "#3d1e0c", "#FFF7ED", "#e3c3a5", "#EA580C", "#F97316", "#7C2D12"),
-    "rose-amethyst": ("#2b0a1e", "#3d1030", "#FDF2F8", "#e5b8d2", "#BE185D", "#7C3AED", "#f472b6"),
-    "emerald-forest": ("#052e22", "#0a4030", "#ECFDF5", "#a7d8c4", "#16A34A", "#A3E635", "#34d399"),
-    "emerald-teal": ("#04211f", "#08302d", "#ecfdfa", "#9fd4cc", "#0D9488", "#14b8a6", "#5eead4"),
-    "crimson":     ("#2b0710", "#3d0d1a", "#fff1f2", "#e3aebc", "#BE123C", "#e11d48", "#fb7185"),
-    "indigo":      ("#0d0b2e", "#171445", "#eef2ff", "#b3b8e8", "#4F46E5", "#6366f1", "#818cf8"),
-    "slate":       ("#0f172a", "#1a2438", "#f8fafc", "#aebdd2", "#64748B", "#94a3b8", "#cbd5e1"),
-    # Premium multi-colour combinations (16 Dec upgrade) — exact palettes
-    "royal-blue-white": ("#102A56", "#16356b", "#FFFFFF", "#b9cdf0", "#3985FF", "#7db1ff", "#FFFFFF"),
-    "charcoal-orange":  ("#202124", "#2b2c2f", "#F5F5F5", "#c9c9c9", "#FF8A35", "#ffb36b", "#F5F5F5"),
-    "ivory-champagne":  ("#292929", "#38332a", "#FAF7F0", "#d8cdb4", "#C6A15B", "#e7c58b", "#FAF7F0"),
-    "emerald-cream":    ("#0b3a2e", "#145B48", "#F7F3E8", "#cfe3d4", "#D7A95B", "#34d399", "#F7F3E8"),
-    "deep-purple-lavender": ("#35205D", "#422a70", "#FFFFFF", "#E8DFFF", "#a78bfa", "#E8DFFF", "#c4b5fd"),
-    "midnight-cyan":    ("#101D35", "#16283f", "#F5F8FC", "#a8c4d8", "#35D5E8", "#38bdf8", "#F5F8FC"),
+    "cream-gold": ("#1d150e", "#2a2016", "#faf3e3", "#d8c9a8", "#e0bd85", "#d9c9a3", "#c6a15b"),
+    "midnight-gold": ("#0B0B0B", "#171410", "#F5E6C8", "#d8c9a8", "#D4AF37", "#F5E6C8", "#B08A45"),
+    "ivory-champagne": ("#171411", "#241e18", "#FFF7EA", "#d8c9b4", "#C6A477", "#F3E7D3", "#e0c9a3"),
+    "royal-burgundy": ("#3B101C", "#4d1826", "#F7E8E0", "#e0c0b4", "#D5A66F", "#e8a9b4", "#E8CFC4"),
+    "emerald-forest": ("#082B22", "#0d3d30", "#F4EFE2", "#c8d8c8", "#D6C18A", "#3fae8a", "#F4EFE2"),
+    "midnight-silver": ("#101820", "#1a242f", "#E5E9EF", "#b8c4d0", "#AAB7C4", "#E5E9EF", "#7d93a8"),
+    "bronze": ("#211711", "#2f2018", "#F4E8D8", "#d8bfa4", "#d99a68", "#E6C7A8", "#c98a5a"),
+    "dusty-rose": ("#2e1f24", "#3f2a30", "#FAF3F1", "#dcc0c4", "#D2919C", "#E8C9C5", "#d8a7ab"),
+    "deep-purple-lavender": ("#2c2145", "#3a2d5c", "#FFFFFF", "#DCD3F0", "#B8A9E0", "#DCD3F0", "#9B8BC5"),
+    "midnight-mocha": ("#121110", "#1e1a17", "#F5EDE4", "#D5BBA5", "#D5BBA5", "#b08a6a", "#F5EDE4"),
+    "powder-blue": ("#122a3a", "#1a3a4f", "#F1F7FA", "#b8d4e2", "#8BB8D0", "#C7DFEA", "#a8cfe0"),
+    "olive": ("#23281a", "#30371f", "#F6F0DF", "#cfc9a8", "#D7C69A", "#a8b07a", "#9aa06a"),
+    "royal-blue-white": ("#0B1F3A", "#122c52", "#DCE6F2", "#a9c0da", "#55B7E8", "#7db1ff", "#DCE6F2"),
+    "slate-cyan": ("#17212B", "#22303d", "#D9E3EA", "#aebfcc", "#25C6DA", "#8fd8e8", "#D9E3EA"),
+    "graphite": ("#20272A", "#2b3438", "#D5E2D5", "#b4c4b4", "#A6D17B", "#8fb598", "#D5E2D5"),
+    "blue": ("#142B62", "#1d3a7d", "#E9EEFF", "#b9c8f0", "#77A7FF", "#a9c4ff", "#E9EEFF"),
+    "indigo": ("#20213D", "#2c2d52", "#DADCF0", "#b4b8d8", "#A9B8D8", "#9a9bd0", "#DADCF0"),
+    "teal-navy": ("#082D35", "#0d3f4a", "#C8E6E8", "#9fc8cc", "#44D6C5", "#7fe0d4", "#C8E6E8"),
+    "neon-purple": ("#160B2B", "#221243", "#F3E8FF", "#cdb8e8", "#C084FC", "#D8B4FE", "#F472B6"),
+    "cyberpunk": ("#100C24", "#1a1538", "#F0FDFA", "#a8c8d8", "#00F5D4", "#FF2E93", "#F9F871"),
+    "terracotta": ("#2e1a12", "#40241a", "#F7E9DD", "#e0bfa8", "#D9A58D", "#e08a6a", "#F0C8ae"),
+    "charcoal-orange": ("#171717", "#242424", "#FFF3E0", "#d8c4ae", "#F97316", "#FDBA74", "#FED7AA"),
+    "mustard": ("#17291F", "#21382a", "#F7F0D8", "#c8d0ae", "#D4A72C", "#E8D9A9", "#9ab87f"),
+    "coral": ("#0d2b30", "#143a40", "#F8F4EF", "#bcd8d4", "#FF766B", "#2fb3c0", "#F3C7AE"),
+    "midnight-cyan": ("#031824", "#082a3a", "#E0FFFA", "#9fd8d4", "#00D6C9", "#7CFFCB", "#5eead4"),
+    "deep-space": ("#080B20", "#12163a", "#EEF0FF", "#aab4e0", "#00C8FF", "#8b7cff", "#B8B0FF"),
+    "arctic": ("#102a3d", "#173D59", "#EAF5FA", "#b8d4e2", "#B8DFEF", "#5aa7c9", "#EAF5FA"),
+    "neon-lime": ("#101810", "#1a2618", "#F2FFE0", "#b8d8a8", "#A3FF12", "#E3FF9B", "#7ee83a"),
+    "cosmic-violet": ("#170F2E", "#241845", "#F3EFFF", "#c4b8e8", "#00F5D4", "#B78BFF", "#D8B4FE"),
+    "digital-red": ("#15151B", "#22222c", "#FFF0EC", "#d8b8b0", "#FF8A7A", "#FFB4A2", "#ff6b78"),
 }
-THEME_LABELS = {k: k.replace("-", " ").title() for k in THEMES}
-THEME_LABELS["rodic"] = "Rodic Navy (default)"
+THEME_LABELS = {
+    "cream-gold": "Cream Gold",
+    "midnight-gold": "Midnight Gold",
+    "ivory-champagne": "Warm Editorial",
+    "royal-burgundy": "Royal Burgundy",
+    "emerald-forest": "Forest Green × Mint",
+    "midnight-silver": "Midnight Silver",
+    "bronze": "Bronze",
+    "dusty-rose": "Dusty Rose",
+    "deep-purple-lavender": "Lavender × Purple",
+    "midnight-mocha": "Midnight Mocha – Ice Cream Edition",
+    "powder-blue": "Powder Blue",
+    "olive": "Olive",
+    "royal-blue-white": "White × Navy Blue",
+    "slate-cyan": "Slate Cyan",
+    "graphite": "Graphite",
+    "blue": "Cobalt Glass",
+    "indigo": "Indigo",
+    "teal-navy": "Teal Navy",
+    "neon-purple": "Neon Purple",
+    "cyberpunk": "Cyberpunk",
+    "terracotta": "Terracotta",
+    "charcoal-orange": "Charcoal × Orange",
+    "mustard": "Mustard",
+    "coral": "Coral",
+    "midnight-cyan": "Cyber Tech",
+    "deep-space": "Deep Space",
+    "arctic": "Arctic",
+    "neon-lime": "Neon Lime",
+    "cosmic-violet": "Iridescent Glow",
+    "digital-red": "Digital Red",
+}
+
+# Per-theme hero visual motif (pure inline SVG shapes, no external images).
+# 30 palette themes; signature themes are palette entries renamed/merged.
+THEME_MOTIFS = {
+    "cream-gold": "archcream",
+    "midnight-gold": "archgold",
+    "ivory-champagne": "sandstone",
+    "royal-burgundy": "floral",
+    "emerald-forest": "leaves",
+    "midnight-silver": "mountain",
+    "bronze": "rings",
+    "dusty-rose": "circle",
+    "deep-purple-lavender": "blob",
+    "midnight-mocha": "arch",
+    "powder-blue": "circle",
+    "olive": "leaves",
+    "royal-blue-white": "arch",
+    "slate-cyan": "mountain",
+    "graphite": "circuit",
+    "blue": "glass",
+    "indigo": "geometric",
+    "teal-navy": "leaves",
+    "neon-purple": "blob",
+    "cyberpunk": "circuit",
+    "terracotta": "sandstone",
+    "charcoal-orange": "solar",
+    "mustard": "solar",
+    "coral": "circle",
+    "midnight-cyan": "circuit",
+    "deep-space": "aurora",
+    "arctic": "geometric",
+    "neon-lime": "circuit",
+    "cosmic-violet": "bubbles",
+    "digital-red": "geometric",
+}
+
+def _motif_svg(kind):
+    """Original decorative hero motif per theme family (aria-hidden)."""
+    shapes = {
+      "rings": '<circle cx="330" cy="190" r="150" class="m-fill2"/><circle cx="330" cy="190" r="112" class="m-fill1"/><circle cx="330" cy="190" r="74" class="m-fill3"/><path d="M60 360a270 270 0 0 1 420-120" class="m-stroke"/>',
+      "arch": '<path d="M190 430V210a140 140 0 0 1 280 0v220Z" class="m-fill2"/><path d="M240 430V225a90 90 0 0 1 180 0v205Z" class="m-fill1"/><circle cx="470" cy="90" r="34" class="m-fill3"/>',
+      "blob": '<path d="M330 40c95 0 165 70 165 160s-60 175-155 190-190-55-205-145S235 40 330 40Z" class="m-fill2"/><path d="M355 95c62 0 108 46 108 104s-42 112-102 122-124-36-133-94 65-132 127-132Z" class="m-fill1"/><circle cx="120" cy="110" r="26" class="m-fill3"/><circle cx="500" cy="360" r="18" class="m-fill3"/>',
+      "leaves": '<path d="M430 30c60 70 55 160-10 230-60-70-55-160 10-230Z" class="m-fill1"/><path d="M500 120c45 55 40 125-8 180-45-55-40-125 8-180Z" class="m-fill2"/><path d="M350 90c40 50 36 112-6 160-40-50-36-112 6-160Z" class="m-fill3"/><path d="M430 45v200M492 135v150" class="m-stroke"/>',
+      "circle": '<circle cx="340" cy="215" r="175" class="m-fill2"/><circle cx="340" cy="215" r="128" class="m-fill1"/><circle cx="340" cy="215" r="82" class="m-fill3"/><circle cx="110" cy="90" r="20" class="m-fill1"/>',
+      "mountain": '<path d="M0 430 150 190l80 105 95-165 215 300Z" class="m-fill2"/><path d="M120 430 265 245l70 80 70-110 135 215Z" class="m-fill1"/><path d="M325 130l32 52-32-16-30 16Z" class="m-fill3"/><circle cx="470" cy="85" r="36" class="m-fill3"/>',
+      "sandstone": '<path d="M150 430V250a180 180 0 0 1 360 0v180h-70V255a110 110 0 0 0-220 0v175Z" class="m-fill2"/><path d="M215 430V270a115 115 0 0 1 230 0v160h-48V275a67 67 0 0 0-134 0v155Z" class="m-fill1"/><circle cx="105" cy="120" r="42" class="m-fill3"/>',
+      "cubes": '<g class="m-fill1"><path d="M330 60l85 48v96l-85 48-85-48V108Z"/></g><path d="M330 60v96l85 48M330 156l-85 48" class="m-stroke"/><g class="m-fill2"><path d="M450 230l62 35v70l-62 35-62-35v-70Z"/></g><g class="m-fill3"><path d="M205 275l52 30v60l-52 30-52-30v-60Z"/></g>',
+      "floral": '<g class="m-fill1"><ellipse cx="340" cy="110" rx="62" ry="105"/><ellipse cx="445" cy="190" rx="105" ry="62"/><ellipse cx="340" cy="295" rx="62" ry="105"/><ellipse cx="235" cy="190" rx="105" ry="62"/></g><circle cx="340" cy="200" r="58" class="m-fill3"/><circle cx="340" cy="200" r="30" class="m-fill2"/>',
+      "geometric": '<g class="m-fill2"><path d="M360 45l95 55v110l-95 55-95-55V100Z"/></g><g class="m-fill1"><path d="M455 205l72 42v84l-72 42-72-42v-84Z"/></g><g class="m-fill3"><path d="M240 255l58 34v68l-58 34-58-34v-68Z"/></g><path d="M360 45v110l95 55M455 205v84l72 42" class="m-stroke"/>',
+      "circuit": '<path d="M180 120h150l40 40h110M180 230h110l45 45h145M250 340h130l40-40h80" class="m-stroke"/><g class="m-fill1"><circle cx="180" cy="120" r="13"/><circle cx="480" cy="160" r="13"/><circle cx="180" cy="230" r="13"/><circle cx="480" cy="275" r="13"/><circle cx="250" cy="340" r="13"/><circle cx="500" cy="300" r="13"/></g><rect x="300" y="185" width="90" height="90" rx="16" class="m-fill2"/><circle cx="345" cy="230" r="24" class="m-fill3"/>',
+      "nodes": '<path d="M345 90v70M345 300v60M255 165l-70 55M435 165l70 55M275 290l-65 45M415 290l65 45M345 160l-90 5M345 160l90 5" class="m-stroke"/><circle cx="345" cy="230" r="72" class="m-fill2"/><circle cx="345" cy="230" r="44" class="m-fill1"/><g class="m-fill3"><circle cx="345" cy="82" r="20"/><circle cx="345" cy="368" r="20"/><circle cx="175" cy="228" r="20"/><circle cx="515" cy="228" r="20"/><circle cx="200" cy="343" r="16"/><circle cx="490" cy="343" r="16"/></g>',
+      "glass": '<g class="m-fill2"><path d="M330 55l88 50v102l-88 50-88-50V105Z"/></g><g class="m-fill1"><path d="M438 200l66 38v76l-66 38-66-38v-76Z"/></g><path d="M40 385c70-38 130 22 200-12s130 18 200-14 80 4 100-8v80H40Z" class="m-fill3"/><path d="M330 55v102l88 50M438 200v76l66 38" class="m-stroke"/>',
+      "solar": '<circle cx="350" cy="215" r="88" class="m-fill1"/><circle cx="350" cy="215" r="58" class="m-fill3"/><g class="m-stroke"><path d="M350 55v52M350 323v52M190 215h52M458 215h52M237 102l37 37M426 291l37 37M463 102l-37 37M274 291l-37 37"/></g><rect x="105" y="300" width="58" height="108" rx="12" class="m-fill2"/><rect x="520" y="285" width="58" height="108" rx="12" class="m-fill2"/>',
+      "bubbles": '<g class="m-fill2"><circle cx="330" cy="200" r="128"/><circle cx="470" cy="105" r="62"/><circle cx="155" cy="300" r="72"/></g><g class="m-fill1"><circle cx="390" cy="285" r="82"/><circle cx="205" cy="115" r="48"/></g><g class="m-fill3"><circle cx="300" cy="155" r="26"/><circle cx="455" cy="85" r="16"/><circle cx="135" cy="275" r="18"/></g>',
+      "aurora": '<path d="M40 330c110-150 210-40 300-150 70-85 150-70 200-20v270H40Z" class="m-fill2"/><path d="M40 390c120-120 230-25 330-120 65-62 125-55 170-18v178H40Z" class="m-fill1"/><circle cx="455" cy="90" r="30" class="m-fill3"/>',
+      "archcream": '<path d="M205 430V215a125 125 0 0 1 250 0v215Z" class="m-fill2"/><path d="M250 430V232a80 80 0 0 1 160 0v198Z" class="m-fill1"/><path d="M150 430V300a180 180 0 0 1 360 0v130" class="m-stroke"/><path d="M108 108l7 22 22 7-22 7-7 22-7-22-22-7 22-7Z" class="m-fill3"/><path d="M472 150l5 16 16 5-16 5-5 16-5-16-16-5 16-5Z" class="m-fill3"/><circle cx="140" cy="250" r="9" class="m-fill3"/><circle cx="492" cy="300" r="7" class="m-fill3"/>',
+      "archgold": '<path d="M205 430V215a125 125 0 0 1 250 0v215Z" class="m-fill2"/><path d="M250 430V232a80 80 0 0 1 160 0v198Z" class="m-fill1"/><path d="M150 430V300a180 180 0 0 1 360 0v130" class="m-stroke"/><path d="M108 108l7 22 22 7-22 7-7 22-7-22-22-7 22-7Z" class="m-fill3"/><path d="M472 150l5 16 16 5-16 5-5 16-5-16-16-5 16-5Z" class="m-fill3"/><circle cx="140" cy="250" r="9" class="m-fill3"/><circle cx="492" cy="300" r="7" class="m-fill3"/>',
+    }
+    return (f'<svg class="motif motif-{kind}" viewBox="0 0 540 440" '
+            f'preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
+            f'{shapes.get(kind, shapes["aurora"])}</svg>')
+
 LAYOUTS = ["modern", "minimal", "bento", "editorial"]
 LIGHT_BG = "#f6f8fc"
 
@@ -116,6 +215,210 @@ def _shots(e):
     return out + f'<div class="cta">{"".join(btns)}</div>'
 
 
+# Original inline-SVG icon set (no CDN; standalone download works offline).
+_ICON_PATHS = {
+ "code": '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
+ "layers": '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+ "briefcase": '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/>',
+ "cap": '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/>',
+ "award": '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7"/>',
+ "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ "phone": '<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+ "pin": '<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+ "link": '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/>',
+ "folder": '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',
+ "monitor": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
+ "server": '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/>',
+ "database": '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ "cloud": '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 8.5 4.5 4.5 0 0 0 7 18Z"/>',
+ "cpu": '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/>',
+ "wrench": '<path d="M14.5 6.5a4 4 0 0 1 5.6-3.6l-3 3 1.4 2.6 3-.6a4 4 0 0 1-5 4.6L7 22l-3-3 9.5-9.5a4 4 0 0 1 1-3Z"/>',
+ "chart": '<path d="M4 20V10M10 20V4M16 20v-8M2 20h20"/>',
+ "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+ "check": '<path d="m4 12.5 5 5L20 6.5"/>',
+ "image": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 3-3 3 3"/>',
+ "rocket": '<path d="M12 15c5-3.5 7-8.5 7-13-4.5 0-9.5 2-13 7l-3 7 2-1-1 3 3-1 1 2 4-4Z"/><circle cx="14.5" cy="9.5" r="1.8"/><path d="M5 15c-1.5.5-2.5 2-3 5 3-.5 4.5-1.5 5-3"/>',
+ "bulb": '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/>',
+}
+def _icon(name, cls="ic"):
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            f'{_ICON_PATHS.get(name, _ICON_PATHS["code"])}</svg>')
+def _cat_icon(cat):
+    c = cat.lower()
+    for keys, icon in [(("front", "ui", "web", "design"), "monitor"),
+                       (("back", "server", "api"), "server"),
+                       (("data", "database", "sql"), "database"),
+                       (("cloud", "devops", "deploy"), "cloud"),
+                       (("ai", "ml", "machine", "vision"), "cpu"),
+                       (("tool", "test", "qa"), "wrench"),
+                       (("language", "programming", "core"), "code")]:
+        if any(k in c for k in keys):
+            return icon
+    return "layers"
+def _tech_icon(t):
+    x = t.lower()
+    for keys, icon in [(("react", "next", "vue", "angular", "html", "css", "tailwind", "frontend"), "monitor"),
+                       (("node", "express", "flask", "django", "api", "backend", "spring"), "server"),
+                       (("sql", "mongo", "postgres", "mysql", "redis", "database"), "database"),
+                       (("aws", "azure", "gcp", "docker", "kubernetes", "cloud"), "cloud"),
+                       (("tensorflow", "pytorch", "opencv", "ml", "ai"), "cpu"),
+                       (("git", "github"), "folder")]:
+        if any(k in x for k in keys):
+            return icon
+    return "code"
+
+
+# --- Tech-specific skill badges -------------------------------------------
+# Original inline-SVG approximations (recognizable shape + brand-ish colour),
+# drawn by hand for this project. No external CDN / icon font, so the
+# downloaded portfolio keeps working fully offline. Unknown skills get a
+# deterministic coloured initials chip instead of a generic icon.
+def _tb_text(txt, x, y, size, fill, weight="800", style=""):
+    return (f'<text x="{x}" y="{y}" text-anchor="middle" '
+            f'font-family="Arial,Helvetica,sans-serif" font-size="{size}" '
+            f'font-weight="{weight}" fill="{fill}"{style}>{txt}</text>')
+
+_TECH_BADGES = {
+ "react": '<g fill="none" stroke="#61dafb" stroke-width="2.6"><ellipse cx="24" cy="24" rx="20" ry="8"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(120 24 24)"/></g><circle cx="24" cy="24" r="4.2" fill="#61dafb"/>',
+ "nextjs": '<circle cx="24" cy="24" r="21" fill="#000" stroke="#ffffff66" stroke-width="1.5"/><path d="M17 34V14l14 20V14" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ "nodejs": '<path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="#3c873a"/><path d="M24 3 42 13.5 24 24 6 13.5Z" fill="#68a063" opacity=".65"/>' + _tb_text("JS", 24, 33, 15, "#fff"),
+ "python": '<rect x="7" y="5" width="21" height="21" rx="7" fill="#3776ab"/><rect x="20" y="22" width="21" height="21" rx="7" fill="#ffd343"/><rect x="20" y="18" width="8" height="12" fill="#3776ab"/><rect x="20" y="18" width="8" height="6" fill="#ffd343"/><circle cx="14.5" cy="12" r="2.6" fill="#fff"/><circle cx="33.5" cy="36" r="2.6" fill="#3776ab"/>',
+ "mongodb": '<path d="M25 3c10 8 14 19 10 30-3 8-13 12-20 7C8 32 12 13 25 3Z" fill="#47a248"/><path d="M24 7v36" stroke="#116149" stroke-width="2.6" stroke-linecap="round"/><path d="M24 18c4-3 7-3 10-1M24 28c-4-2-7-2-9 0" fill="none" stroke="#b8e6c3" stroke-width="2"/>',
+ "postgresql": '<circle cx="24" cy="24" r="21" fill="#336791"/><ellipse cx="21" cy="22" rx="11" ry="10.5" fill="#dbeafe"/><ellipse cx="15.5" cy="22" rx="5" ry="7.5" fill="#93c5fd"/><path d="M29 23q9 1 7.5 10-.8 5.5-6.5 4.5" fill="none" stroke="#dbeafe" stroke-width="5.5" stroke-linecap="round"/><circle cx="20" cy="19.5" r="1.9" fill="#1e3a5f"/><path d="M13 34q11 5 22 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+ "aws": '<rect x="2" y="7" width="44" height="34" rx="8" fill="#fff"/><text x="24" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="800" letter-spacing="-1" fill="#232f3e">aws</text><path d="M11 31q13 8 26 0" fill="none" stroke="#ff9900" stroke-width="3.2" stroke-linecap="round"/><path d="M37 31l-6-1.4 2.4 5.4Z" fill="#ff9900"/>',
+ "docker": '<g fill="#2496ed" stroke="#fff" stroke-width="1.4"><rect x="14" y="17" width="7.5" height="6.5"/><rect x="22.5" y="17" width="7.5" height="6.5"/><rect x="31" y="17" width="7.5" height="6.5"/><rect x="18" y="9.5" width="7.5" height="6.5"/><rect x="26.5" y="9.5" width="7.5" height="6.5"/></g><path d="M5 29q1 11 16 11 17 0 22-13l-5 1.5Q36 24 29 24H14q-7 0-9 5Z" fill="#2496ed"/><circle cx="15" cy="31" r="1.8" fill="#fff"/><path d="M7 43q5-3 10 0t10 0 10 0" fill="none" stroke="#2496ed" stroke-width="2.4" stroke-linecap="round"/>',
+ "git": '<rect x="11" y="11" width="26" height="26" rx="4" transform="rotate(45 24 24)" fill="#f05032"/><path d="M19 31V19m0 6q0 5 6 5h3" fill="none" stroke="#fff" stroke-width="2.6"/><g fill="#fff"><circle cx="19" cy="17" r="3.2"/><circle cx="19" cy="33" r="3.2"/><circle cx="30" cy="30" r="3.2"/></g>',
+ "typescript": '<rect x="5" y="5" width="38" height="38" rx="6" fill="#3178c6"/>' + _tb_text("TS", 29, 37, 18, "#fff"),
+ "javascript": '<rect x="5" y="5" width="38" height="38" rx="6" fill="#f7df1e"/>' + _tb_text("JS", 29, 37, 18, "#111"),
+ "tailwind": '<g fill="none" stroke="#38bdf8" stroke-width="4.6" stroke-linecap="round"><path d="M5 19q6-10 12 0t12 0 12 0"/><path d="M5 32q6-10 12 0t12 0 12 0" opacity=".65"/></g>',
+ "figma": '<path d="M24 4h-6a8 8 0 0 0 0 16h6Z" fill="#f24e1e"/><path d="M24 4h6a8 8 0 0 1 0 16h-6Z" fill="#ff7262"/><path d="M24 20h-6a8 8 0 0 0 0 16h6Z" fill="#a259ff"/><circle cx="32" cy="28" r="8" fill="#1abcfe"/><path d="M24 36h-6a8 8 0 1 0 8 8v-8Z" fill="#0acf83"/>',
+ "vue": '<path d="M3 7 24 43 45 7H34L24 25 14 7Z" fill="#42b883"/><path d="M14 7 24 25 34 7h-6.5L24 14.5 20.5 7Z" fill="#35495e"/>',
+ "angular": '<path d="M24 3 43 9.5 40 34 24 45 8 34 5 9.5Z" fill="#dd1b16"/><path d="M24 3v42l16-11 3-24.5Z" fill="#c3002f"/><path d="M24 12 34 36h-5l-1.8-5h-6.4L19 36h-5Z" fill="#fff"/><rect x="20.6" y="27" width="6.8" height="2.6" fill="#dd1b16"/>',
+ "html": '<path d="M8 4h32l-3 34L24 44 11 38Z" fill="#e34f26"/><path d="M24 8v32l10-4 2.4-28Z" fill="#f06529"/>' + _tb_text("5", 24, 33, 25, "#fff"),
+ "css": '<path d="M8 4h32l-3 34L24 44 11 38Z" fill="#1572b6"/><path d="M24 8v32l10-4 2.4-28Z" fill="#33a9dc"/>' + _tb_text("3", 24, 33, 25, "#fff"),
+ "flask": '<rect x="4" y="4" width="40" height="40" rx="10" fill="#f8fafc"/><path d="M19 9h10M21.5 9v11L12 37a3 3 0 0 0 2.7 4.5h18.6A3 3 0 0 0 36 37L26.5 20V9" fill="#e0f2fe" stroke="#111827" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 30h15l3.4 6.5H13.1Z" fill="#38bdf8"/><circle cx="21" cy="35" r="1.7" fill="#fff"/><circle cx="27" cy="33" r="1.3" fill="#fff"/>',
+ "django": '<rect x="5" y="5" width="38" height="38" rx="7" fill="#092e20"/>' + _tb_text("Dj", 24, 33, 21, "#fff") + '<circle cx="36" cy="13" r="3" fill="#44b78b"/>',
+ "express": '<rect x="4" y="4" width="40" height="40" rx="10" fill="#fff"/>' + _tb_text("ex", 24, 33, 22, "#111", style=' font-style="italic"'),
+ "java": '<path d="M17 6q4 5 0 10M26 6q4 5 0 10" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/><path d="M11 20h24l-2.5 17a4 4 0 0 1-4 3.5h-11a4 4 0 0 1-4-3.5Z" fill="#5382a1"/><path d="M35 23h3a6 6 0 0 1 0 12h-4" fill="none" stroke="#5382a1" stroke-width="3.4"/><path d="M9 44h30" stroke="#f89820" stroke-width="3.4" stroke-linecap="round"/>',
+ "mysql": '<rect x="4" y="4" width="40" height="40" rx="10" fill="#fff"/><path d="M8 31Q17 12 37 13q-7 4-6 10 6-1 9 3-9 12-24 10-6-.7-8-5Z" fill="#00758f"/><path d="M14 34q10 4 20-2" fill="none" stroke="#f29111" stroke-width="3.4" stroke-linecap="round"/><circle cx="29" cy="19" r="2" fill="#fff"/>',
+ "redis": '<path d="M24 5 43 15 24 25 5 15Z" fill="#d82c20"/><path d="M5 15v9l19 10V25Z" fill="#a41e11"/><path d="M43 15v9L24 34v-9Z" fill="#f05032"/><path d="M5 28l19 10 19-10v7L24 45 5 35Z" fill="#c02a1e" opacity=".85"/>',
+ "firebase": '<path d="M14 42 22 8l6 14 4-7 4 27Z" fill="#ffa000"/><path d="M14 42 30 20l6 22Z" fill="#f57c00"/><path d="M14 42h22l-8-10Z" fill="#ffca28"/>',
+ "kubernetes": '<path d="M24 3l15 7 6 15-6 15-15 5-15-5L3 25l6-15Z" fill="#326ce5"/><g stroke="#fff" stroke-width="2.6"><path d="M24 24V10M24 24l12-7M24 24l12 8M24 24v14M24 24l-12 8M24 24l-12-7"/></g><circle cx="24" cy="24" r="5" fill="#fff"/><circle cx="24" cy="24" r="2.4" fill="#326ce5"/>',
+ "github": '<circle cx="24" cy="24" r="21" fill="#111" stroke="#ffffff66" stroke-width="1.5"/><path d="M14 15l-2-6 7 3.5a16 16 0 0 1 10 0L36 9l-2 6a13 13 0 0 1 3 9c0 6-4 10-9 11v5h-8v-5c-5-1-9-5-9-11a13 13 0 0 1 3-9Z" fill="#fff"/>',
+ "redux": '<g fill="none" stroke="#764abc" stroke-width="3.4"><circle cx="17" cy="18" r="8"/><circle cx="32" cy="17" r="7"/><circle cx="25" cy="32" r="8"/></g><g fill="#764abc"><circle cx="17" cy="18" r="2.6"/><circle cx="32" cy="17" r="2.4"/><circle cx="25" cy="32" r="2.6"/></g>',
+ "graphql": '<path d="M24 4 42 14v20L24 44 6 34V14Z" fill="none" stroke="#e10098" stroke-width="2.8"/><path d="M24 4v20L6 34M24 24l18-10M24 24v20M6 14l18 10 18 10" fill="none" stroke="#e10098" stroke-width="1.8"/><g fill="#e10098"><circle cx="24" cy="4" r="3.4"/><circle cx="42" cy="14" r="3.4"/><circle cx="42" cy="34" r="3.4"/><circle cx="24" cy="44" r="3.4"/><circle cx="6" cy="34" r="3.4"/><circle cx="6" cy="14" r="3.4"/><circle cx="24" cy="24" r="3.4"/></g>',
+ "cplusplus": '<path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="#00599c"/>' + _tb_text("C++", 24, 31, 16, "#fff"),
+ "c": '<path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="#5c6bc0"/>' + _tb_text("C", 24, 33, 21, "#fff"),
+ "csharp": '<path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="#68217a"/>' + _tb_text("C#", 24, 32, 18, "#fff"),
+ "php": '<ellipse cx="24" cy="24" rx="22" ry="15" fill="#777bb4"/>' + _tb_text("php", 24, 31, 16, "#fff", style=' font-style="italic"'),
+ "ruby": '<path d="M13 8h22l8 13L24 43 5 21Z" fill="#cc342d"/><path d="M5 21h38M13 8l7 13 4 22 4-22 7-13" fill="none" stroke="#ff8a80" stroke-width="2"/>',
+ "go": '<circle cx="24" cy="25" r="19" fill="#00add8"/><circle cx="13" cy="9" r="5" fill="#00add8"/><circle cx="35" cy="9" r="5" fill="#00add8"/>' + _tb_text("Go", 24, 33, 19, "#fff"),
+ "rust": '<circle cx="24" cy="24" r="15" fill="#111" stroke="#dea584" stroke-width="8" stroke-dasharray="6.5 5.2"/><circle cx="24" cy="24" r="9" fill="#111"/>' + _tb_text("R", 24, 30, 15, "#dea584"),
+ "swift": '<rect x="5" y="5" width="38" height="38" rx="9" fill="#f05138"/><path d="M36 13q-13 1-20 10-4 5-4 12 5-7 12-9-6 5-7 11 9-2 15-9 5-7 4-15Z" fill="#fff"/>',
+ "kotlin": '<path d="M8 6h32L24 24Z" fill="#7f52ff"/><path d="M8 6v36l16-18Z" fill="#c711e1"/><path d="M8 42h32L24 24Z" fill="#e44857"/><path d="M40 6v36L24 24Z" fill="#f88909" opacity=".9"/>',
+ "sql": '<ellipse cx="24" cy="11" rx="16" ry="6" fill="#38bdf8"/><path d="M8 11v24c0 3.3 7.2 6 16 6s16-2.7 16-6V11c0 3.3-7.2 6-16 6s-16-2.7-16-6Z" fill="#2563eb"/><path d="M8 23c0 3.3 7.2 6 16 6s16-2.7 16-6" fill="none" stroke="#93c5fd" stroke-width="2.4"/>',
+ "sqlite": '<ellipse cx="24" cy="11" rx="16" ry="6" fill="#0f80cc"/><path d="M8 11v24c0 3.3 7.2 6 16 6s16-2.7 16-6V11c0 3.3-7.2 6-16 6s-16-2.7-16-6Z" fill="#003b57"/><path d="M33 8q-12 8-13 24" fill="none" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round"/>',
+ "azure": '<path d="M18 5 40 42H27L18 22 10 42H3Z" fill="#0078d4"/><path d="M18 5l9 17-9 20Z" fill="#50e6ff" opacity=".8"/>',
+ "gcp": '<path d="M15 38a9 9 0 0 1-1-18 13 13 0 0 1 24-3 9 9 0 0 1-3 21Z" fill="#fff"/><path d="M14 20a13 13 0 0 1 12-9" fill="none" stroke="#ea4335" stroke-width="4.4" stroke-linecap="round"/><path d="M26 11a13 13 0 0 1 12 6" fill="none" stroke="#fbbc05" stroke-width="4.4" stroke-linecap="round"/><path d="M38 17a9 9 0 0 1 0 21" fill="none" stroke="#34a853" stroke-width="4.4" stroke-linecap="round"/><path d="M14 38h21" stroke="#4285f4" stroke-width="4.4" stroke-linecap="round"/>',
+ "tensorflow": '<path d="M6 9h36l-7 9H27v24h-9V18H10Z" fill="#ff6f00"/><path d="M27 18h8l-8 9Z" fill="#ffa000"/>',
+ "pytorch": '<circle cx="24" cy="24" r="17" fill="none" stroke="#ee4c2c" stroke-width="6" stroke-dasharray="88 20" transform="rotate(35 24 24)"/><circle cx="35" cy="12" r="4.5" fill="#ee4c2c"/>',
+ "opencv": '<g fill="none" stroke-width="6"><circle cx="24" cy="15" r="9" stroke="#22c55e"/><circle cx="15" cy="31" r="9" stroke="#2563eb"/><circle cx="33" cy="31" r="9" stroke="#ef4444"/></g>',
+ "linux": '<ellipse cx="24" cy="25" rx="15" ry="19" fill="#111"/><ellipse cx="24" cy="30" rx="9" ry="13" fill="#fff"/><circle cx="18.5" cy="15" r="2.2" fill="#fff"/><circle cx="29.5" cy="15" r="2.2" fill="#fff"/><path d="M20 20h8l-4 4Z" fill="#fbbf24"/><ellipse cx="15" cy="45" rx="6" ry="2.6" fill="#fbbf24"/><ellipse cx="33" cy="45" rx="6" ry="2.6" fill="#fbbf24"/>',
+ "sass": '<circle cx="24" cy="24" r="20" fill="#cd6799"/>' + _tb_text("S", 24, 35, 27, "#fff", style=' font-style="italic"'),
+ "bootstrap": '<rect x="5" y="5" width="38" height="38" rx="9" fill="#7952b3"/>' + _tb_text("B", 24, 35, 26, "#fff"),
+ "spring": '<circle cx="24" cy="24" r="20" fill="#6db33f"/><path d="M34 13q-17 0-21 15-2 7 3 9 14 4 19-9 3-8-1-15Z" fill="#fff"/><path d="M15 35q7-12 17-19" fill="none" stroke="#6db33f" stroke-width="2.6"/>',
+ "fastapi": '<circle cx="24" cy="24" r="20" fill="#009688"/><path d="M27 7 13 27h9l-3 14 16-21h-10Z" fill="#fff"/>',
+ "supabase": '<path d="M27 3 10 28h11l-3 17 20-27H26Z" fill="#3ecf8e"/>',
+ "kafka": '<circle cx="24" cy="24" r="21" fill="#111" stroke="#ffffff66" stroke-width="1.5"/><path d="M17 15l14 9-13 9M17 15v18" stroke="#fff" stroke-width="2.6"/><g fill="#fff"><circle cx="17" cy="15" r="4"/><circle cx="17" cy="33" r="4"/><circle cx="32" cy="24" r="4"/></g>',
+ "pandas": '<rect x="5" y="5" width="38" height="38" rx="7" fill="#150458"/><g fill="#fff"><rect x="12" y="12" width="6" height="24"/><rect x="21" y="12" width="6" height="15"/><rect x="30" y="12" width="6" height="20"/></g><rect x="21" y="30" width="6" height="6" fill="#e70488"/>',
+ "numpy": '<path d="M24 4 42 14v20L24 44 6 34V14Z" fill="#4dabcf"/><path d="M24 4v20L6 14M24 24l18-10M24 24v20" fill="none" stroke="#fff" stroke-width="2.4"/>',
+ "scikitlearn": '<path d="M8 34a17 17 0 0 1 28-18" fill="none" stroke="#f89939" stroke-width="6" stroke-linecap="round"/><path d="M40 14a17 17 0 0 1-28 18" fill="none" stroke="#3499cd" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="24" r="4" fill="#fff"/>',
+ "langchain": '<g fill="none" stroke="#16a34a" stroke-width="4.4"><rect x="6" y="17" width="22" height="14" rx="7" transform="rotate(-35 17 24)"/><rect x="20" y="17" width="22" height="14" rx="7" transform="rotate(-35 31 24)"/></g>',
+ "prisma": '<path d="M24 5 43 41H5Z" fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linejoin="round"/><path d="M24 5v36" stroke="#2dd4bf" stroke-width="2.4"/>',
+ "android": '<path d="M13 20a11 11 0 0 1 22 0Z" fill="#3ddc84"/><path d="M15 9l-4-5M33 9l4-5" stroke="#3ddc84" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="15" r="1.8" fill="#063"/><circle cx="29" cy="15" r="1.8" fill="#063"/><rect x="12" y="22" width="24" height="17" rx="4" fill="#3ddc84"/><rect x="6" y="23" width="4.5" height="13" rx="2.2" fill="#3ddc84"/><rect x="37.5" y="23" width="4.5" height="13" rx="2.2" fill="#3ddc84"/>',
+ "restapi": '<rect x="4" y="7" width="40" height="34" rx="9" fill="#7c3aed"/>' + _tb_text("&lt;/&gt;", 24, 32, 17, "#fff"),
+}
+_TECH_ALIASES = {
+ "reactjs": "react", "reactnative": "react", "next": "nextjs",
+ "node": "nodejs", "mongo": "mongodb", "postgres": "postgresql",
+ "amazonwebservices": "aws", "amazonaws": "aws", "googlecloud": "gcp",
+ "googlecloudplatform": "gcp", "k8s": "kubernetes", "tailwindcss": "tailwind",
+ "vuejs": "vue", "angularjs": "angular", "js": "javascript", "ts": "typescript",
+ "html5": "html", "css3": "css", "golang": "go", "cpp": "cplusplus",
+ "rest": "restapi", "restapis": "restapi", "restfulapi": "restapi",
+ "sklearn": "scikitlearn", "springboot": "spring",
+}
+# Ordered substring rules: specific names before the generic ones they
+# contain (javascript before java, github before git, mysql before sql...).
+_TECH_CONTAINS = [
+ ("nextjs", "nextjs"), ("react", "react"), ("typescript", "typescript"),
+ ("javascript", "javascript"), ("tailwind", "tailwind"),
+ ("postgresql", "postgresql"), ("postgres", "postgresql"),
+ ("mongodb", "mongodb"), ("mongo", "mongodb"), ("mysql", "mysql"),
+ ("sqlite", "sqlite"), ("kubernetes", "kubernetes"), ("docker", "docker"),
+ ("github", "github"), ("nodejs", "nodejs"), ("node", "nodejs"),
+ ("express", "express"), ("django", "django"), ("flask", "flask"),
+ ("fastapi", "fastapi"), ("spring", "spring"), ("angular", "angular"),
+ ("vue", "vue"), ("figma", "figma"), ("firebase", "firebase"),
+ ("supabase", "supabase"), ("graphql", "graphql"), ("redux", "redux"),
+ ("amazonwebservices", "aws"), ("aws", "aws"), ("azure", "azure"),
+ ("googlecloud", "gcp"), ("gcp", "gcp"), ("tensorflow", "tensorflow"),
+ ("pytorch", "pytorch"), ("opencv", "opencv"),
+ ("scikitlearn", "scikitlearn"), ("pandas", "pandas"), ("numpy", "numpy"),
+ ("langchain", "langchain"), ("prisma", "prisma"), ("kafka", "kafka"),
+ ("android", "android"), ("kotlin", "kotlin"), ("swift", "swift"),
+ ("rust", "rust"), ("ruby", "ruby"), ("php", "php"), ("python", "python"),
+ ("java", "java"), ("html", "html"), ("sass", "sass"),
+ ("bootstrap", "bootstrap"), ("css", "css"), ("linux", "linux"),
+ ("redis", "redis"), ("git", "git"), ("sql", "sql"),
+ ("restapi", "restapi"), ("api", "restapi"),
+]
+_FALLBACK_COLORS = ["#2563eb", "#7c3aed", "#db2777", "#ea580c",
+                    "#059669", "#0891b2", "#4f46e5", "#b45309"]
+
+def _tech_key(skill):
+    """Canonical badge key for a skill string, or '' for the fallback chip."""
+    raw = str(skill or "").strip().lower()
+    if raw in ("c++", "c ++"):
+        return "cplusplus"
+    if raw in ("c#", "c #"):
+        return "csharp"
+    norm = re.sub(r"[^a-z0-9+#]", "", raw)
+    norm = re.sub(r"(?<=[a-z])\d+$", "", norm)  # React 18 / HTML5 -> react/html
+    if norm in _TECH_BADGES:
+        return norm
+    if norm in _TECH_ALIASES:
+        return _TECH_ALIASES[norm]
+    for needle, key in _TECH_CONTAINS:
+        if needle in norm:
+            return key
+    return ""
+
+def _tech_badge(skill, cls="tech-badge", decorative=False):
+    """Recognizable inline-SVG badge for one skill (offline, no CDN).
+
+    decorative=True renders it aria-hidden with no role/label, for purely
+    visual repeats (e.g. floating hero badges) whose skill names are
+    already announced in the skills section.
+    """
+    label = str(skill or "").strip() or "Skill"
+    key = _tech_key(label)
+    if key:
+        inner = _TECH_BADGES[key]
+    else:
+        key = "fallback"
+        words = re.findall(r"[A-Za-z0-9]+", label)
+        initials = "".join(w[0] for w in words[:2]).upper() or "?"
+        color = _FALLBACK_COLORS[sum(ord(c) for c in label.lower())
+                                 % len(_FALLBACK_COLORS)]
+        inner = (f'<rect x="4" y="4" width="40" height="40" rx="11" fill="{color}"/>'
+                 + _tb_text(escape(initials), 24, 32, 17, "#fff"))
+    a11y = ('aria-hidden="true"' if decorative
+            else f'role="img" aria-label="{escape(label)}"')
+    return (f'<svg class="{cls}" data-tech="{key}" viewBox="0 0 48 48" '
+            f'{a11y} focusable="false">{inner}</svg>')
+
 CHART_COLORS=["var(--a1)","var(--a2)","var(--a3)","#f59e0b","#10b981","#ec4899","#06b6d4","#84cc16"]
 
 def _charts(p, groups):
@@ -161,8 +464,167 @@ def _charts(p, groups):
             f'<p class="muted chart-note">Counts of entries in each resume section.</p>{cbars}</div></div>')
 
 
-def render_portfolio(p, theme="rodic", layout="modern"):
-    theme = theme if theme in THEMES else "rodic"
+def _skill_tiles(p):
+    """Icon tiles for the candidate's actual skills (max 18 shown)."""
+    skills = [s for s in p.get("skills", []) if s][:18]
+    if not skills:
+        return ""
+    return ('<div class="skill-tiles">' + "".join(
+        f'<div class="skill-tile">{_tech_badge(s, "tech-badge tile-badge tile-ic")}<span>{escape(s)}</span></div>'
+        for s in skills) + "</div>")
+
+
+def _valid_photo(p):
+    photo = p.get("photo", "")
+    return photo if isinstance(photo, str) and _DATA_URI.match(photo) else ""
+
+
+def _top_skills(p, limit=5):
+    """Candidate's actual top skills, in resume order, de-duplicated by
+    badge identity so e.g. React + React.js never float twice."""
+    out, seen = [], set()
+    for s in p.get("skills", []):
+        label = str(s or "").strip()
+        if not label:
+            continue
+        key = _tech_key(label) or re.sub(r"[^a-z0-9]", "", label.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(label)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _floating_badges(p):
+    """Decorative tech badges floating around the hero photo/avatar.
+
+    Purely visual repeat of the top skills (named in the skills section),
+    so the whole cluster is aria-hidden and non-interactive.
+    """
+    top = _top_skills(p, 5)
+    if not top:
+        return ""
+    return ('<div class="floating-badges" aria-hidden="true">'
+            + "".join(
+                f'<span class="float-badge float-badge-{i}">'
+                f'{_tech_badge(s, "tech-badge float-badge-icon", decorative=True)}</span>'
+                for i, s in enumerate(top, 1))
+            + '<span class="float-spark float-spark-1"></span>'
+              '<span class="float-spark float-spark-2"></span></div>')
+
+
+def _about_media(p, name):
+    """About image card: the uploaded photo, else an original labelled
+    SVG illustration (laptop / code window / plant / mug)."""
+    photo = _valid_photo(p)
+    if photo:
+        return (f'<figure class="about-media about-media-photo">'
+                f'<img class="about-photo" src="{photo}" '
+                f'alt="Portrait of {escape(name)}" loading="lazy">'
+                f'<span class="img-kind">Your photo</span></figure>')
+    return (
+        '<figure class="about-media about-media-illo">'
+        '<svg class="about-illo" viewBox="0 0 400 300" '
+        'preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
+        '<rect class="ai-bg" width="400" height="300"/>'
+        '<circle class="ai-a3" cx="338" cy="52" r="58" opacity=".35"/>'
+        '<circle class="ai-a1" cx="46" cy="258" r="46" opacity=".28"/>'
+        '<rect class="ai-panel" x="34" y="36" width="152" height="112" rx="14"/>'
+        '<circle class="ai-a1" cx="54" cy="56" r="5"/>'
+        '<circle class="ai-a2" cx="72" cy="56" r="5"/>'
+        '<circle class="ai-a3" cx="90" cy="56" r="5"/>'
+        '<rect class="ai-a1" x="52" y="78" width="84" height="10" rx="5"/>'
+        '<rect class="ai-a3" x="52" y="98" width="116" height="9" rx="4.5" opacity=".75"/>'
+        '<rect class="ai-a2" x="52" y="116" width="94" height="9" rx="4.5" opacity=".75"/>'
+        '<g class="ai-leaf"><ellipse cx="72" cy="196" rx="13" ry="30" transform="rotate(-24 72 196)"/>'
+        '<ellipse cx="98" cy="190" rx="13" ry="34" transform="rotate(14 98 190)"/>'
+        '<ellipse cx="85" cy="182" rx="12" ry="32"/></g>'
+        '<path class="ai-pot" d="M58 224h56l-7 44H65Z"/>'
+        '<rect class="ai-screen" x="156" y="104" width="176" height="116" rx="13"/>'
+        '<path class="ai-code" d="m216 140-26 22 26 22M272 140l26 22-26 22M254 132l-20 60"/>'
+        '<path class="ai-base" d="M140 220h208l16 22H124Z"/>'
+        '<rect class="ai-mug" x="316" y="222" width="38" height="34" rx="7"/>'
+        '<path class="ai-mug-handle" d="M354 230h8a9 9 0 0 1 0 18h-8"/>'
+        '<path class="ai-code ai-code-sm" d="m330 232-7 7 7 7M342 232l7 7-7 7"/>'
+        '<rect class="ai-desk" x="0" y="268" width="400" height="32"/>'
+        '<path class="ai-spark" d="M356 108l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/>'
+        '<path class="ai-spark" d="M36 168l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>'
+        '</svg><span class="img-kind illo">Illustration</span></figure>')
+
+
+def _short(text, limit=64):
+    text = " ".join(str(text or "").split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(" ,;-") + "…"
+
+
+def _count_rows(p):
+    """Real resume counts only: (count, label, icon) per non-empty section."""
+    rows = []
+    for key, label, icon in (("skills", "Technical skills", "code"),
+                             ("projects", "Projects", "folder"),
+                             ("experience", "Experience entries", "briefcase"),
+                             ("education", "Education entries", "cap"),
+                             ("certifications", "Achievements", "award")):
+        n = len(p.get(key) or [])
+        if n:
+            rows.append((n, label, icon))
+    return rows
+
+
+def _about_features(p):
+    """Up to 3 truthful feature rows for the about section, derived from
+    real counts plus the first actual entry/skill names as the sub-line."""
+    feats = []
+    skills = [str(s).strip() for s in p.get("skills", []) if str(s).strip()]
+    if skills:
+        shown = _top_skills(p, 3)
+        sub = ", ".join(shown) + (" and more" if len(skills) > len(shown) else "")
+        feats.append(("bulb",
+                      f'{len(skills)} technical skill{"s" if len(skills) != 1 else ""}',
+                      sub))
+    for key, icon, singular, plural in (
+            ("projects", "rocket", "project", "projects"),
+            ("experience", "chart", "experience entry", "experience entries"),
+            ("education", "cap", "education entry", "education entries"),
+            ("certifications", "award", "achievement", "achievements")):
+        entries = p.get(key) or []
+        if entries:
+            n = len(entries)
+            feats.append((icon, f"{n} {plural if n != 1 else singular}",
+                          _short(_entry(entries[0])[0])))
+    feats = feats[:3]
+    if not feats:
+        return ""
+    return ('<ul class="about-features">' + "".join(
+        f'<li class="about-feature"><span class="about-feature-ic">'
+        f'{_icon(icon, "ic about-feature-icon")}</span>'
+        f'<span class="about-feature-text"><b>{escape(title)}</b>'
+        + (f'<small>{escape(sub)}</small>' if sub else "")
+        + "</span></li>"
+        for icon, title, sub in feats) + "</ul>")
+
+
+def _stats_band(p):
+    """Icon stats band above the CTA band — real section counts only,
+    never invented percentages, years or availability claims."""
+    rows = _count_rows(p)
+    if not rows:
+        return ""
+    return ('<div class="stats-band" aria-label="Profile counts">' + "".join(
+        f'<div class="stats-band-item"><span class="stats-band-ic">'
+        f'{_icon(icon, "ic stats-band-icon")}</span>'
+        f'<span class="stats-band-text">'
+        f'<strong data-count="{n}">{n}</strong><span>{escape(label)}</span>'
+        f'</span></div>'
+        for n, label, icon in rows) + "</div>")
+
+
+def render_portfolio(p, theme="cream-gold", layout="modern"):
+    theme = theme if theme in THEMES else "cream-gold"
     layout = layout if layout in LAYOUTS else "modern"
     name = p.get("name") or "Your Name"
     headline = p.get("headline") or ""
@@ -172,28 +634,33 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     def add(sid, label, kicker, title, inner):
         if inner:
             nav.append((sid, label))
+            _sec_icons = {"about": "user", "skills": "code", "experience": "briefcase",
+                          "projects": "folder", "education": "cap",
+                          "certifications": "award", "contact": "mail"}
             sections.append(
                 f'<section id="{sid}" class="reveal"><div class="sec-head">'
-                f'<span class="kicker"><span class="k-num" aria-hidden="true"></span> &middot; {escape(kicker)}</span>'
+                f'<span class="kicker">{_icon(_sec_icons.get(sid, "layers"), "ic kic")}'
+                f'<span class="k-num" aria-hidden="true"></span> &middot; {escape(kicker)}</span>'
                 f'<h2>{escape(title)}</h2></div>{inner}</section>')
 
-    stats = []
-    if p.get("skills"):
-        stats.append((str(len(p["skills"])), "Technical skills"))
-    if p.get("projects"):
-        stats.append((str(len(p["projects"])), "Projects"))
-    if p.get("experience"):
-        stats.append((str(len(p["experience"])), "Experience entries"))
-    if p.get("certifications"):
-        stats.append((str(len(p["certifications"])), "Achievements"))
-    about_inner = ""
-    if p.get("about"):
-        about_inner += f'<p class="lead">{escape(p["about"])}</p>'
-    if stats:
-        about_inner += '<div class="stats">' + "".join(
-            f'<div class="stat"><strong data-count="{escape(v)}">{escape(v)}</strong><span>{escape(k)}</span></div>'
-            for v, k in stats) + "</div>"
-    add("about", "About", "About", "About me", about_inner)
+    # About: image card (uploaded photo or labelled illustration) + copy +
+    # up to 3 truthful feature rows. Counts live in the stats band above
+    # the CTA band instead of a second stat grid here.
+    about_features = _about_features(p)
+    if p.get("about") or about_features or _valid_photo(p):
+        about_copy = ""
+        if headline:
+            about_copy += f'<p class="about-role">{escape(headline)}</p>'
+        if p.get("about"):
+            about_copy += f'<p class="lead">{escape(p["about"])}</p>'
+        about_parts = [_about_media(p, name)]
+        if about_copy:
+            about_parts.append(f'<div class="about-copy">{about_copy}</div>')
+        if about_features:
+            about_parts.append(about_features)
+        add("about", "About", "About", "About me",
+            f'<div class="about-grid">{"".join(about_parts)}</div>')
+    stats_band = _stats_band(p)
 
     groups = p.get("skill_groups") or {}
     if not groups and p.get("skills"):
@@ -201,17 +668,17 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     if groups:
         max_count = max((len(vals) for vals in groups.values() if vals), default=1)
         cards = "".join(
-            f'<div class="card skill-card"><div class="card-top"><h3>{escape(cat)}</h3>'
+            f'<div class="card skill-card"><div class="card-top"><h3>{_icon(_cat_icon(cat), "ic card-ic")} {escape(cat)}</h3>'
             f'<span class="count-badge">{len(vals)}</span></div>'
             f'<div class="meter" aria-hidden="true"><span style="width:{round(len(vals) / max_count * 100)}%"></span></div>'
             '<div class="chips">'
-            + "".join(f'<span class="chip">{escape(s)}</span>' for s in vals) + "</div></div>"
+            + "".join(f'<span class="chip">{_tech_badge(s, "tech-badge chip-badge")}{escape(s)}</span>' for s in vals) + "</div></div>"
             for cat, vals in groups.items() if vals)
         add("skills", "Skills", "Skills", "Technical skills",
             '<div class="skill-tools"><label class="sr-only" for="skillSearch">Filter skills</label>'
             '<input id="skillSearch" type="search" placeholder="Filter skills…" autocomplete="off">'
             '<span class="muted" id="skillCount" aria-live="polite"></span></div>'
-            + _charts(p, groups) + f'<div class="grid" id="skillGrid">{cards}</div>')
+            + _skill_tiles(p) + _charts(p, groups) + f'<div class="grid" id="skillGrid">{cards}</div>')
 
     if p.get("experience"):
         items = ""
@@ -220,7 +687,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
             dm = re.search(r"((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+)?(20\d\d)\s*[-\u2013\u2014to]+\s*((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+)?(20\d\d|Present|Current)",
                            " ".join([t, sub] + det), re.I)
             badge = f'<span class="date-badge">{escape(dm.group(0))}</span>' if dm else ""
-            items += (f'<article class="t-item"><span class="dot"></span><div class="card">'
+            items += (f'<article class="t-item"><span class="dot">{_icon("briefcase", "ic dot-ic")}</span><div class="card">'
                       f'<div class="card-top"><h3>{_linkify(t)}</h3>{badge}</div>'
                       + (f'<p class="sub">{escape(sub)}</p>' if sub else "")
                       + _details(det) + "</div></article>")
@@ -260,21 +727,34 @@ def render_portfolio(p, theme="rodic", layout="modern"):
                          f'<span class="cover-badge">{escape(initials)}</span>'
                          f'<small>{escape(tech or "Featured project")}</small></div>')
             else:
-                cover = (f'<div class="proj-cover"><span aria-hidden="true">{escape(initials)}</span>'
+                _tech_parts = [x.strip() for x in re.split(r"[,/]", tech) if x.strip()][:4]
+                _cover_icons = "".join(_tech_badge(x, "tech-badge cover-badge-icon") for x in _tech_parts) or _icon("code", "ic cover-ic")
+                cover = (f'<div class="proj-cover"><span class="cover-art" aria-hidden="true">'
+                         f'<svg viewBox="0 0 320 200" preserveAspectRatio="none">'
+                         f'<rect x="18" y="22" width="284" height="156" rx="14" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2"/>'
+                         f'<path d="M18 52h284" stroke="currentColor" stroke-opacity=".45" stroke-width="2"/>'
+                         f'<circle cx="38" cy="37" r="5" fill="currentColor" fill-opacity=".7"/><circle cx="56" cy="37" r="5" fill="currentColor" fill-opacity=".5"/><circle cx="74" cy="37" r="5" fill="currentColor" fill-opacity=".35"/>'
+                         f'<rect x="38" y="72" width="120" height="12" rx="6" fill="currentColor" fill-opacity=".55"/>'
+                         f'<rect x="38" y="96" width="200" height="9" rx="4.5" fill="currentColor" fill-opacity=".3"/>'
+                         f'<rect x="38" y="114" width="164" height="9" rx="4.5" fill="currentColor" fill-opacity=".22"/>'
+                         f'<rect x="38" y="140" width="72" height="22" rx="11" fill="currentColor" fill-opacity=".65"/>'
+                         f'<circle cx="262" cy="128" r="30" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="9"/></svg></span>'
+                         f'<span aria-hidden="true">{escape(initials)}</span>'
                          f'<span class="img-kind illo">Illustration</span>'
+                         f'<span class="cover-icons">{_cover_icons}</span>'
                          f'<small>{escape(tech or "Featured project")}</small></div>')
             tech_chips = ""
             if tech:
                 parts = [x.strip() for x in re.split(r"[,/]", tech) if x.strip()][:8]
                 tech_chips = '<div class="chips tech-chips">' + "".join(
-                    f'<span class="chip small-chip">{escape(x)}</span>' for x in parts) + "</div>"
+                    f'<span class="chip small-chip">{_tech_badge(x, "tech-badge chip-badge")}{escape(x)}</span>' for x in parts) + "</div>"
             cards.append(f'<article class="card proj">{cover}<h3>{escape(title)}</h3>'
                          + tech_chips
                          + extra + _details(det) + "</article>")
         for e in p.get("github_projects", []):
             if e["repo"] not in shown:
                 initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", e["name"])[:2]).upper() or "P"
-                cards.append(f'<article class="card proj"><div class="proj-cover" aria-hidden="true"><span>{escape(initials)}</span><small>GitHub project</small></div><h3>{escape(e["name"])}</h3>{_shots(e)}</article>')
+                cards.append(f'<article class="card proj"><div class="proj-cover"><span aria-hidden="true">{escape(initials)}</span><span class="img-kind illo">Illustration</span><span class="cover-icons">{_tech_badge("GitHub", "tech-badge cover-badge-icon")}</span><small>GitHub project</small></div><h3>{escape(e["name"])}</h3>{_shots(e)}</article>')
         add("projects", "Projects", "Projects", "Selected projects",
             f'<div class="grid">{"".join(cards)}</div>')
 
@@ -285,15 +765,18 @@ def render_portfolio(p, theme="rodic", layout="modern"):
             cards = ""
             for e in p[key]:
                 t, sub, det = _entry(e)
-                cards += (f'<div class="card"><h3>{_linkify(t)}</h3>'
+                _ei = "cap" if key == "education" else "award"
+                cards += (f'<div class="card"><h3>{_icon(_ei, "ic card-ic")} {_linkify(t)}</h3>'
                           + (f'<p class="sub">{escape(sub)}</p>' if sub else "")
                           + _details(det) + "</div>")
             add(sid, label, label, title, f'<div class="grid">{cards}</div>')
 
+    _photo_early = p.get("photo", "")
+    _initials_early = "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)[:2]).upper() or "P"
     # Contact: exactly one button per platform, repo/drive links excluded
     contact, seen_label = [], set()
     if p.get("email"):
-        contact.append(f'<a class="btn" href="mailto:{escape(p["email"])}">Email me</a>')
+        contact.append(f'<a class="btn" href="mailto:{escape(p["email"])}">{_icon("mail", "ic btn-ic")} Email me</a>')
         seen_label.add("Email")
     for link in p.get("links", []):
         u = _safe_url(link)
@@ -317,17 +800,17 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     rows = []
     if p.get("email"):
         rows.append(
-            '<div class="contact-row"><span class="cr-label">Email</span>'
+            '<div class="contact-row"><span class="cr-label">{_icon("mail", "ic cr-ic")}Email</span>'
             f'<a class="cr-value" href="mailto:{escape(p["email"])}">{escape(p["email"])}</a>'
             f'<button class="btn ghost small" type="button" id="copyEmail" data-email="{escape(p["email"])}">Copy email</button></div>')
     if p.get("phone"):
         tel = re.sub(r"[^+0-9]", "", p["phone"])
         rows.append(
-            '<div class="contact-row"><span class="cr-label">Phone</span>'
+            '<div class="contact-row"><span class="cr-label">{_icon("phone", "ic cr-ic")}Phone</span>'
             f'<a class="cr-value" href="tel:{escape(tel)}">{escape(p["phone"])}</a></div>')
     if p.get("location"):
         rows.append(
-            '<div class="contact-row"><span class="cr-label">Location</span>'
+            '<div class="contact-row"><span class="cr-label">{_icon("pin", "ic cr-ic")}Location</span>'
             f'<span class="cr-value">{escape(p["location"])}</span></div>')
     for link in p.get("links", []):
         u = _safe_url(link)
@@ -346,20 +829,30 @@ def render_portfolio(p, theme="rodic", layout="modern"):
         if any(f'cr-label">{label}<' in r for r in rows):
             continue
         rows.append(
-            f'<div class="contact-row"><span class="cr-label">{label}</span>'
+            f'<div class="contact-row"><span class="cr-label">{_icon("link", "ic cr-ic")}{label}</span>'
             f'<a class="cr-value" href="{escape(u)}" target="_blank" rel="noopener">{action} &#8599;</a></div>')
-    contact_inner = ('<div class="card contact-card"><div class="contact-rows">'
-                     + "".join(rows) + "</div></div>") if rows else ""
+    if rows:
+        _avatar_small = (f'<img class="avatar-sm" src="{_photo_early}" alt="Portrait of {escape(name)}">'
+                         if isinstance(_photo_early, str) and _DATA_URI.match(_photo_early)
+                         else f'<span class="avatar-sm initials-sm" aria-hidden="true">{escape(_initials_early)}</span>')
+        _contact_head = (f'<div class="contact-head">{_avatar_small}<div><b>{escape(name)}</b>'
+                         + (f'<span>{escape(headline)}</span>' if headline else "") + "</div></div>")
+        contact_inner = ('<div class="card contact-card">' + _contact_head
+                         + '<div class="contact-rows">' + "".join(rows) + "</div></div>")
+    else:
+        contact_inner = ""
     add("contact", "Contact", "Contact", "Get in touch", contact_inner)
 
     photo = p.get("photo", "")
     initials_all = "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)[:2]).upper() or "P"
     if isinstance(photo, str) and _DATA_URI.match(photo):
         photo_html = (f'<div class="photo-card"><div class="photo-ring">'
-                      f'<img class="avatar" src="{photo}" alt="Portrait of {escape(name)}"></div></div>')
+                      f'<img class="avatar" src="{photo}" alt="Portrait of {escape(name)}"></div>'
+                      f'{_floating_badges(p)}</div>')
     else:
         photo_html = (f'<div class="photo-card"><div class="photo-ring">'
-                      f'<div class="avatar initials" aria-hidden="true">{escape(initials_all)}</div></div></div>')
+                      f'<div class="avatar initials" aria-hidden="true">{escape(initials_all)}</div></div>'
+                      f'{_floating_badges(p)}</div>')
     nav_html = "".join(f'<a href="#{sid}">{escape(label)}</a>' for sid, label in nav)
     intro = escape(p["about"][:220]) if p.get("about") else ""
     theme_opts = "".join(
@@ -376,6 +869,16 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     theme_css += "\n" + "\n".join(
         f'body.light[data-theme="{k}"]{{--a1:{a[0]};--a2:{a[1]};--a3:{a[2]}}}'
         for k, a in LIGHT_ACCENTS.items())
+    theme_css += "\n" + "\n".join(
+        f'body[data-theme="{k}"] .motif-{THEME_MOTIFS[k]}{{display:block}}'
+        for k in THEMES)
+    hero_motifs = ('<div class="hero-motifs" aria-hidden="true">'
+                   + "".join(_motif_svg(k) for k in
+                             ("rings", "arch", "blob", "leaves", "circle",
+                              "mountain", "sandstone", "cubes", "floral",
+                              "geometric", "aurora", "circuit", "nodes",
+                              "glass", "solar", "bubbles", "archcream",
+                              "archgold")) + "</div>")
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -385,7 +888,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
 <meta property="og:type" content="profile">
 <meta property="og:title" content="{escape(name)} — {escape(headline or 'Portfolio')}">
 <meta property="og:description" content="{escape((headline + ' portfolio of ' + name).strip())}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b16'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%232dd4bf' text-anchor='middle'%3E{escape(initials_all)}%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3325'/%3E%3Cpath d='M18 54V30a14 14 0 0 1 28 0v24Z' fill='%23f7f1e3'/%3E%3Cpath d='M32 46c-6-7-6-15 0-22 6 7 6 15 0 22Z' fill='%236b8f71'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23e7c58b'/%3E%3C/svg%3E">
 <script>document.documentElement.className+=' js';</script>
 <style>
 {theme_css}
@@ -401,6 +904,7 @@ nav .links{{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}}
 nav .links a{{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}}
 nav .links a:hover{{color:var(--a1)}}
 nav select,nav button{{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 10px;cursor:pointer;font-weight:600;font-size:13px;max-width:150px}}
+nav button#mode{{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--a1);background:color-mix(in srgb,var(--a1) 16%,var(--panel));font-weight:800;padding:7px 14px;max-width:none;white-space:nowrap}}
 .hero{{padding:150px clamp(20px,6vw,72px) 70px;max-width:1120px;margin:auto;position:relative}}
 .hero:before{{content:"";position:absolute;inset:-120px -20% auto;height:520px;background:radial-gradient(560px 300px at 25% 20%,color-mix(in srgb,var(--a1) 22%,transparent),transparent),radial-gradient(560px 320px at 80% 10%,color-mix(in srgb,var(--a3) 22%,transparent),transparent);pointer-events:none}}
 .eyebrow{{color:var(--a1);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:13px}}
@@ -534,6 +1038,299 @@ nav select,nav button{{flex:0 1 auto;text-overflow:ellipsis}}
 #layoutSel{{min-width:104px;max-width:150px}}
 @media(max-width:820px){{nav select{{max-width:none}}#themeSel{{min-width:min(198px,80vw)}}}}
 @media print{{nav,#topBtn,#progress,.marquee,.skill-tools{{display:none!important}}body{{background:#fff!important;color:#111!important}}.hero{{padding:24px 0}}main{{padding:0}}section{{padding:18px 0}}.card,.chart-card,.stat{{box-shadow:none;border-color:#ccc;break-inside:avoid}}.reveal{{opacity:1!important;transform:none!important}}a{{color:#111}}}}
+
+/* icon-rich + Midnight Mocha – Ice Cream Edition */
+.ic{{width:18px;height:18px;flex:none;vertical-align:-3px}}
+.kicker{{display:inline-flex;align-items:center;gap:8px}}
+.kic{{width:17px;height:17px;color:var(--a1)}}
+.card-ic{{color:var(--a1);margin-right:4px}}
+.stat-ic{{width:24px;height:24px;color:var(--a1);margin-bottom:8px}}
+.chip{{display:inline-flex;align-items:center;gap:6px}}
+.chip-ic{{width:14px;height:14px;color:var(--a1)}}
+.btn-ic{{width:16px;height:16px}}
+.dot{{display:grid;place-items:center;color:#fff}}
+.dot-ic{{width:11px;height:11px}}
+.cr-label{{display:inline-flex;align-items:center;gap:7px}}
+.cr-ic{{width:15px;height:15px;color:var(--a1)}}
+.skill-tiles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-bottom:16px}}
+.skill-tile{{display:grid;justify-items:center;gap:9px;padding:18px 10px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-weight:650;font-size:13.5px;text-align:center;overflow-wrap:anywhere}}
+.tile-ic{{width:30px;height:30px;color:var(--a1)}}
+.tech-badge{{width:22px;height:22px;flex:none;display:inline-block;vertical-align:middle}}
+.tile-badge{{width:44px;height:44px;transition:transform .2s}}
+.skill-tile:hover .tile-badge{{transform:scale(1.08)}}
+.chip-badge{{width:18px;height:18px}}
+.cover-icons .tech-badge{{width:32px;height:32px;padding:3px;box-sizing:border-box;border-radius:9px;background:#0008}}
+.cover-art{{position:absolute;inset:0;color:var(--text);opacity:.5;pointer-events:none}}
+.cover-art svg{{width:100%;height:100%;display:block}}
+.cover-icons{{position:absolute;right:14px;bottom:12px;display:flex;gap:7px}}
+.cover-ic{{width:20px;height:20px;padding:5px;box-sizing:content-box;border-radius:9px;background:#0007;color:#fff}}
+.contact-head{{display:flex;align-items:center;gap:16px;padding:20px 2px 6px}}
+.contact-head b{{display:block;font-size:19px}}
+.contact-head span{{color:var(--muted);font-size:14px}}
+.avatar-sm{{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2.5px solid var(--a1);flex:none}}
+.initials-sm{{display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a3))}}
+/* Midnight Mocha: cream alternating with midnight black, chocolate buttons, muted blue */
+body[data-theme="midnight-mocha"]{{font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}}
+body[data-theme="midnight-mocha"] h1,body[data-theme="midnight-mocha"] h2,body[data-theme="midnight-mocha"] h3,body[data-theme="midnight-mocha"] .logo{{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;letter-spacing:-.01em}}
+body[data-theme="midnight-mocha"] .btn{{background:#6f4527;color:#fff8ee}}
+body[data-theme="midnight-mocha"] .btn.ghost{{background:transparent;color:var(--text);border-color:var(--a2)}}
+body[data-theme="midnight-mocha"] .photo-ring{{border-radius:999px 999px 26px 26px;padding:7px;background:linear-gradient(160deg,#f3e3cb,#c9a37e 55%,#7fa8c9)}}
+body[data-theme="midnight-mocha"] .avatar{{width:212px;height:258px;border-radius:999px 999px 20px 20px}}
+body[data-theme="midnight-mocha"] .avatar.initials{{font-family:Georgia,serif;background:linear-gradient(160deg,#8a5a3b,#54331d)}}
+body[data-theme="midnight-mocha"] main section{{border-radius:30px;padding:44px clamp(18px,4vw,42px) 40px;margin:26px 0}}
+body[data-theme="midnight-mocha"] main section:nth-child(odd){{--bg:#F5EDE4;--panel:#fff8ee;--card:#fffaf1;--line:#49332926;--text:#493329;--muted:#6d5040;--a1:#7a563e;--a2:#98745C;--a3:#8a5a3b;background:#F5EDE4;color:#493329}}
+body[data-theme="midnight-mocha"] main section:nth-child(even){{--bg:#121110;--panel:#1e1a17;--card:#ffffff0d;--line:#f7efe32b;--text:#f7efe3;--muted:#d8c9b8;--a1:#d9a878;--a2:#9dc0dd;--a3:#e8d5bd;background:#121110;color:#f7efe3}}
+body[data-theme="midnight-mocha"] main section:nth-child(odd) .btn{{background:#6f4527;color:#fff8ee}}
+body[data-theme="midnight-mocha"] main section:nth-child(odd) .btn.ghost{{background:transparent;color:#241a12;border-color:#3d647f}}
+body[data-theme="midnight-mocha"] main section:nth-child(even) .btn{{background:#8a5a3b;color:#fff8ee}}
+body[data-theme="midnight-mocha"] main section:nth-child(even) .btn.ghost{{background:transparent;color:#f7efe3;border-color:#9dc0dd}}
+body[data-theme="midnight-mocha"] .chip{{border-color:var(--a2)}}
+body[data-theme="midnight-mocha"] .skill-tile{{border-radius:20px}}
+body[data-theme="midnight-mocha"] .proj-cover{{background:radial-gradient(260px 150px at 85% 10%,#7fa8c955,transparent),linear-gradient(135deg,#3a2a1e,#171310);color:#f7efe3}}
+body[data-theme="midnight-mocha"] .proj-cover small{{color:#e8d5bd}}
+body[data-theme="midnight-mocha"] footer{{background:#121110;color:#d8c9b8}}
+body.light[data-theme="midnight-mocha"]{{--bg:#F5EDE4;--panel:#fff8ee;--card:#fffaf1;--line:#49332926;--text:#493329;--muted:#6d5040;--a1:#7a563e;--a2:#98745C;--a3:#8a5a3b}}
+body.light[data-theme="midnight-mocha"] .btn{{background:#6f4527;color:#fff8ee}}
+body.light[data-theme="midnight-mocha"] .btn.ghost{{background:transparent;color:#241a12;border-color:#3d647f}}
+@media(max-width:760px){{body[data-theme="midnight-mocha"] .avatar{{width:168px;height:204px}}}}
+
+/* Four signature themes — genuinely distinct type, buttons, cards, sections */
+body[data-theme="charcoal-orange"] h1,body[data-theme="charcoal-orange"] h2{{font-family:Arial Black,Arial,system-ui,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}}
+body[data-theme="charcoal-orange"] .btn{{border-radius:10px;background:linear-gradient(135deg,#ff7a1a,#e85d04);color:#fff;box-shadow:0 10px 26px #ff7a1a55}}
+body[data-theme="charcoal-orange"] .card,body[data-theme="charcoal-orange"] .skill-tile{{border-radius:12px;border:1.5px solid #ffffff2e}}
+body[data-theme="charcoal-orange"] main section:nth-child(even){{background:#ffffff08;border-radius:22px;padding:36px clamp(16px,4vw,36px);margin:20px 0}}
+body[data-theme="royal-blue-white"]{{font-family:Georgia,'Times New Roman',serif}}
+body[data-theme="royal-blue-white"] h1,body[data-theme="royal-blue-white"] h2{{font-weight:600;letter-spacing:-.015em}}
+body[data-theme="royal-blue-white"] .btn{{border-radius:6px;background:#123a7d;color:#fff}}
+body[data-theme="royal-blue-white"] .card,body[data-theme="royal-blue-white"] .skill-tile,body[data-theme="royal-blue-white"] .chart-card{{border-radius:8px;box-shadow:0 4px 18px #0b2a5b22;border-top:3px solid #3985ff}}
+body[data-theme="royal-blue-white"] .chip{{border-radius:6px}}
+body.light[data-theme="royal-blue-white"]{{--bg:#ffffff;--panel:#f2f6fd;--text:#0d2149;--muted:#41557a;--a1:#123a7d;--a2:#1d5fc4;--a3:#123a7d}}
+body[data-theme="deep-purple-lavender"] h1,body[data-theme="deep-purple-lavender"] h2{{font-family:'Segoe UI',system-ui,sans-serif;font-weight:300;letter-spacing:-.02em}}
+body[data-theme="deep-purple-lavender"] .btn{{border-radius:999px;background:linear-gradient(120deg,#8b7cff,#c084fc);color:#fff;box-shadow:0 12px 30px #8b7cff66}}
+body[data-theme="deep-purple-lavender"] .card,body[data-theme="deep-purple-lavender"] .skill-tile{{border-radius:30px;border-color:#e8dfff55;background:linear-gradient(160deg,#ffffff14,#ffffff05)}}
+body[data-theme="deep-purple-lavender"] main section:nth-child(odd){{background:linear-gradient(160deg,#ffffff10,transparent);border-radius:34px;padding:36px clamp(16px,4vw,36px);margin:20px 0}}
+body[data-theme="cream-gold"] h1,body[data-theme="cream-gold"] h2{{font-family:Georgia,'Times New Roman',serif;font-weight:600}}
+body[data-theme="cream-gold"] .btn{{border-radius:999px}}
+body[data-theme="cream-gold"] .card,body[data-theme="cream-gold"] .skill-tile{{border-radius:28px}}
+body[data-theme="cream-gold"] main section:nth-child(even){{background:transparent}}
+body.light[data-theme="cream-gold"]{{--bg:#F8F1E3;--panel:#fffaf0;--text:#33261a;--muted:#6f5a44}}
+body.light[data-theme="deep-purple-lavender"]{{--bg:#F8F5FF;--panel:#ffffff;--text:#44376B;--muted:#5d4f86;--a1:#6d5aa8;--a2:#44376B;--a3:#8a76b8}}
+body.light[data-theme="charcoal-orange"]{{--bg:#faf7f4;--panel:#ffffff;--text:#221a14;--muted:#5d4c3e}}
+
+/* Per-theme hero motifs + photo-frame shapes + CTA band (reference-inspired, original SVG) */
+.hero{{overflow:hidden}}
+.hero-motifs{{position:absolute;inset:0;pointer-events:none;z-index:0}}
+.motif{{display:none;position:absolute;right:-70px;top:56px;width:min(560px,72vw);height:auto;opacity:.42}}
+body.light .motif{{opacity:.30}}
+.m-fill1{{fill:var(--a1);fill-opacity:.55}}.m-fill2{{fill:var(--a2);fill-opacity:.38}}.m-fill3{{fill:var(--a3);fill-opacity:.5}}
+.m-stroke{{fill:none;stroke:var(--a3);stroke-opacity:.65;stroke-width:3}}
+@media(max-width:760px){{.motif{{right:-150px;top:90px;width:440px;opacity:.30}}}}
+/* photo frame shapes per theme family */
+body[data-theme="royal-blue-white"] .photo-ring,body[data-theme="midnight-gold"] .photo-ring,
+body[data-theme="terracotta"] .photo-ring,body[data-theme="ivory-champagne"] .photo-ring{{border-radius:999px 999px 26px 26px;padding:7px}}
+body[data-theme="royal-blue-white"] .avatar,body[data-theme="midnight-gold"] .avatar,
+body[data-theme="terracotta"] .avatar,body[data-theme="ivory-champagne"] .avatar{{width:200px;height:246px;border-radius:999px 999px 20px 20px}}
+body[data-theme="cosmic-violet"] .photo-ring,body[data-theme="neon-purple"] .photo-ring,
+body[data-theme="mustard"] .photo-ring,body[data-theme="deep-purple-lavender"] .photo-ring,
+body[data-theme="dusty-rose"] .photo-ring{{border-radius:58% 42% 55% 45%/48% 56% 44% 52%;padding:7px}}
+body[data-theme="cosmic-violet"] .avatar,body[data-theme="neon-purple"] .avatar,
+body[data-theme="mustard"] .avatar,body[data-theme="deep-purple-lavender"] .avatar,
+body[data-theme="dusty-rose"] .avatar{{width:205px;height:225px;border-radius:58% 42% 55% 45%/48% 56% 44% 52%}}
+body[data-theme="cream-gold"] .photo-ring,body[data-theme="emerald-forest"] .photo-ring,
+body[data-theme="graphite"] .photo-ring,body[data-theme="teal-navy"] .photo-ring{{border-radius:8px 999px 8px 999px;padding:7px}}
+body[data-theme="cream-gold"] .avatar,body[data-theme="emerald-forest"] .avatar,
+body[data-theme="graphite"] .avatar,body[data-theme="teal-navy"] .avatar{{width:200px;height:232px;border-radius:6px 999px 6px 999px}}
+body[data-theme="charcoal-orange"] .photo-ring,body[data-theme="arctic"] .photo-ring,
+body[data-theme="blue"] .photo-ring,body[data-theme="mustard"] .photo-ring,
+body[data-theme="midnight-silver"] .photo-ring,body[data-theme="slate-cyan"] .photo-ring{{border-radius:26px;padding:7px}}
+body[data-theme="charcoal-orange"] .avatar,body[data-theme="arctic"] .avatar,
+body[data-theme="blue"] .avatar,body[data-theme="mustard"] .avatar,
+body[data-theme="midnight-silver"] .avatar,body[data-theme="slate-cyan"] .avatar{{width:202px;height:232px;border-radius:20px}}
+body[data-theme="digital-red"] .photo-ring{{border-radius:50% 50% 50% 50%/62% 62% 38% 38%;padding:7px}}
+body[data-theme="digital-red"] .avatar{{width:202px;height:232px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%}}
+@media(max-width:760px){{.avatar{{max-width:62vw}}}}
+.cta-band{{max-width:1120px;margin:30px auto 54px;padding:34px clamp(22px,5vw,48px);border-radius:28px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,color-mix(in srgb,var(--a1) 34%,var(--panel)),color-mix(in srgb,var(--a3) 30%,var(--panel)));border:1px solid var(--line);box-shadow:0 22px 55px #0004}}
+.cta-band h2{{margin:0 0 6px;font-size:clamp(24px,3.6vw,36px)}}
+.cta-band p{{margin:0;color:var(--muted)}}
+.cta-band-btn{{flex:none}}
+@media print{{.hero-motifs,.cta-band{{display:none!important}}}}
+
+/* Six premium named themes: frame shapes */
+body[data-theme="midnight-cyan"] .photo-ring,body[data-theme="graphite"] .photo-ring{{border-radius:24px;padding:7px}}
+body[data-theme="midnight-cyan"] .avatar,body[data-theme="graphite"] .avatar{{width:202px;height:232px;border-radius:18px}}
+body[data-theme="blue"] .photo-ring{{border-radius:34px;padding:7px;background:linear-gradient(150deg,#77A7FF,#315DCE,#E9EEFF)}}
+body[data-theme="blue"] .avatar{{width:202px;height:232px;border-radius:28px}}
+body[data-theme="charcoal-orange"] .photo-ring{{border-radius:999px 999px 24px 24px;padding:7px;background:linear-gradient(160deg,#ffb36b,#f97316,#ea580c)}}
+body[data-theme="charcoal-orange"] .avatar{{width:200px;height:242px;border-radius:999px 999px 18px 18px}}
+body[data-theme="cosmic-violet"] .photo-ring{{border-radius:50%;padding:7px;background:conic-gradient(from 200deg,#9333ea,#ec4899,#f472b6,#60a5fa,#9333ea)}}
+body[data-theme="cosmic-violet"] .avatar{{width:212px;height:212px;border-radius:50%}}
+body[data-theme="ivory-champagne"] h1,body[data-theme="ivory-champagne"] h2{{font-family:Georgia,'Times New Roman',serif;font-weight:600}}
+body[data-theme="midnight-cyan"] h1,body[data-theme="graphite"] h1{{letter-spacing:-.03em}}
+
+/* Reference-rich visuals (all themes; richest in Lavender x Purple):
+   floating tech badges, about image card + feature rows, stats band */
+.photo-card{{position:relative;padding:34px 40px;margin:-14px -8px}}
+.floating-badges{{position:absolute;inset:0;pointer-events:none;z-index:2}}
+.float-badge{{position:absolute;width:58px;height:58px;display:grid;place-items:center;border-radius:19px;background:var(--panel);border:1px solid var(--line);box-shadow:0 16px 36px #0005;animation:floaty 5.2s ease-in-out infinite alternate}}
+.float-badge-icon{{width:38px;height:38px}}
+.float-badge-1{{top:0;left:2px;transform:rotate(-8deg)}}
+.float-badge-2{{top:12%;right:0;transform:rotate(8deg);animation-delay:.7s}}
+.float-badge-3{{bottom:16%;left:-4px;transform:rotate(6deg);animation-delay:1.3s}}
+.float-badge-4{{bottom:0;right:16px;transform:rotate(-7deg);animation-delay:1.9s}}
+.float-badge-5{{top:-6px;right:26%;width:48px;height:48px;border-radius:16px;transform:rotate(5deg);animation-delay:2.5s}}
+.float-badge-5 .float-badge-icon{{width:32px;height:32px}}
+.float-spark{{position:absolute;width:18px;height:18px;background:var(--a3);opacity:.85;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:floaty 4.4s ease-in-out infinite alternate}}
+.float-spark-1{{top:4%;right:8%}}
+.float-spark-2{{bottom:8%;left:12%;width:13px;height:13px;animation-delay:1.1s}}
+@keyframes floaty{{from{{translate:0 0}}to{{translate:0 -10px}}}}
+.about-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:26px;align-items:center}}
+.about-media{{position:relative;margin:0;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 22px 50px #0004;aspect-ratio:4/3;background:var(--panel)}}
+.about-photo,.about-illo{{width:100%;height:100%;display:block;object-fit:cover}}
+.ai-bg{{fill:color-mix(in srgb,var(--a1) 15%,var(--panel))}}
+.ai-panel{{fill:color-mix(in srgb,var(--panel) 88%,#fff);stroke:var(--line);stroke-width:2}}
+.ai-a1{{fill:var(--a1)}}.ai-a2{{fill:var(--a2)}}.ai-a3{{fill:var(--a3)}}
+.ai-leaf{{fill:var(--a3);opacity:.85}}.ai-pot{{fill:var(--a1)}}
+.ai-screen{{fill:#221a3f;stroke:var(--a3);stroke-width:2}}
+.ai-base{{fill:#312e5f}}.ai-desk{{fill:color-mix(in srgb,var(--a1) 34%,var(--panel))}}
+.ai-code{{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}}
+.ai-mug{{fill:var(--panel);stroke:var(--line);stroke-width:2}}
+.ai-mug-handle{{fill:none;stroke:var(--a1);stroke-width:5}}
+.ai-code-sm{{stroke:var(--a1);stroke-width:3.4}}
+.ai-spark{{fill:var(--a1)}}
+.about-role{{margin:0 0 8px;font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--a1)}}
+.about-copy .lead{{margin:0}}
+.about-features{{list-style:none;margin:0;padding:0;display:grid;gap:14px}}
+.about-feature{{display:flex;gap:15px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:var(--card)}}
+.about-feature-ic{{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;color:var(--a1);background:color-mix(in srgb,var(--a1) 15%,var(--panel))}}
+.about-feature:nth-child(2) .about-feature-ic{{color:var(--a3);background:color-mix(in srgb,var(--a3) 16%,var(--panel))}}
+.about-feature:nth-child(3) .about-feature-ic{{color:var(--a2);background:color-mix(in srgb,var(--a2) 16%,var(--panel))}}
+.about-feature-icon{{width:25px;height:25px}}
+.about-feature-text{{display:grid;gap:1px;min-width:0}}
+.about-feature-text b{{font-size:16.5px;line-height:1.3}}
+.about-feature-text small{{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}}
+.stats-band,.cta-band{{width:min(1120px,calc(100% - 40px))}}
+.stats-band{{margin:22px auto 0;padding:28px clamp(22px,5vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:20px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(120deg,color-mix(in srgb,var(--a1) 13%,var(--panel)),color-mix(in srgb,var(--a3) 11%,var(--panel)));box-shadow:0 22px 55px #0003}}
+.stats-band-item{{display:flex;gap:14px;align-items:center;min-width:0}}
+.stats-band-item+.stats-band-item{{border-left:1px solid var(--line);padding-left:20px}}
+.stats-band-ic{{flex:none;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;color:var(--a1);background:color-mix(in srgb,var(--a1) 15%,var(--panel))}}
+.stats-band-icon{{width:26px;height:26px}}
+.stats-band-text{{display:grid;gap:0;min-width:0}}
+.stats-band-text strong{{font-size:32px;line-height:1.1;color:var(--text)}}
+.stats-band-text span{{color:var(--muted);font-size:13.5px;font-weight:650}}
+@media(max-width:900px){{.stats-band-item+.stats-band-item{{border-left:0;padding-left:0}}}}
+@media(max-width:560px){{.photo-card{{padding:26px 30px}}.float-badge{{width:44px;height:44px;border-radius:15px}}.float-badge-icon{{width:30px;height:30px}}.float-badge-5,.float-spark-2{{display:none}}.about-media{{aspect-ratio:16/10}}}}
+@media(prefers-reduced-motion:reduce){{.float-badge,.float-spark{{animation:none}}}}
+@media print{{.floating-badges{{display:none!important}}.stats-band{{box-shadow:none;border-color:#ccc}}}}
+/* Lavender x Purple: the reference look — soft violet wash, white glass
+   cards, violet shadows, dark CTA band (light variant especially) */
+body[data-theme="deep-purple-lavender"] .float-badge{{background:#fff;border-color:#e3d7ff;box-shadow:0 18px 40px #7c5cff4d}}
+body[data-theme="deep-purple-lavender"] .photo-ring{{background:linear-gradient(150deg,#8b7cff,#c084fc 55%,#60a5fa);box-shadow:0 24px 55px #7c5cff55}}
+body[data-theme="deep-purple-lavender"] .skill-tile{{box-shadow:0 14px 34px #7c5cff2e}}
+body.light[data-theme="deep-purple-lavender"]{{background-image:radial-gradient(880px 520px at 12% -4%,#d9ccff,transparent),radial-gradient(820px 500px at 96% 10%,#c7e0ff,transparent),linear-gradient(180deg,#f7f3ff,#efe9ff)}}
+body.light[data-theme="deep-purple-lavender"] .hero:before{{background:radial-gradient(560px 320px at 82% 16%,#b9a5ff66,transparent),radial-gradient(480px 300px at 18% 8%,#a5c8ff4d,transparent)}}
+body.light[data-theme="deep-purple-lavender"] .float-badge{{width:64px;height:64px;border-radius:21px}}
+body.light[data-theme="deep-purple-lavender"] .float-badge-icon{{width:42px;height:42px}}
+body.light[data-theme="deep-purple-lavender"] .float-badge-5{{width:52px;height:52px}}
+body.light[data-theme="deep-purple-lavender"] .float-badge-5 .float-badge-icon{{width:35px;height:35px}}
+body.light[data-theme="deep-purple-lavender"] .card,body.light[data-theme="deep-purple-lavender"] .chart-card{{background:#ffffffd9;border-color:#e3d7ff;box-shadow:0 18px 44px #8b7cff24}}
+body.light[data-theme="deep-purple-lavender"] .skill-tiles{{gap:14px}}
+body.light[data-theme="deep-purple-lavender"] .skill-tile{{background:#fff;border-color:#ddd0ff;border-radius:24px;padding:22px 10px;box-shadow:0 16px 38px #8b7cff2b}}
+body.light[data-theme="deep-purple-lavender"] .tile-badge{{width:54px;height:54px}}
+body.light[data-theme="deep-purple-lavender"] .about-media{{border-color:#ddd0ff;box-shadow:0 24px 55px #8b7cff38}}
+body.light[data-theme="deep-purple-lavender"] .about-feature{{background:#ffffffd9;border-color:#e3d7ff;box-shadow:0 14px 34px #8b7cff1f}}
+body.light[data-theme="deep-purple-lavender"] .stats-band{{background:#ffffffd9;border-color:#e3d7ff;box-shadow:0 22px 55px #8b7cff2b}}
+body.light[data-theme="deep-purple-lavender"] main section:nth-child(odd){{background:linear-gradient(160deg,#ffffffa8,transparent)}}
+body.light[data-theme="deep-purple-lavender"] .cta-band{{background:linear-gradient(120deg,#1d0f3d,#3b1d78);color:#fff;border-color:#3b1d78;box-shadow:0 26px 60px #3b1d7855}}
+body.light[data-theme="deep-purple-lavender"] .cta-band p{{color:#e8dfff}}
+@media(max-width:560px){{body.light[data-theme="deep-purple-lavender"] .float-badge{{width:44px;height:44px}}body.light[data-theme="deep-purple-lavender"] .float-badge-icon{{width:30px;height:30px}}}}
+/* ===== Signature pair: Cream Gold + Midnight Gold (16 Dec retheme) =====
+   Cream Gold light = warm cream/ivory, beige/taupe + gold-brown, serif, arch.
+   Cream Gold dark  = warm dark brown, cream type, champagne accents.
+   Midnight Gold dark = black + champagne gold, serif, arch photo, gold
+   buttons. Midnight Gold light = ivory + deep gold, same serif/arch.
+   Floating skill badges, skill icon tiles, project image covers, the
+   real-count stats band and the CTA band are all restyled per theme. */
+body[data-theme="cream-gold"],body[data-theme="midnight-gold"]{{font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}}
+body[data-theme="cream-gold"] h1,body[data-theme="cream-gold"] h2,body[data-theme="cream-gold"] h3,body[data-theme="cream-gold"] .logo,
+body[data-theme="midnight-gold"] h1,body[data-theme="midnight-gold"] h2,body[data-theme="midnight-gold"] h3,body[data-theme="midnight-gold"] .logo{{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;letter-spacing:-.01em}}
+body[data-theme="cream-gold"] .eyebrow,body[data-theme="midnight-gold"] .eyebrow{{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px}}
+body[data-theme="cream-gold"] .photo-ring,body[data-theme="midnight-gold"] .photo-ring{{border-radius:999px 999px 30px 30px;padding:8px}}
+body[data-theme="cream-gold"] .avatar,body[data-theme="midnight-gold"] .avatar{{width:216px;height:264px;border-radius:999px 999px 24px 24px}}
+body[data-theme="cream-gold"] .card,body[data-theme="cream-gold"] .chart-card,body[data-theme="cream-gold"] .skill-tile,body[data-theme="cream-gold"] .about-feature,
+body[data-theme="midnight-gold"] .card,body[data-theme="midnight-gold"] .chart-card,body[data-theme="midnight-gold"] .skill-tile,body[data-theme="midnight-gold"] .about-feature{{border-radius:28px}}
+body[data-theme="cream-gold"] .about-media,body[data-theme="midnight-gold"] .about-media{{border-radius:999px 999px 28px 28px}}
+body[data-theme="cream-gold"] .proj-cover,body[data-theme="midnight-gold"] .proj-cover{{border-radius:22px}}
+body[data-theme="cream-gold"] .stats-band,body[data-theme="cream-gold"] .cta-band,
+body[data-theme="midnight-gold"] .stats-band,body[data-theme="midnight-gold"] .cta-band{{border-radius:34px}}
+body[data-theme="cream-gold"] .float-badge,body[data-theme="midnight-gold"] .float-badge{{width:64px;height:64px;border-radius:21px}}
+body[data-theme="cream-gold"] .float-badge-icon,body[data-theme="midnight-gold"] .float-badge-icon{{width:42px;height:42px}}
+body[data-theme="cream-gold"] .skill-tile,body[data-theme="midnight-gold"] .skill-tile{{padding:22px 10px}}
+body[data-theme="cream-gold"] .tile-badge,body[data-theme="midnight-gold"] .tile-badge{{width:54px;height:54px}}
+body[data-theme="cream-gold"] main section,body[data-theme="midnight-gold"] main section{{border-radius:34px;padding:44px clamp(18px,4vw,42px) 40px;margin:26px 0}}
+/* Cream Gold — dark variant (warm dark brown) */
+body[data-theme="cream-gold"]{{background-image:radial-gradient(880px 520px at 10% -4%,#3a2a18,transparent),radial-gradient(820px 500px at 96% 10%,#2e2114,transparent),linear-gradient(180deg,#20170f,#171008)}}
+body[data-theme="cream-gold"] .btn{{background:linear-gradient(135deg,#e0bd85,#c6a15b);color:#1d150e;box-shadow:0 14px 34px #0006}}
+body[data-theme="cream-gold"] .btn.ghost{{background:transparent;color:var(--text);border:1px solid #e0bd85}}
+body[data-theme="cream-gold"] .photo-ring{{background:linear-gradient(160deg,#d9c9a3,#c6a15b 55%,#3a2a18);box-shadow:0 26px 60px #0008}}
+body[data-theme="cream-gold"] .avatar.initials{{font-family:Georgia,serif;background:linear-gradient(160deg,#96682e,#241a10);color:#faf3e3}}
+body[data-theme="cream-gold"] .float-badge{{background:#2e2114;border-color:#e0bd8555;box-shadow:0 18px 42px #0007}}
+body[data-theme="cream-gold"] .card,body[data-theme="cream-gold"] .chart-card,body[data-theme="cream-gold"] .skill-tile,body[data-theme="cream-gold"] .about-feature,body[data-theme="cream-gold"] .stats-band{{background:#2a2016cc;border-color:#e0bd8533;box-shadow:0 20px 48px #0005}}
+body[data-theme="cream-gold"] main section:nth-child(odd){{background:linear-gradient(160deg,#ffffff0d,transparent)}}
+body[data-theme="cream-gold"] .cta-band{{background:linear-gradient(120deg,#241a10,#3a2a18);color:#faf3e3;border-color:#e0bd8544;box-shadow:0 26px 60px #0007}}
+body[data-theme="cream-gold"] .cta-band p{{color:#e8dcc0}}
+body[data-theme="cream-gold"] .cta-band .btn{{background:linear-gradient(135deg,#f3e9d2,#d9c9a3);color:#241a10}}
+body[data-theme="cream-gold"] footer{{background:#171008;color:#d8c9a8}}
+/* Cream Gold — light variant (warm cream/ivory + gold-brown) */
+body.light[data-theme="cream-gold"]{{--bg:#F8F1E3;--panel:#fffaf0;--card:#fffaf0;--line:#33261a26;--text:#33261a;--muted:#6f5a44;--a1:#8c5a24;--a2:#7a4f22;--a3:#96682e;background-image:radial-gradient(880px 520px at 10% -4%,#f6e8c8,transparent),radial-gradient(820px 500px at 96% 10%,#f0e4c8,transparent),linear-gradient(180deg,#faf5e9,#f3ead6)}}
+body.light[data-theme="cream-gold"] .hero:before{{background:radial-gradient(560px 320px at 82% 16%,#e3cf9f66,transparent),radial-gradient(480px 300px at 18% 8%,#e7d9b84d,transparent)}}
+body.light[data-theme="cream-gold"] .btn{{background:linear-gradient(135deg,#7a4f22,#96682e);color:#fff8ec;box-shadow:0 14px 34px #7a4f2240}}
+body.light[data-theme="cream-gold"] .btn.ghost{{background:transparent;color:#33261a;border:1px solid #8c5a24}}
+body.light[data-theme="cream-gold"] .photo-ring{{background:linear-gradient(160deg,#e9dfc6,#e0bd85 55%,#8c5a24);box-shadow:0 26px 60px #6e4f2240}}
+body.light[data-theme="cream-gold"] .float-badge{{background:#fffaf0;border-color:#eadfc2;box-shadow:0 18px 42px #6e4f2233}}
+body.light[data-theme="cream-gold"] .card,body.light[data-theme="cream-gold"] .chart-card,body.light[data-theme="cream-gold"] .about-feature,body.light[data-theme="cream-gold"] .stats-band{{background:#fffaf0e6;border-color:#e4ddc9;box-shadow:0 20px 48px #6e4f2224}}
+body.light[data-theme="cream-gold"] .skill-tile{{background:#fffaf0;border-color:#eadfc2;box-shadow:0 16px 38px #6e4f2226}}
+body.light[data-theme="cream-gold"] .about-media{{border-color:#eadfc2;box-shadow:0 24px 55px #6e4f2233}}
+body.light[data-theme="cream-gold"] main section:nth-child(odd){{background:linear-gradient(160deg,#fffaf0b3,transparent)}}
+body.light[data-theme="cream-gold"] .cta-band{{background:linear-gradient(120deg,#241a10,#3a2a18);color:#faf3e3;border-color:#241a10;box-shadow:0 26px 60px #241a1055}}
+body.light[data-theme="cream-gold"] .cta-band p{{color:#e8dcc0}}
+body.light[data-theme="cream-gold"] .cta-band .btn{{background:linear-gradient(135deg,#f3e9d2,#d9c9a3);color:#241a10}}
+body.light[data-theme="cream-gold"] footer{{background:#241a10;color:#e8dcc0}}
+/* Midnight Gold — dark variant (black + champagne gold) */
+body[data-theme="midnight-gold"]{{background-image:radial-gradient(880px 520px at 10% -4%,#2a2113,transparent),radial-gradient(820px 500px at 96% 10%,#1f180d,transparent),linear-gradient(180deg,#0d0b09,#070605)}}
+body[data-theme="midnight-gold"] .btn{{background:linear-gradient(135deg,#F5E6C8,#D4AF37);color:#1a1408;box-shadow:0 14px 36px #D4AF3745}}
+body[data-theme="midnight-gold"] .btn.ghost{{background:transparent;color:#f7ecd7;border:1px solid #D4AF37}}
+body[data-theme="midnight-gold"] .photo-ring{{background:linear-gradient(160deg,#F5E6C8,#D4AF37 55%,#6e5218);box-shadow:0 26px 64px #000a,0 0 0 1px #D4AF3733}}
+body[data-theme="midnight-gold"] .avatar.initials{{font-family:Georgia,serif;background:linear-gradient(160deg,#3a2d16,#171410);color:#F5E6C8}}
+body[data-theme="midnight-gold"] .float-badge{{background:#1d1811;border-color:#D4AF3744;box-shadow:0 18px 44px #0009}}
+body[data-theme="midnight-gold"] .card,body[data-theme="midnight-gold"] .chart-card,body[data-theme="midnight-gold"] .skill-tile,body[data-theme="midnight-gold"] .about-feature,body[data-theme="midnight-gold"] .stats-band{{background:#171410d9;border-color:#D4AF372e;box-shadow:0 20px 50px #0008}}
+body[data-theme="midnight-gold"] main section:nth-child(odd){{background:linear-gradient(160deg,#D4AF370f,transparent)}}
+body[data-theme="midnight-gold"] .cta-band{{background:linear-gradient(120deg,#171208,#2a2113);color:#f7ecd7;border-color:#D4AF3755;box-shadow:0 26px 64px #000a}}
+body[data-theme="midnight-gold"] .cta-band p{{color:#e8dcc0}}
+body[data-theme="midnight-gold"] footer{{background:#070605;color:#d8c9a8}}
+/* Midnight Gold — light variant (ivory + deep gold) */
+body.light[data-theme="midnight-gold"]{{--bg:#faf6ec;--panel:#fffdf7;--card:#fffdf7;--line:#6e521826;--text:#211a10;--muted:#5d4f38;--a1:#7a5a1e;--a2:#8a6a2a;--a3:#6e5218;background-image:radial-gradient(880px 520px at 10% -4%,#f0e2c0,transparent),radial-gradient(820px 500px at 96% 10%,#f6ecd4,transparent),linear-gradient(180deg,#fdfaf2,#f7efdb)}}
+body.light[data-theme="midnight-gold"] .hero:before{{background:radial-gradient(560px 320px at 82% 16%,#D4AF3759,transparent),radial-gradient(480px 300px at 18% 8%,#d9c9a34d,transparent)}}
+body.light[data-theme="midnight-gold"] .btn{{background:linear-gradient(135deg,#F5E6C8,#D4AF37);color:#1a1408;box-shadow:0 14px 34px #8a6a2a40}}
+body.light[data-theme="midnight-gold"] .btn.ghost{{background:transparent;color:#211a10;border:1px solid #7a5a1e}}
+body.light[data-theme="midnight-gold"] .photo-ring{{background:linear-gradient(160deg,#F5E6C8,#D4AF37 55%,#7a5a1e);box-shadow:0 26px 60px #6e521840}}
+body.light[data-theme="midnight-gold"] .float-badge{{background:#fffdf7;border-color:#eadfc2;box-shadow:0 18px 42px #6e521833}}
+body.light[data-theme="midnight-gold"] .card,body.light[data-theme="midnight-gold"] .chart-card,body.light[data-theme="midnight-gold"] .about-feature,body.light[data-theme="midnight-gold"] .stats-band{{background:#fffdf7e6;border-color:#eadfc2;box-shadow:0 20px 48px #6e521824}}
+body.light[data-theme="midnight-gold"] .skill-tile{{background:#fffdf7;border-color:#eadfc2;box-shadow:0 16px 38px #6e521826}}
+body.light[data-theme="midnight-gold"] .about-media{{border-color:#eadfc2;box-shadow:0 24px 55px #6e521833}}
+body.light[data-theme="midnight-gold"] main section:nth-child(odd){{background:linear-gradient(160deg,#fffdf7b3,transparent)}}
+body.light[data-theme="midnight-gold"] .cta-band{{background:linear-gradient(120deg,#171208,#2a2113);color:#f7ecd7;border-color:#171208;box-shadow:0 26px 60px #17120855}}
+body.light[data-theme="midnight-gold"] .cta-band p{{color:#e8dcc0}}
+body.light[data-theme="midnight-gold"] footer{{background:#171208;color:#e8dcc0}}
+
+/* Light-palette themes: exact palette in light mode */
+body.light[data-theme="dusty-rose"]{{--bg:#FAF3F1;--panel:#fffaf8;--card:#fffaf8;--line:#75505A26;--text:#3d272e;--muted:#75505A;--a1:#9c5f6d;--a2:#75505A;--a3:#a86a72}}
+body.light[data-theme="powder-blue"]{{--bg:#F1F7FA;--panel:#ffffff;--card:#ffffff;--line:#31566E26;--text:#1d3a4d;--muted:#31566E;--a1:#2f6d8f;--a2:#31566E;--a3:#3d7d9e}}
+body.light[data-theme="olive"]{{--bg:#F6F0DF;--panel:#fffdf4;--card:#fffdf4;--line:#525a3a26;--text:#2c331f;--muted:#525a3a;--a1:#5c6636;--a2:#39402A;--a3:#6d7740}}
+body.light[data-theme="terracotta"]{{--bg:#F7E9DD;--panel:#fff8f0;--card:#fff8f0;--line:#63392D26;--text:#4a2a20;--muted:#63392D;--a1:#9c4a33;--a2:#63392D;--a3:#a85a40}}
+body.light[data-theme="coral"]{{--bg:#F8F4EF;--panel:#ffffff;--card:#ffffff;--line:#3d5a5e26;--text:#173f45;--muted:#3d5a5e;--a1:#087E8B;--a2:#c94f45;--a3:#b06a4a}}
+body.light[data-theme="arctic"]{{--bg:#EAF5FA;--panel:#ffffff;--card:#ffffff;--line:#31566e26;--text:#173D59;--muted:#31566e;--a1:#1f6a8c;--a2:#173D59;--a3:#287FA5}}
+@media(max-width:760px){{body[data-theme="cream-gold"] .avatar,body[data-theme="midnight-gold"] .avatar{{width:176px;height:216px}}body[data-theme="cream-gold"] .float-badge,body[data-theme="midnight-gold"] .float-badge{{width:48px;height:48px}}body[data-theme="cream-gold"] .float-badge-icon,body[data-theme="midnight-gold"] .float-badge-icon{{width:32px;height:32px}}}}
+
 </style></head>
 <body data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
@@ -541,11 +1338,13 @@ nav select,nav button{{flex:0 1 auto;text-overflow:ellipsis}}
 <div class="links" id="navLinks">{nav_html}</div>
 <select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
 <select id="layoutSel" aria-label="Layout">{layout_opts}</select>
-<button id="mode" type="button" aria-label="Toggle light or dark mode">Light</button></nav>
-<header class="hero" id="top"><div class="hero-grid"><div><div class="eyebrow">Hello, I&rsquo;m</div>
+<button id="mode" type="button" aria-label="Toggle light or dark mode" title="Light / Dark">☀ Light</button></nav>
+<header class="hero" id="top">{hero_motifs}<div class="hero-grid"><div><div class="eyebrow">Hello, I&rsquo;m</div>
 <h1>{escape(name)}{f'<br><span class="grad">{escape(headline)}</span>' if headline else ''}</h1>
 {f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></div>{photo_html}</div></header>
 {marquee}<main id="main">{''.join(sections)}</main>
+{stats_band}
+<div class="cta-band"><div><h2>Let&rsquo;s build something great together.</h2><p>{escape(headline + " — " if headline else "")}{escape(name)}</p></div>{'<a class="btn cta-band-btn" href="#contact">Get in touch</a>' if contact_inner else ''}</div>
 <button id="topBtn" type="button" aria-label="Back to top">↑</button><footer>Generated from a resume with Resume &rarr; Portfolio</footer>
 <script>
 var b=document.body;
@@ -554,7 +1353,7 @@ document.getElementById('layoutSel').onchange=function(){{b.dataset.layout=this.
 var menuBtn=document.getElementById('menuBtn');
 menuBtn.onclick=function(){{var l=document.getElementById('navLinks');l.classList.toggle('open');menuBtn.setAttribute('aria-expanded',l.classList.contains('open'))}};
 var mode=document.getElementById('mode');
-function label(){{mode.textContent=b.classList.contains('light')?'Dark':'Light'}}label();
+function label(){{mode.textContent=b.classList.contains('light')?'🌙 Dark':'☀ Light'}}label();
 mode.onclick=function(){{b.classList.toggle('light');label()}};
 var reveals=document.querySelectorAll('.reveal');
 function showReveal(el){{el.classList.add('in')}}

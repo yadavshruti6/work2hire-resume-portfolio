@@ -135,7 +135,7 @@ class TestApiErrors(unittest.TestCase):
 
     def test_extract_sample_pdf(self):
         data = open(os.path.join(os.path.dirname(__file__), "..", "sample", "sample-resume.pdf"), "rb").read()
-        self.assertIn("Alex", extract_pdf_text(data))
+        self.assertIn("Kabir", extract_pdf_text(data))
 
 
 if __name__ == "__main__":

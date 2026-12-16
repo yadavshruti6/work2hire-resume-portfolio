@@ -128,7 +128,7 @@ def generate(content_type, body):
             profile["github_projects"] = github_enrich(profile.get("links", []), github_url)
         except Exception:
             profile["github_projects"] = []  # enrichment never breaks generation
-    theme = fields.get("theme", ("", b"rodic"))[1].decode("utf-8", "ignore").strip()[:40]
+    theme = fields.get("theme", ("", b"cream-gold"))[1].decode("utf-8", "ignore").strip()[:40]
     layout = fields.get("layout", ("", b"modern"))[1].decode("utf-8", "ignore").strip()[:20]
     html = render_portfolio(profile, theme=theme, layout=layout)
     public = {k: v for k, v in profile.items() if k not in ("photo", "github_projects")}

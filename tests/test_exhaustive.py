@@ -53,8 +53,8 @@ class RenderEdges(unittest.TestCase):
         h = render_portfolio(parse_resume_text("Jane Doe\nDev\nSkills\nPython, Java\n"))
         self.assertNotIn('href="#contact"', h)
     def test_selected_theme_not_overridden_by_storage(self):
-        h = render_portfolio(parse_resume_text(BASE), theme="orange", layout="bento")
-        self.assertIn('data-theme="orange"', h); self.assertNotIn("localStorage", h)
+        h = render_portfolio(parse_resume_text(BASE), theme="charcoal-orange", layout="bento")
+        self.assertIn('data-theme="charcoal-orange"', h); self.assertNotIn("localStorage", h)
     def test_all_theme_layout_combinations(self):
         p = parse_resume_text(BASE)
         for t in THEMES:

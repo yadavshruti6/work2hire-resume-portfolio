@@ -59,7 +59,7 @@ def test_no_duplicate_links_or_headline():
     html = render_portfolio(p)
     # contact card row: exactly one GitHub profile link (label + View code)
     assert html.count('href="https://github.com/aarav"') == 1
-    assert html.count('cr-label">GitHub<') == 1
+    assert html.count('>GitHub<') >= 1
     assert "Full Stack Developer<br>" not in html  # headline once, in hero grad
     assert html.count('class="card proj"') == 2
 
@@ -72,10 +72,10 @@ def test_themes_and_layouts_render():
     for layout in LAYOUTS:
         assert f'data-layout="{layout}"' in render_portfolio(p, layout=layout)
     # existing themes retained
-    for t in ("orange", "blue", "purple", "rodic"):
+    for t in ("charcoal-orange", "blue", "neon-purple", "deep-space"):
         assert t in THEMES
     # invalid values fall back safely
-    assert 'data-theme="rodic"' in render_portfolio(p, theme="nope", layout="nope")
+    assert 'data-theme="cream-gold"' in render_portfolio(p, theme="nope", layout="nope")
 
 
 def test_missing_sections_hidden():

@@ -1,39 +1,107 @@
-# Resume → Portfolio Generator
+# Portfolio Studio — Your work deserves a place beyond your resume
 
-Upload a **PDF or DOCX resume** and instantly get a polished, responsive
-**portfolio website** — extracted, structured and designed automatically,
-with **no manual data entry and no invented details**. The result is one
-standalone HTML file that works fully offline.
+**Your Portfolio Studio** is a premium, developer-focused resume-to-portfolio
+studio. Upload a **PDF or DOCX resume** and turn your experience into a
+digital presence: a polished personal website with your experience, projects,
+skills and achievements together in one professional space — extracted,
+structured and designed automatically, with **no manual data entry and no
+invented details**. One resume. A complete professional presence. The result
+is one standalone HTML file that works fully offline.
+
+Its visual identity is a signature pair. **Light mode — Cream Gold:**
+bright warm cream/ivory (`#faf3e3`) surfaces, beige/taupe and soft
+gold-brown (`#8c5a24`, `#96682e`) accents and buttons, serif display
+headings, soft rounded cards and arch decorative shapes. **Dark mode — Midnight Gold:**
+black (`#0a0908`) surfaces, champagne gold (`#e7c58b`, `#c6a15b`)
+accents and gold buttons, serif headings and arch shapes. System mode
+follows `prefers-color-scheme` into the same pair, the labelled
+**Mode: Light / Dark / System** toggle is in the nav, and text/background
+pairs in both modes meet WCAG AA contrast (≥ 4.5:1).
 
 **Live demo:** https://work2hire-resume-portfolio.vercel.app
 **Repository:** https://github.com/yadavshruti6/work2hire-resume-portfolio
 
-![Landing page](screenshots/01-landing-desktop.png)
+![Landing page — Cream Gold light mode](screenshots/07-landing-light.png)
+
+![Landing page — Midnight Gold dark mode](screenshots/07-landing-dark.png)
+
+There are exactly **30 themes**, built from 30 premium palettes
+(Background | Primary | Secondary | Accent, exact codes in the table
+below; readable text/surface variants are derived for contrast while
+keeping each palette's identity). The signature themes **are** palette
+entries renamed/merged, with the signature light theme warmed to
+**Cream Gold** (default; bright cream/ivory + beige/taupe/gold-brown,
+serif, arch motif, warm dark-brown variant), Black Gold = **Midnight Gold** (black + champagne gold,
+serif, arch photo frame, gold buttons, ivory light variant), Champagne =
+Warm Editorial, Emerald = Forest Green × Mint, Lavender = Lavender ×
+Purple, Mocha = Midnight Mocha – Ice Cream Edition, Navy = White × Navy
+Blue, Orange = Charcoal × Orange (Solar Energy merged in), Cobalt =
+Cobalt Glass, Cyber Teal = Cyber Tech (Emerald AI merged in), Cosmic
+Violet = Iridescent Glow. Every theme carries an original pure-SVG hero
+motif (arch-cream, arch-gold, rings, arch, blob, leaves, circle,
+mountain, sandstone arch, floral, geometric, aurora, circuit) with
+matching photo-frame shapes, floating skill badges, skill icon tiles,
+project image cards, a real-count stats band and a CTA band — no
+external images, works offline in the download, light and dark.
+
+| Theme (id) | Palette | Background | Primary | Secondary | Accent |
+|---|---|---|---|---|---|
+| Cream Gold (`cream-gold`, default) | Cream Gold | `#F8F1E3` | `#C6A15B` | `#EAD9B8` | `#33261a` |
+| Midnight Gold (`midnight-gold`) | Black Gold | `#0B0B0B` | `#D4AF37` | `#F5E6C8` | `#8C6A2F` |
+| Warm Editorial (`ivory-champagne`) | Champagne | `#171411` | `#C6A477` | `#F3E7D3` | `#FFF7EA` |
+| Royal Burgundy (`royal-burgundy`) | Royal Burgundy | `#3B101C` | `#8E3548` | `#E8CFC4` | `#D5A66F` |
+| Forest Green × Mint (`emerald-forest`) | Emerald | `#082B22` | `#0E6B50` | `#D6C18A` | `#F4EFE2` |
+| Midnight Silver (`midnight-silver`) | Midnight Silver | `#101820` | `#AAB7C4` | `#E5E9EF` | `#526579` |
+| Bronze (`bronze`) | Bronze | `#211711` | `#A66A43` | `#E6C7A8` | `#F4E8D8` |
+| Dusty Rose (`dusty-rose`) | Dusty Rose | `#FAF3F1` | `#C58F91` | `#E8C9C5` | `#75505A` |
+| Lavender × Purple (`deep-purple-lavender`) | Lavender | `#F8F5FF` | `#9B8BC5` | `#DCD3F0` | `#44376B` |
+| Midnight Mocha (`midnight-mocha`) | Mocha | `#F5EDE4` | `#98745C` | `#D5BBA5` | `#493329` |
+| Powder Blue (`powder-blue`) | Powder Blue | `#F1F7FA` | `#8BB8D0` | `#C7DFEA` | `#31566E` |
+| Olive (`olive`) | Olive | `#F6F0DF` | `#73784C` | `#D7C69A` | `#39402A` |
+| White × Navy Blue (`royal-blue-white`) | Navy | `#0B1F3A` | `#2457A6` | `#DCE6F2` | `#55B7E8` |
+| Slate Cyan (`slate-cyan`) | Slate Cyan | `#17212B` | `#526779` | `#D9E3EA` | `#25C6DA` |
+| Graphite (`graphite`) | Graphite | `#20272A` | `#63866B` | `#D5E2D5` | `#A6D17B` |
+| Cobalt Glass (`blue`) | Cobalt | `#142B62` | `#315DCE` | `#E9EEFF` | `#77A7FF` |
+| Indigo (`indigo`) | Indigo | `#20213D` | `#6869A8` | `#DADCF0` | `#A9B8D8` |
+| Teal Navy (`teal-navy`) | Teal Navy | `#082D35` | `#087F8C` | `#C8E6E8` | `#44D6C5` |
+| Neon Purple (`neon-purple`) | Neon Purple | `#160B2B` | `#7C3AED` | `#D8B4FE` | `#F472B6` |
+| Cyberpunk (`cyberpunk`) | Cyberpunk | `#100C24` | `#00F5D4` | `#FF2E93` | `#F9F871` |
+| Terracotta (`terracotta`) | Terracotta | `#F7E9DD` | `#B65F46` | `#D9A58D` | `#63392D` |
+| Charcoal × Orange (`charcoal-orange`) | Orange | `#171717` | `#F97316` | `#FED7AA` | `#FDBA74` |
+| Mustard (`mustard`) | Mustard | `#17291F` | `#D4A72C` | `#E8D9A9` | `#78966A` |
+| Coral (`coral`) | Coral | `#F8F4EF` | `#087E8B` | `#FF766B` | `#F3C7AE` |
+| Cyber Tech (`midnight-cyan`) | Cyber Teal | `#031824` | `#00D6C9` | `#0B5365` | `#7CFFCB` |
+| Deep Space (`deep-space`) | Deep Space | `#080B20` | `#6554F0` | `#252D60` | `#00C8FF` |
+| Arctic (`arctic`) | Arctic | `#EAF5FA` | `#287FA5` | `#B8DFEF` | `#173D59` |
+| Neon Lime (`neon-lime`) | Neon Lime | `#101810` | `#A3FF12` | `#3B6633` | `#E3FF9B` |
+| Iridescent Glow (`cosmic-violet`) | Cosmic Violet | `#170F2E` | `#9B5DE5` | `#37265B` | `#00F5D4` |
+| Digital Red (`digital-red`) | Digital Red | `#15151B` | `#F04452` | `#57313C` | `#FFB4A2` |
 
 ## What it does
 
 1. **Upload** a resume (PDF/DOCX, up to 4 MB, up to 20 pages) by
    drag-and-drop, file picker, or paste. Optional profile photo
    (JPG/PNG/WebP, up to 1.5 MB; resume + photo together ≤ 4.3 MB).
-   No file handy? **Try sample resume (fictional)** runs the full flow on a clearly
-   labelled fictional sample (Alex Sharma).
+   No file handy? **Try with Sample Resume (fictional)** runs the full flow on a clearly
+   labelled fictional sample (Kabir Malhotra).
 2. **Extract & structure** — name, headline, summary, skills (grouped by
    category), experience, projects, education, achievements and links are
    parsed into clean data. One entry = one card; bullets and wrapped lines
    are grouped; duplicates are removed; missing sections are omitted,
    never filled with invented content.
-3. **Customise** — 24 colour themes × 4 layouts (Modern, Minimal,
+3. **Customise** — 30 colour themes × 4 layouts (Modern, Minimal,
    Bento Grid, Editorial) × light/dark, with a visual theme studio
    (search, favourites, surprise-me, custom accent colour), section
    visibility toggles and density control. Switching is instant, in the
    preview and inside the downloaded file.
-4. **Style studio** — after generation, search/filter all 24 themes by
+4. **Style studio** — after generation, search/filter all 30 themes by
    category (Minimal / Professional / Creative / Developer / Dark); every
    card is previewed with your own extracted name, headline and skills.
    A sticky action bar keeps the selected theme + layout and the
    Download / Open actions in reach, especially on mobile. A processing
-   modal shows honest stages: real upload %, then extraction, then
-   generation — a stage is only marked done when it really finishes.
+   modal ("Putting your experience together") shows honest stages:
+   resume received (real upload %), understanding your profile, then
+   preparing your website — a stage is only marked done when it really finishes.
 5. **Preview & download** — device-width preview (desktop/tablet/mobile),
    fullscreen, zoom, copy HTML, print, or download one standalone HTML
    file (no CDN, no webfonts, no external requests) named after the
@@ -52,6 +120,33 @@ standalone HTML file that works fully offline.
   links, within a 2.5 MB total image budget. Without a screenshot, a
   clean gradient cover badged "Illustration" is shown — never a fake
   screenshot.
+- **Tech-specific skill badges** — skills render with recognizable
+  original inline-SVG badges (cyan React atom, black Next.js circle,
+  green Node.js hexagon, MongoDB leaf, AWS wordmark with orange smile
+  arrow, Docker whale, blue TypeScript / yellow JavaScript squares,
+  Tailwind waves, Figma shapes and 40+ more) in skill tiles, skill
+  chips, project tech chips and project covers. Unknown skills get a
+  coloured initials chip. No icon CDN — badges work offline in the
+  downloaded file.
+- **Reference-rich generated visuals** — the candidate's actual top
+  skills (up to five, de-duplicated) float as decorative tech badges
+  around the hero photo/avatar with a gentle animation that respects
+  reduced-motion; the about section pairs an image card (your uploaded
+  photo, or a clearly labelled original SVG illustration) with up to
+  three truthful feature rows derived from real counts and entry names;
+  and an icon stats band above the CTA band shows real section counts
+  only (skills / projects / experience / education / achievements) —
+  never invented percentages or years. Richest in the signature pair —
+  Cream Gold light (bright cream/ivory, gold-brown, arch photo, warm-brown
+  CTA band) and Midnight Gold dark (black, champagne gold, arch photo,
+  gold buttons) — and in the Lavender × Purple light variant; the
+  structures work in all 30 themes, light and dark.
+- **Your project photos** — after generation, add a screenshot or
+  photo to each project (JPG/PNG/WebP, ≤ 1.5 MB each, ≤ 6 MB total).
+  It replaces that project's illustration cover in the preview,
+  download, full preview and copied HTML, survives theme/layout
+  switching, and Remove restores the original cover. Images are
+  embedded in your downloaded file and never uploaded to a server.
 - **Extraction summary** — counts, sections detected/missing, links
   found and heads-up warnings after every generation, powered by the
   structured profile JSON in the API response.
@@ -68,7 +163,9 @@ standalone HTML file that works fully offline.
   tech chips, copy-email button, print stylesheet, favicon and
   Open Graph tags from the real profile.
 
-![Generated portfolio (sample data)](screenshots/03-generated-portfolio.png)
+![Generated portfolio — Cream Gold light (sample data)](screenshots/08-generated-cream-gold.png)
+
+![Generated portfolio — Midnight Gold dark (sample data)](screenshots/09-generated-midnight-gold.png)
 
 ## Run locally
 
@@ -90,12 +187,33 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-78 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+119 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
-image budget, XSS escaping, all 24 themes × 4 layouts rendering,
+image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 light-mode AA contrast, theme-switch regression, 20 synthetic resumes
 end-to-end, concurrency isolation, frontend markers, sticky-bar clearance,
-section renumbering, query-string routing, and sample-data counts.
+section renumbering, query-string routing, sample-data counts,
+tech-specific skill badges (React/Next.js/MongoDB/AWS/Docker/TypeScript
+and friends, distinct inline-SVG markers), the per-project photo
+upload panel (validation, injection and theme-switch preservation),
+the reference-rich visuals (floating top-skill badges, about image
+card/feature rows, real-count stats band, Lavender × Purple light
+richness, reduced-motion/responsive behaviour), and the Cream Gold /
+Midnight Gold retheme (landing light/dark identity, labelled mode
+toggle, system-mode following, AA contrast in both modes, exactly 30
+palette themes with signature mapping, rich light+dark variants).
+
+## How the studio is put together
+
+The landing page is a single self-contained HTML file (inline CSS/JS, no
+build step) that talks to one JSON API. The backend validates the upload,
+extracts text, parses it into a structured profile, optionally enriches
+projects with real GitHub README screenshots, and renders a standalone
+portfolio HTML document from that profile. Theme/layout/mode switching is
+pure CSS-variable and attribute switching, so it works identically in the
+live preview and inside the downloaded file. Nothing is persisted: each
+request is processed in memory and the response carries the profile, the
+rendered HTML and real server timings.
 
 ## Architecture
 
@@ -138,7 +256,7 @@ flowchart LR
 |---|---|---|
 | `resume` | yes | PDF or DOCX, ≤ 4 MB, ≤ 20 pages |
 | `photo` | no | JPG/PNG/WebP, ≤ 1.5 MB (resume + photo ≤ 4.3 MB) |
-| `theme` | no | One of the 24 theme keys (default `rodic`) |
+| `theme` | no | One of the 30 theme keys (default `cream-gold`) |
 | `layout` | no | `modern` / `minimal` / `bento` / `editorial` |
 | `enhance` | no | `1` to enable GitHub screenshot enrichment |
 | `github_url` | no | Extra repository URL to enrich from |
@@ -176,10 +294,10 @@ resume + photo budget is 4.3 MB.
 
 Built for the Work2Hire Full Stack Technical Assessment
 (IIIT Kota): end-to-end functionality (upload → parse → generate →
-download), UI/UX and portfolio design (24 themes, 4 layouts,
+download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-78 tests), and documentation (this README, real screenshots, sample
+119 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)

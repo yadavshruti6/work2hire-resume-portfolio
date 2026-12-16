@@ -3,27 +3,27 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from parser import parse_resume_text
 from portfolio import render_portfolio
 
-SAMPLE = """Alex Sharma
+SAMPLE = """Kabir Malhotra
 Full Stack Developer
-alex@example.com | +91 98765 43210 | github.com/alexsharma
+kabir@example.com | +91 98765 43210 | github.com/kabirmalhotra
 Summary
 Full stack developer who builds web apps with React and Python.
 Technical Skills
 React, Python, Node.js, SQL, Flask, Git
 Experience
-Software Intern at Acme (2025) - built dashboards
+Software Intern at Northwind Labs (2025) - built dashboards
 Projects
-Analytics Dashboard - React and Flask charts
+Metro Metrics - React and Flask charts
 Education
-B.Tech Computer Science, ABC Institute, 2027
+B.Tech Computer Science, Riverdale Institute, 2027
 Certifications
 AWS Cloud Practitioner
 """
 
 def test_parse():
     p = parse_resume_text(SAMPLE)
-    assert p["name"] == "Alex Sharma"
-    assert p["email"] == "alex@example.com"
+    assert p["name"] == "Kabir Malhotra"
+    assert p["email"] == "kabir@example.com"
     assert "React" in p["skills"] and "Python" in p["skills"]
     assert p["projects"] and p["education"] and p["experience"]
 

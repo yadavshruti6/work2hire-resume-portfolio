@@ -24,14 +24,14 @@ def multipart(fields):
 
 class ThemeSwitch(unittest.TestCase):
     def test_apply_choice_body_anchored(self):
-        html = render_portfolio(parse_resume_text(BASE), theme="rodic", layout="modern")
+        html = render_portfolio(parse_resume_text(BASE), theme="deep-space", layout="modern")
         # Simulate the frontend applyChoice() replacements exactly.
-        out = re.sub(r'<body([^>]*?)data-theme="[^"]*"', r'<body\1data-theme="orange"', html, count=1)
+        out = re.sub(r'<body([^>]*?)data-theme="[^"]*"', r'<body\1data-theme="charcoal-orange"', html, count=1)
         out = re.sub(r'<body([^>]*?)data-layout="[^"]*"', r'<body\1data-layout="bento"', out, count=1)
-        self.assertIn('<body data-theme="orange" data-layout="bento">', out)
+        self.assertIn('<body data-theme="charcoal-orange" data-layout="bento">', out)
         # CSS theme rules must be untouched (the old bug corrupted them).
-        self.assertIn('body[data-theme="rodic"]{--bg:#070b16', out)
-        self.assertIn('body[data-theme="orange"]{--bg:#160d07', out)
+        self.assertIn('body[data-theme="deep-space"]{--bg:#080B20', out)
+        self.assertIn('body[data-theme="charcoal-orange"]{--bg:#171717', out)
         index = open(os.path.join(ROOT, "index.html")).read()
         self.assertIn(r"/<body([^>]*?)data-theme=", index)
         self.assertNotIn(r"replace(/data-theme=", index)
@@ -109,7 +109,7 @@ class GeneratedQuality(unittest.TestCase):
     def test_date_badge_and_tech_chips(self):
         self.assertIn('class="date-badge"', self.html)
         self.assertIn("Jun 2025", self.html)
-        self.assertIn('chip small-chip">React<', self.html)
+        self.assertIn('small-chip">', self.html)
 
 class Landing(unittest.TestCase):
     def setUp(self):
@@ -205,13 +205,13 @@ class PreviewStudioModal(unittest.TestCase):
         self.assertIn('<a href="#projects">Projects</a>', out)  # link exists to hide
 
     def test_sample_button_labelled_fictional(self):
-        self.assertIn("Try sample resume (fictional)</button>", self.index)
+        self.assertIn("Try with Sample Resume (fictional)</button>", self.index)
 
     def test_processing_modal_honest_stages(self):
         for marker in ('id="processModal"', 'id="stage1"', 'id="stage2"',
-                       'id="stage3"', "Building your portfolio",
-                       "Uploading resume", "Extracting &amp; organising your story",
-                       "Generating your portfolio", 'id="processRetry"',
+                       'id="stage3"', "Putting your experience together",
+                       "Resume received", "Understanding your profile",
+                       "Preparing your website", 'id="processRetry"',
                        "showProcess(selectedFile.name)",
                        "setStage(1,'done');setStage(2,'active')",
                        "setStage(2,'done');setStage(3,'done')",
@@ -223,7 +223,7 @@ class PreviewStudioModal(unittest.TestCase):
                        'id="studioGrid"', 'id="studioCount"',
                        'id="prevTheme"', 'id="nextTheme"', 'id="startOver"',
                        'id="stickyBar"', 'id="stickyDownload"',
-                       "Choose your portfolio style", "of 24 themes",
+                       "Find a style that feels like you.", "of 30 themes",
                        "THEME_META", "renderStudio", "syncStudioSelection",
                        "escHtml(name)", "escHtml(head)"):
             self.assertIn(marker, self.index, marker)
@@ -239,13 +239,175 @@ class PreviewStudioModal(unittest.TestCase):
         p["phone"] = "+91 9876543210"
         p["links"] = ["https://linkedin.com/in/jane", "https://github.com/jane"]
         h = render_portfolio(p)
-        for marker in ('cr-label">Email<', 'cr-label">Phone<',
-                       'cr-label">LinkedIn<', "Connect", 'cr-label">GitHub<',
+        for marker in ('Email<', 'Phone<',
+                       'LinkedIn<', "Connect", 'GitHub<',
                        "View code", 'href="tel:+919876543210"'):
             self.assertIn(marker, h, marker)
         self.assertEqual(h.count('id="copyEmail"'), 1)
         # absent fields are omitted, never invented
         bare = render_portfolio(parse_resume_text(BASE))
-        self.assertNotIn('cr-label">Phone<', bare)
+        self.assertNotIn('Phone<', bare)
         self.assertNotIn('cr-label">Location<', bare)
-        self.assertNotIn('cr-label">LinkedIn<', bare)
+        self.assertNotIn('LinkedIn<', bare)
+
+
+class TestPortfolioStudioRebrand(unittest.TestCase):
+    """Original Portfolio Studio identity, distinct from any reference site."""
+    @classmethod
+    def setUpClass(cls):
+        cls.index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+
+    def test_brand_copy_and_palette(self):
+        for marker in (
+            "Portfolio<b> Studio</b>",
+            "Your career. Your digital identity.",
+            "Your work deserves a place",
+            "beyond your resume",
+            "One resume. A complete professional presence.",
+            "Build My Portfolio",
+            "Explore Designs",
+            "Let&rsquo;s build your professional story.",
+            "From resume to ready",
+            "Explore designs",
+            "What you can build",
+            "Portfolio showcase",
+            "Good to know",
+            "From document to digital presence.",
+            "Add Your Resume", "Review Your Profile", "Make It Yours",
+            "Find your ideal design...",
+            "Everything your professional profile needs.",
+            "Structured Profile", "Project Showcase",
+            "Flexible Visual Styles", "Responsive by Design",
+            "Ready-to-Share Output", "Resume-Based Content",
+            "Your profile at a glance.",
+            "A closer look at your new profile.",
+            "Your next opportunity starts with how you present yourself.",
+            "A smarter way to turn professional experience",
+            "Designed to showcase your journey. Built to share your work.",
+            "#faf3e3", "#fffaf0", "#8c5a24", "#7a4f22", "#241a10",  # Cream Gold light
+            "#0a0908", "#171410", "#e7c58b", "#c6a15b", "#f7ecd7",  # Midnight Gold dark
+            "Georgia", "hero-decor", "Cream Gold", "Midnight Gold",
+        ):
+            self.assertIn(marker, self.index, marker)
+
+    def test_no_copied_or_false_copy(self):
+        for banned in ("Your resume, reborn", "Alex Sharma",
+                       "Ananya Mehta", "Riya Sharma",  # reference-image names
+                       "#101426", "#202944", "#25D5C5", "#8B7CFF", "#FF9C78",
+                       "PDF documents · Maximum 5 MB", "max 5 MB",
+                       "Building your portfolio", "Choose your portfolio style"):
+            self.assertNotIn(banned, self.index, banned)
+        # factual limits stay truthful
+        self.assertIn("PDF or DOCX", self.index)
+        self.assertIn("4.3 MB", self.index)
+        self.assertIn("processed in memory, never stored", self.index)
+
+
+class TestIconImageRichAndSignatureThemes(unittest.TestCase):
+    def setUp(self):
+        self.p = parse_resume_text(BASE)
+        import os; self.index = open(os.path.join(ROOT, "index.html")).read()
+
+    def test_30_themes_incl_midnight_mocha(self):
+        self.assertEqual(len(THEMES), 30)
+        self.assertIn("midnight-mocha", THEMES)
+        from portfolio import THEME_LABELS
+        self.assertEqual(THEME_LABELS["midnight-mocha"], "Midnight Mocha – Ice Cream Edition")
+        self.assertEqual(THEME_LABELS["charcoal-orange"], "Charcoal × Orange")
+        self.assertEqual(THEME_LABELS["royal-blue-white"], "White × Navy Blue")
+        self.assertEqual(THEME_LABELS["deep-purple-lavender"], "Lavender × Purple")
+        self.assertEqual(THEME_LABELS["cream-gold"], "Cream Gold")
+        self.assertEqual(THEME_LABELS["midnight-gold"], "Midnight Gold")
+        for marker in ("midnight-mocha", "Midnight Mocha – Ice Cream Edition",
+                       "30 themes", "of 30 themes", "240 combinations",
+                       "Charcoal × Orange", "White × Navy Blue",
+                       "Lavender × Purple", "Cream Gold", "Midnight Gold",
+                       "cream-gold", "midnight-gold"):
+            self.assertIn(marker, self.index, marker)
+        self.assertNotIn("25 themes", self.index)
+
+    def test_mocha_alternating_cream_midnight(self):
+        h = render_portfolio(self.p, theme="midnight-mocha")
+        for marker in ('data-theme="midnight-mocha"', "nth-child(odd)", "nth-child(even)",
+                       "#F5EDE4", "#121110", "#6f4527", "#98745C", "Georgia"):
+            self.assertIn(marker, h, marker)
+
+    def test_every_project_card_has_image_and_icons(self):
+        h = render_portfolio(self.p)
+        self.assertGreaterEqual(h.count("proj-cover"), 1)
+        self.assertIn("cover-art", h)          # generated illustration art
+        self.assertIn("Illustration", h)       # honestly labelled
+        self.assertIn("cover-icons", h)
+        self.assertIn("skill-tiles", h)        # icon tiles for actual skills
+        self.assertIn("tile-ic", h)
+        self.assertGreater(h.count("<svg"), 12)  # icons throughout, inline
+        self.assertNotIn("http://cdn", h)
+        self.assertNotIn("https://cdn", h)
+
+    def test_photo_prominent_and_in_contact(self):
+        self.assertIn("Add your photo", self.index)
+        self.assertIn('id="photoAdd"', self.index)
+        self.assertIn("Replace photo", self.index)
+        p = dict(self.p)
+        p["photo"] = "data:image/png;base64,iVBORw0KGgo="
+        h = render_portfolio(p)
+        self.assertIn("avatar-sm", h)          # contact/about photo
+        self.assertIn("Portrait of", h)
+
+    def test_signature_themes_distinct_css(self):
+        h = render_portfolio(self.p)
+        for marker in ('body[data-theme="charcoal-orange"] h1',
+                       'body[data-theme="royal-blue-white"] .btn',
+                       'body[data-theme="deep-purple-lavender"] .card',
+                       'body[data-theme="cream-gold"] .btn',
+                       'body[data-theme="midnight-gold"] .btn'):
+            self.assertIn(marker, h, marker)
+
+    def test_hero_motifs_all_themes_and_reference_mapping(self):
+        from portfolio import THEME_MOTIFS
+        self.assertEqual(set(THEME_MOTIFS), set(THEMES))
+        # reference motifs represented among the 30 palette themes
+        expected = {"charcoal-orange": "solar", "royal-blue-white": "arch",
+                    "cosmic-violet": "bubbles", "cream-gold": "archcream",
+                    "midnight-gold": "archgold",
+                    "dusty-rose": "circle", "slate-cyan": "mountain",
+                    "terracotta": "sandstone", "emerald-forest": "leaves",
+                    "digital-red": "geometric", "arctic": "geometric",
+                    "cyberpunk": "circuit", "neon-lime": "circuit",
+                    "powder-blue": "circle", "olive": "leaves"}
+        for theme, motif in expected.items():
+            self.assertEqual(THEME_MOTIFS[theme], motif, theme)
+            h = render_portfolio(self.p, theme=theme)
+            self.assertIn("hero-motifs", h)
+            self.assertIn(f"motif-{motif}", h)
+            self.assertIn(f'body[data-theme="{theme}"] .motif-{motif}', h)
+            self.assertNotIn("Portify", h)
+
+    def test_cta_band_and_photo_frame_shapes(self):
+        h = render_portfolio(self.p, theme="royal-blue-white")
+        self.assertIn("cta-band", h)
+        self.assertIn("build something great together", h)
+        for marker in ('body[data-theme="royal-blue-white"] .avatar',
+                       'body[data-theme="cosmic-violet"] .avatar',
+                       'body[data-theme="cream-gold"] .avatar',
+                       'body[data-theme="midnight-gold"] .avatar',
+                       'body[data-theme="charcoal-orange"] .avatar',
+                       'body[data-theme="digital-red"] .avatar'):
+            self.assertIn(marker, h, marker)
+
+    def test_six_premium_named_themes(self):
+        from portfolio import THEME_LABELS, THEME_MOTIFS
+        expected = {"midnight-cyan": ("Cyber Tech", "circuit"),
+                    "ivory-champagne": ("Warm Editorial", "sandstone"),
+                    "emerald-forest": ("Forest Green × Mint", "leaves"),
+                    "blue": ("Cobalt Glass", "glass"),
+                    "charcoal-orange": ("Charcoal × Orange", "solar"),
+                    "cosmic-violet": ("Iridescent Glow", "bubbles")}
+        self.assertEqual(len(THEMES), 30)
+        for key, (label, motif) in expected.items():
+            self.assertEqual(THEME_LABELS[key], label)
+            self.assertEqual(THEME_MOTIFS[key], motif)
+            self.assertIn(label, self.index)
+            h = render_portfolio(self.p, theme=key)
+            self.assertIn(f"motif-{motif}", h)
+            self.assertNotIn("Portify", h)

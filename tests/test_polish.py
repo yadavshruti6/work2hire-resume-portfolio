@@ -131,8 +131,8 @@ class SampleExperience(unittest.TestCase):
             profile = parse_resume_text(extract_pdf_text(fh.read()))
         self.assertEqual(len(profile["experience"]), 2)
         titles = [e["title"] for e in profile["experience"]]
-        self.assertIn("Acme", titles[0])
-        self.assertIn("Beta", titles[1])
+        self.assertIn("Northwind", titles[0])
+        self.assertIn("PixelWorks", titles[1])
         self.assertTrue(all(e["details"] for e in profile["experience"]))
         self.assertEqual(len(profile["skills"]), 7)
         self.assertEqual(len(profile["projects"]), 2)
@@ -140,3 +140,22 @@ class SampleExperience(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModeToggleVisibility(unittest.TestCase):
+    def test_landing_mode_toggle_prominent(self):
+        index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+        self.assertIn('id="modeIcon"', index)
+        self.assertIn('id="modeLabel"', index)
+        self.assertIn("MODE_ICONS", index)
+        self.assertIn("#mode{display:inline-flex", index)
+        self.assertIn("border:1.5px solid var(--a1)", index)
+
+    def test_generated_mode_toggle_prominent(self):
+        from portfolio import render_portfolio
+        html = render_portfolio({"name": "Test Person", "headline": "Dev",
+                                 "skills": ["Python"], "projects": [],
+                                 "experience": [], "education": []})
+        self.assertIn("☀ Light", html)
+        self.assertIn("🌙 Dark", html)
+        self.assertIn("nav button#mode", html)
