@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "api"))
 from parser import parse_resume_text, extract_pdf_text
 from portfolio import render_portfolio
-from generate import generate, UploadError
+from generate import generate, UploadError, MAX_BYTES
 
 
 def make_pdf(pages):
@@ -130,7 +130,7 @@ class TestApiErrors(unittest.TestCase):
         self.assert_status(422, *multipart(make_pdf(["Name Here\nx@example.com\nSkills\nPython\n"] * 21)))
 
     def test_oversized_413(self):
-        big = b"%PDF" + b"0" * (8 * 1024 * 1024 + 10)
+        big = b"%PDF" + b"0" * (4 * 1024 * 1024 + 10)
         self.assert_status(413, *multipart(big))
 
     def test_extract_sample_pdf(self):
@@ -140,3 +140,16 @@ class TestApiErrors(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UploadLimitRegression(unittest.TestCase):
+    def test_limit_under_vercel_body_cap(self):
+        # Vercel rejects request bodies > ~4.5 MB before the function runs
+        # (FUNCTION_PAYLOAD_TOO_LARGE); advertised limit must stay below it.
+        self.assertLessEqual(MAX_BYTES, int(4.4 * 1024 * 1024))
+
+    def test_frontend_label_picker_and_limit(self):
+        html = open("index.html").read()
+        self.assertIn('<label id="pick" for="file"', html)
+        self.assertIn("4*1024*1024", html)
+        self.assertNotIn("8*1024*1024", html)

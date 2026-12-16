@@ -17,8 +17,8 @@ iframe{width:100%;height:720px;border:1px solid #ffffff2a;border-radius:20px;bac
 <p class="sub">Upload a PDF resume and get a professional portfolio website instantly - no manual data entry. Preview it below or download it as a single HTML file.</p>
 <div class="drop" id="drop">
 <p id="label">Drag and drop your PDF resume here, or</p>
-<input type="file" id="file" accept="application/pdf,.pdf" hidden>
-<button id="pick" type="button">Choose PDF Resume</button>
+<input type="file" id="file" accept="application/pdf,.pdf" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
+<label id="pick" for="file" role="button" tabindex="0" style="display:inline-block;background:linear-gradient(135deg,#7c6cff,#00c2a8);color:#fff;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer">Choose PDF Resume</label>
 <div class="err" id="err" role="alert" aria-live="polite"></div>
 </div>
 <div id="result">
@@ -28,7 +28,7 @@ iframe{width:100%;height:720px;border:1px solid #ffffff2a;border-radius:20px;bac
 <script>
 const drop=document.getElementById('drop'),file=document.getElementById('file'),err=document.getElementById('err'),label=document.getElementById('label');
 let portfolio='';
-document.getElementById('pick').onclick=()=>file.click();
+document.getElementById('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click();}});
 file.onchange=()=>file.files[0]&&upload(file.files[0]);
 ['dragover','dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.toggle('drag',e==='dragover');if(e==='drop'&&ev.dataTransfer.files[0])upload(ev.dataTransfer.files[0]);}));
 let busy=false;
@@ -36,22 +36,22 @@ async function upload(f){
 if(busy)return;
 err.textContent='';
 if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){err.textContent='Only PDF resumes are supported.';return;}
-if(f.size>8*1024*1024){err.textContent='File too large (max 8 MB).';return;}
+if(f.size>4*1024*1024){err.textContent='File too large (max 4 MB).';return;}
 if(f.size===0){err.textContent='That file is empty.';return;}
-busy=true;const pick=document.getElementById('pick');pick.disabled=true;pick.textContent='Generating...';
+busy=true;const pick=document.getElementById('pick');pick.style.opacity='.55';pick.style.pointerEvents='none';pick.textContent='Generating...';
 label.textContent='Generating portfolio from '+f.name+' ...';
 const body=new FormData();body.append('resume',f);
 try{
 const r=await fetch('/api/generate',{method:'POST',body});
 const data=await r.json().catch(()=>({}));
-if(!r.ok)throw new Error(data.error||('Upload failed ('+r.status+'). Please try again.'));
+if(!r.ok)throw new Error(data.error||(r.status===413?'File too large (max 4 MB). Please upload a smaller PDF.':'Upload failed ('+r.status+'). Please try again.'));
 portfolio=data.portfolio_html;
 document.getElementById('preview').srcdoc=portfolio;
 document.getElementById('result').style.display='block';
 label.textContent='Portfolio generated for '+data.profile.name;
 document.getElementById('result').scrollIntoView({behavior:'smooth'});
 }catch(e){err.textContent=e.message;label.textContent='Drag and drop your PDF resume here, or';}
-finally{busy=false;pick.disabled=false;pick.textContent='Choose PDF Resume';file.value='';}
+finally{busy=false;pick.style.opacity='';pick.style.pointerEvents='';pick.textContent='Choose PDF Resume';file.value='';}
 }
 document.getElementById('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([portfolio],{type:'text/html'}));a.download='portfolio.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
 </script></body></html>

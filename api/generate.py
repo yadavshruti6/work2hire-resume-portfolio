@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from parser import extract_pdf_text, parse_resume_text
 from portfolio import render_portfolio
 
-MAX_BYTES = 8 * 1024 * 1024
+MAX_BYTES = 4 * 1024 * 1024  # Vercel serverless body limit is ~4.5 MB
 
 class UploadError(ValueError):
     """Client error with an HTTP status (400/413/415/422)."""
@@ -55,7 +55,7 @@ def generate(content_type, body):
     if not data.startswith(b"%PDF"):
         raise UploadError("That file is not a valid PDF", 415)
     if len(data) > MAX_BYTES:
-        raise UploadError("File too large (max 8 MB)", 413)
+        raise UploadError("File too large (max 4 MB)", 413)
     started = time.perf_counter()
     try:
         text = extract_pdf_text(data)
@@ -89,7 +89,7 @@ class handler(BaseHTTPRequestHandler):
             if length <= 0:
                 raise UploadError("Please choose a PDF resume", 400)
             if length > MAX_BYTES + 65536:  # multipart overhead allowance
-                raise UploadError("File too large (max 8 MB)", 413)
+                raise UploadError("File too large (max 4 MB)", 413)
             body = self.rfile.read(length)
             self._send(200, generate(self.headers.get("Content-Type", ""), body))
         except UploadError as exc:

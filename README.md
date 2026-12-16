@@ -9,7 +9,7 @@ Built for the Work2Hire Full Stack Technical Screening Assessment
 
 ## Features
 
-- 📄 **PDF resume upload** — drag & drop or file picker (max 8 MB)
+- 📄 **PDF resume upload** — drag & drop or file picker (max 4 MB)
 - 🔍 **Resume parsing** — extracts name, headline, about, email, phone,
   professional links, skills, experience, projects, education and
   certifications/achievements
@@ -134,5 +134,5 @@ no environment variables are required.
   scanned/no-text, >20 pages). Plus `python tests/test_app.py` (3 tests).
 - Local benchmark (60 runs, synthetic 1–2 page resumes): p50 ≈ 6 ms, p95 ≈ 8 ms backend
   processing (excludes network/cold start). API returns `processing_ms` per request.
-- Errors: 400 invalid/empty, 413 >8 MB, 415 non-PDF, 422 unreadable/password/scanned,
+- Errors: 400 invalid/empty, 413 >4 MB, 415 non-PDF, 422 unreadable/password/scanned,
   500 generic (no stack traces leaked). Scanned image PDFs get a clear message (no OCR).
