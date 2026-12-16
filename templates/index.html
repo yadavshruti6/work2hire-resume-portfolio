@@ -261,8 +261,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px;color:var(--muted);f
 .swatch{position:relative}
 .fav{position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-size:15px;line-height:1}
 .fav[aria-pressed="true"]{color:#e11d48;border-color:#e11d48}
-#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:90;background:var(--text);color:var(--bg);padding:13px 24px;border-radius:999px;font-weight:750;box-shadow:var(--shadow);transition:transform .35s;max-width:92vw;text-align:center}
-#toast.show{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;visibility:hidden;pointer-events:none;z-index:90;background:var(--text);color:var(--bg);padding:13px 24px;border-radius:999px;font-weight:750;box-shadow:var(--shadow);transition:transform .35s,opacity .35s,visibility 0s linear .35s;max-width:min(92vw,560px);text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .35s,opacity .35s,visibility 0s}
 #scrollProgress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));z-index:70}
 #backTop{position:fixed;right:18px;bottom:18px;z-index:60;width:47px;height:47px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;font-size:20px;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}
 #backTop.show{opacity:1;pointer-events:auto;transform:none}
@@ -325,18 +325,18 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
 .sticky-bar.show{transform:translate(-50%,0)}
 .sticky-bar .sel{font-weight:750;font-size:14px;display:flex;gap:9px;align-items:center}
 .sticky-bar .dots{display:flex;gap:5px}.sticky-bar .dots i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
-@media(max-width:640px){.studio{padding:22px 18px;border-radius:24px}.modal-card{padding:26px 22px}.sticky-bar{border-radius:999px;padding:8px 10px;bottom:12px;flex-wrap:nowrap;gap:8px;width:96vw}.sticky-bar .sel{font-size:12px;min-width:0}#stickySel{display:none}.sticky-bar .btn{padding:10px 15px!important;font-size:13px;white-space:nowrap}#toast{bottom:150px;max-width:88vw}}
+@media(max-width:640px){.studio{padding:22px 18px;border-radius:24px}.modal-card{padding:26px 22px}.sticky-bar{border-radius:999px;padding:8px 10px;bottom:12px;flex-wrap:nowrap;gap:8px;width:96vw}.sticky-bar .sel{font-size:12px;min-width:0}#stickySel{display:none}.sticky-bar .btn{padding:10px 15px!important;font-size:13px;white-space:nowrap}#toast{max-width:88vw}}
 @media(prefers-reduced-motion:reduce){.stage .spin{animation:none}.studio-card:hover{transform:none}}
 /* sticky bar clearance: page can scroll fully past the fixed bar, and
    toast / back-to-top float above it instead of underneath it */
 :root{--sticky-clearance:124px}
 html{scroll-padding-bottom:var(--sticky-clearance)}
 body.has-sticky{padding-bottom:var(--sticky-clearance)}
-body.has-sticky #toast{bottom:calc(var(--sticky-clearance) - 14px)}
+body.has-sticky #toast{bottom:calc(var(--sticky-clearance) + 28px)}
 body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 #result{scroll-margin-bottom:var(--sticky-clearance)}
 #theme2{min-width:min(198px,86vw);max-width:232px}
-@media(max-width:640px){:root{--sticky-clearance:104px}body.has-sticky #toast{bottom:calc(var(--sticky-clearance) + 6px)}}
+@media(max-width:640px){:root{--sticky-clearance:104px}body.has-sticky #toast{bottom:calc(var(--sticky-clearance) + 28px)}}
 </style></head><body>
 <a class="skip" href="#create">Skip to portfolio generator</a>
 <div id="scrollProgress" aria-hidden="true"></div>

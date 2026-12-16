@@ -31,7 +31,7 @@ class StickyBarClearance(unittest.TestCase):
         html = index_html()
         self.assertIn("--sticky-clearance:124px", html)
         self.assertIn("body.has-sticky{padding-bottom:var(--sticky-clearance)}", html)
-        self.assertIn("body.has-sticky #toast{bottom:calc(var(--sticky-clearance) - 14px)}", html)
+        self.assertIn("body.has-sticky #toast{bottom:calc(var(--sticky-clearance) + 28px)}", html)
         self.assertIn("body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}", html)
         self.assertIn("scroll-padding-bottom:var(--sticky-clearance)", html)
         # show/hide keeps the body spacer in sync with the bar
@@ -40,6 +40,18 @@ class StickyBarClearance(unittest.TestCase):
         self.assertIn("setSticky(true);", html)
         self.assertIn("setSticky(false);", html)
         self.assertNotIn("$('stickyBar').classList.add('show')", html)
+
+    def test_toast_hidden_state_never_overlaps_sticky_bar(self):
+        # Regression (live bug): toast hid only by sliding down 80px, so with
+        # the sticky bar raising its bottom it settled ON the bar, visible
+        # forever. Hidden state must be invisible + non-interactive.
+        html = index_html()
+        self.assertIn("opacity:0;visibility:hidden;pointer-events:none", html)
+        self.assertIn("#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible", html)
+        self.assertNotIn("translate(-50%,80px)", html)
+        self.assertNotIn("#toast{bottom:150px", html)
+        # auto-dismiss well under 3.5s, timer reset on re-trigger
+        self.assertIn("clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)", html)
 
 
 class GeneratedOverflowAndSelects(unittest.TestCase):
