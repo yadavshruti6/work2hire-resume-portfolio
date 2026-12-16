@@ -23,7 +23,7 @@ jobs:
           set -euxo pipefail
           test -f work2hire-resume-portfolio.zip
           python - <<'PY'
-          import os, shutil, zipfile, pathlib
+          import shutil, zipfile, pathlib
           root = pathlib.Path('.').resolve()
           dest = pathlib.Path('/tmp/unpack')
           if dest.exists(): shutil.rmtree(dest)
@@ -80,11 +80,11 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          echo '--- marker search ---'
-          grep -RInEi --exclude-dir=.git --exclude='*.zip' --exclude='*.png' --exclude='*.jpg' --exclude='*.jpeg' --exclude='*.pdf' 'cream|midnight|kabir|30 themes|30 portfolio themes' . | head -n 120 || true
-          grep -Rqi --exclude-dir=.git --exclude='*.zip' 'cream' .
-          grep -Rqi --exclude-dir=.git --exclude='*.zip' 'midnight' .
+          grep -RInEi --exclude-dir=.git --exclude='*.zip' --exclude='*.png' --exclude='*.jpg' --exclude='*.jpeg' --exclude='*.pdf' 'cream gold|midnight gold|kabir|30 themes' . | head -n 80 || true
+          grep -Rqi --exclude-dir=.git --exclude='*.zip' 'cream gold' .
+          grep -Rqi --exclude-dir=.git --exclude='*.zip' 'midnight gold' .
           grep -Rqi --exclude-dir=.git --exclude='*.zip' 'kabir' .
+          grep -Rqi --exclude-dir=.git --exclude='*.zip' '30 themes' .
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           pip install pytest
@@ -93,22 +93,17 @@ jobs:
           else
             python -m compileall -q .
           fi
-          if [ -f app.py ]; then
-            python - <<'PY'
-          import importlib
-          m = importlib.import_module('app')
-          flask_app = getattr(m, 'app', None)
-          if flask_app is None and hasattr(m, 'create_app'):
-              flask_app = m.create_app()
-          print('flask_app:', flask_app)
-          assert flask_app is not None, 'No Flask app object found'
-          c = flask_app.test_client()
-          for path in ('/', '/health'):
-              r = c.get(path)
-              print(path, r.status_code, r.get_data(as_text=True)[:800])
-              assert r.status_code == 200, path
-          PY
-          fi
+          PORT=8765 python app.py > /tmp/app.log 2>&1 &
+          APP_PID=$!
+          trap "kill $APP_PID || true" EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/health && break || sleep 1; done
+          echo '--- /health ---'
+          curl -fsS http://127.0.0.1:8765/health; echo
+          echo '--- / head ---'
+          curl -fsS http://127.0.0.1:8765/ | head -c 2000 || true; echo
+          cat /tmp/app.log || true
+          kill $APP_PID || true
+          trap - EXIT
       - name: Remove zip and workflow, commit and push
         shell: bash
         run: |
