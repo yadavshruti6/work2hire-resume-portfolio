@@ -32,11 +32,12 @@ jobs:
           test -f app.py
           test -f requirements.txt
           test -f vercel.json
-          test -f templates/index.html
-          grep -Rqi "Work2Hire" templates static app.py || echo "WARN Work2Hire marker"
-          grep -Rqi "theme" templates static app.py || echo "WARN theme marker"
-          grep -Rqi "How It Works" templates static app.py || echo "WARN How It Works marker"
-          ls templates static
+          test -f index.html
+          test -f 404.html
+          grep -qi "Work2Hire" index.html || echo "WARN Work2Hire marker"
+          grep -qi "theme" index.html || echo "WARN theme marker"
+          grep -qi "How It Works" index.html || echo "WARN How It Works marker"
+          ls -la api templates sample || true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
