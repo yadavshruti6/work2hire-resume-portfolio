@@ -1,0 +1,89 @@
+name: Unpack final zip
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unpack-final.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    if: ${{ !contains(github.event.head_commit.message, '[skip unpack]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack final zip over repository
+        run: |
+          set -euo pipefail
+          test -f work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          if [ -d /tmp/unpacked/work2hire-resume-portfolio ] && [ -f /tmp/unpacked/work2hire-resume-portfolio/index.html ]; then
+            SRC=/tmp/unpacked/work2hire-resume-portfolio
+          else
+            SRC=/tmp/unpacked
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC" | head -100
+          test -f "$SRC/index.html"
+          test -f "$SRC/api/index.py"
+          test -f "$SRC/vercel.json"
+          rsync -a --delete --exclude '.git/' --exclude 'work2hire-resume-portfolio.zip' --exclude '.github/workflows/unpack-final.yml' "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack-final.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          find . -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          find . -name '*.pyc' -delete 2>/dev/null || true
+          rm -rf .pytest_cache
+          ls -la
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and test
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          python -m pytest -q tests
+      - name: Smoke test app endpoints
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, 'api')
+          from index import app
+          client = app.test_client()
+          for path in ['/', '/api/health', '/health']:
+              r = client.get(path)
+              print(path, r.status_code, r.get_data(as_text=True)[:300].replace('\n', ' '))
+              assert r.status_code == 200, path
+          html = client.get('/').get_data(as_text=True)
+          for marker in ['Portfolio Studio', 'Try the Demo', 'Create My Portfolio', 'Download']:
+              print(marker, marker in html)
+          for asset in ['/static/app.js', '/static/styles.css']:
+              r = client.get(asset)
+              print(asset, r.status_code, len(r.get_data()))
+              assert r.status_code == 200, asset
+          with open('sample/Aarav_Mehta_Sample_Resume.pdf', 'rb') as f:
+              r = client.post('/api/generate', data={'resume': (f, 'Aarav_Mehta_Sample_Resume.pdf')}, content_type='multipart/form-data')
+          print('generate', r.status_code)
+          assert r.status_code == 200
+          data = r.get_json()
+          print(sorted(data.keys()))
+          print(data.get('name'), data.get('title'))
+          PY
+      - name: Commit unpacked final version
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo 'No changes to commit'
+            exit 0
+          fi
+          git commit -m 'Deploy final Work2Hire zip unpacked [skip unpack]'
+          git push
