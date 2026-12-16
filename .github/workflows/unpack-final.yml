@@ -1,0 +1,113 @@
+name: unpack-final
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unpack-final.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: "!contains(github.event.head_commit.message, '[skip unpack]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unpack final zip over repository
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -f work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          find /tmp/unpacked -maxdepth 3 -type f | sort | head -200
+          SRC=/tmp/unpacked
+          if [ ! -f "$SRC/app.py" ]; then
+            FOUND=$(find /tmp/unpacked -maxdepth 3 -name app.py | head -1)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          find "$SRC/api" -maxdepth 2 -type f 2>/dev/null | sort || true
+          test -f "$SRC/app.py"
+          test -f "$SRC/index.html" || test -f "$SRC/templates/index.html"
+          test -f "$SRC/vercel.json"
+          rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude 'work2hire-resume-portfolio.zip' "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack-final.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          find . -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          find . -name '*.pyc' -delete 2>/dev/null || true
+          rm -rf .pytest_cache
+          ls -la
+          find . -maxdepth 3 -type f | sort | head -200
+      - name: Install and test
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest
+          python -m compileall -q api app.py
+          if [ -d tests ]; then python -m pytest -q tests; fi
+      - name: Smoke checks
+        shell: bash
+        run: |
+          set -euxo pipefail
+          grep -RinE "design studio|sample|download|health" index.html README.md app.py api templates static 2>/dev/null | head -200 || true
+          grep -nE '!\[' README.md | head -50 || true
+          find . -path ./.git -prune -o -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -print | sort | head -100
+          ls -la sample 2>/dev/null || true
+          python - <<'PY'
+          import os, sys, threading, urllib.request, urllib.error, re
+          sys.path.insert(0, os.getcwd())
+          from http.server import ThreadingHTTPServer
+          from app import Handler
+          server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+          port = server.server_address[1]
+          threading.Thread(target=server.serve_forever, daemon=True).start()
+          def get(path):
+              try:
+                  with urllib.request.urlopen(f'http://127.0.0.1:{port}{path}', timeout=10) as r:
+                      return r.status, r.headers.get_content_type(), r.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.headers.get_content_type(), e.read()
+          results = {}
+          for path in ['/', '/api/health', '/health', '/sample/sample-resume.pdf']:
+              status, ctype, data = get(path)
+              results[path] = (status, ctype, data)
+              print(path, status, ctype, len(data))
+              print(data[:800].decode('utf-8', 'replace'))
+          text = results['/'][2].decode('utf-8', 'replace')
+          print('TITLE', re.findall(r'<title[^>]*>(.*?)</title>', text, re.I|re.S)[:2])
+          print('H1', re.findall(r'<h1[^>]*>(.*?)</h1>', text, re.I|re.S)[:3])
+          nav = re.search(r'<nav.*?</nav>', text, re.I|re.S)
+          print('NAV', re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', nav.group(0)))[:1200] if nav else 'NO NAV')
+          for marker in ['design studio', 'sample', 'download', 'health']:
+              print('MARKER', marker, marker in text.lower(), text.lower().count(marker))
+          assert results['/'][0] == 200
+          assert results['/health'][0] == 200
+          assert results['/api/health'][0] == 200
+          assert results['/sample/sample-resume.pdf'][0] == 200
+          server.shutdown()
+          print('SMOKE OK')
+          PY
+      - name: Commit unpacked final build
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          find . -name '*.pyc' -delete 2>/dev/null || true
+          rm -rf .pytest_cache
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Deploy final Work2Hire zip unpacked [skip unpack]"
+          git push
