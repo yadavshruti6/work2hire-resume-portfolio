@@ -1,7 +1,7 @@
 # Portfolio Studio — Less resume. More presence.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5008%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5017%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5008 tests) | Stdlib, runs anywhere with no setup |
+| Tests | `unittest` (5017 tests) | Stdlib, runs anywhere with no setup |
 
 The assessment brief recommends React + Vite + Tailwind, Flask, PyMuPDF
 and Pydantic; see the honest-deviation note at the end of this README for
@@ -137,10 +137,9 @@ external images, works offline in the download, light and dark.
    identity line) previewed with your own extracted name, headline and
    skills after generation.
    A sticky action bar keeps the selected theme + layout and the
-   Download / Open actions in reach, especially on mobile. A processing
-   modal ("Connecting the dots…") shows honest stages:
-   resume received (real upload %), understanding your profile, then
-   preparing your website — a stage is only marked done when it really finishes.
+   Download / Open actions in reach, especially on mobile. Generation has
+   no modal, popup, progress screen or skeleton: the Build button itself
+   shows a tiny spinner + "Creating…", then the portfolio appears directly.
 5. **Preview & download** — device-width preview (desktop/tablet/mobile),
    fullscreen, zoom, copy HTML, print, or download one standalone HTML
    file (no CDN, no webfonts, no external requests) named after the
@@ -233,7 +232,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5008 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5017 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -432,12 +431,11 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5008 tests), and documentation (this README, real screenshots, sample
+5017 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
 
-![Processing modal — honest stages](screenshots/06-processing-modal.png)
 
 ![Mobile landing](screenshots/04-landing-mobile.png)
 

@@ -26,9 +26,9 @@ class Handler(BaseHTTPRequestHandler):
             with open(path, "rb") as fh:
                 self._send(200, fh.read(), "application/pdf")
         elif path in ("/health", "/api/health"):
-            self._send(200, json.dumps({"status": "ok"}), "application/json")
+            self._send(200, json.dumps({"status": "ok"}, separators=(",", ":")), "application/json")
         elif path.startswith("/api/"):
-            self._send(404, json.dumps({"error": "Not found"}), "application/json")
+            self._send(404, json.dumps({"error": "Not found"}, separators=(",", ":")), "application/json")
         else:
             not_found = os.path.join(os.path.dirname(__file__), "404.html")
             with open(not_found, encoding="utf-8") as fh:
@@ -40,13 +40,13 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 length = int(self.headers.get("Content-Length") or 0)
                 result = render_profile(self.rfile.read(length))
-                return self._send(200, json.dumps(result), "application/json")
+                return self._send(200, json.dumps(result, ensure_ascii=False, separators=(",", ":")), "application/json")
             except UploadError as exc:
-                return self._send(exc.status, json.dumps({"error": str(exc)}), "application/json")
+                return self._send(exc.status, json.dumps({"error": str(exc)}, ensure_ascii=False, separators=(",", ":")), "application/json")
             except Exception:
-                return self._send(500, json.dumps({"error": "Could not update your portfolio."}), "application/json")
+                return self._send(500, json.dumps({"error": "Could not update your portfolio."}, separators=(",", ":")), "application/json")
         if urlparse(self.path).path.rstrip("/") not in ("/api/generate", "/api/generate.py", "/api/generate-portfolio"):
-            return self._send(404, json.dumps({"error": "Not found"}), "application/json")
+            return self._send(404, json.dumps({"error": "Not found"}, separators=(",", ":")), "application/json")
         try:
             try:
                 length = int(self.headers.get("Content-Length") or 0)
@@ -57,11 +57,11 @@ class Handler(BaseHTTPRequestHandler):
             if length > COMBINED_MAX + 65536:
                 raise UploadError("Resume and photo together are too large (max 4.3 MB combined).", 413)
             result = generate(self.headers.get("Content-Type", ""), self.rfile.read(length))
-            self._send(200, json.dumps(result), "application/json")
+            self._send(200, json.dumps(result, ensure_ascii=False, separators=(",", ":")), "application/json")
         except UploadError as exc:
-            self._send(exc.status, json.dumps({"error": str(exc)}), "application/json")
+            self._send(exc.status, json.dumps({"error": str(exc)}, ensure_ascii=False, separators=(",", ":")), "application/json")
         except Exception:
-            self._send(500, json.dumps({"error": "Something went wrong while generating your portfolio. Please try again."}), "application/json")
+            self._send(500, json.dumps({"error": "Something went wrong while generating your portfolio. Please try again."}, separators=(",", ":")), "application/json")
 
     def log_message(self, *args):
         pass

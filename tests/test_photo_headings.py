@@ -6,7 +6,7 @@ PF = (ROOT / "portfolio.py").read_text()
 def test_landing_headings_one_weight_lighter():
     assert re.search(r"h1\{[^}]*font-weight:500", IDX)
     assert re.search(r"h2\{[^}]*font-weight:500", IDX)
-    assert re.search(r"\.modal-card h3\{[^}]*font-weight:700", IDX)
+    assert ".modal-card" not in IDX  # processing modal removed
     # body/buttons unchanged
     assert ".btn{display:inline-block" in IDX and "font-weight:800" in IDX
 

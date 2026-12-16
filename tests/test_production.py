@@ -120,7 +120,7 @@ class Landing(unittest.TestCase):
         self.assertIn('<input type="checkbox" id="enhance">', self.index)  # off by default
         self.assertNotIn('id="enhance" checked', self.index)
         self.assertIn("4.3*1024*1024", self.index)  # combined budget, frontend
-        self.assertIn("XMLHttpRequest", self.index)  # real upload progress
+        self.assertIn("XMLHttpRequest", self.index)  # direct generate request
         self.assertIn("Fictional demo profile", self.index)  # labelled synthetic sample
         self.assertIn('id="studioGrid"', self.index)  # one merged theme gallery
         self.assertNotIn('id="swatches"', self.index)
@@ -167,7 +167,7 @@ class ExtraFunctions(unittest.TestCase):
 
 class PreviewStudioModal(unittest.TestCase):
     """Regression tests: blank preview, nav toggle, sample label,
-    processing modal, style studio, contact rows (16 Dec late)."""
+    spinner-only generation (no processing modal), style studio, contact rows."""
     def setUp(self):
         self.index = open(os.path.join(ROOT, "index.html")).read()
         self.templates = open(os.path.join(ROOT, "templates", "index.html")).read()
@@ -208,15 +208,13 @@ class PreviewStudioModal(unittest.TestCase):
     def test_sample_button_labelled_fictional(self):
         self.assertIn("Try the Demo</button>", self.index)
 
-    def test_processing_modal_honest_stages(self):
-        for marker in ('id="processModal"', 'id="stage1"', 'id="stage2"',
-                       'id="stage3"', "Connecting the dots…",
-                       "Uploading Resume", "Extracting Information",
-                       "Generating Portfolio", 'id="processRetry"',
-                       "showProcess(selectedFile.name)",
-                       "setStage(1,'done');setStage(2,'active')",
-                       "setStage(2,'done');setStage(3,'done')",
-                       "processError("):
+    def test_no_processing_modal_button_spinner_only(self):
+        for gone in ('id="processModal"', 'id="stage1"', "Connecting the dots…",
+                     'id="progressWrap"', 'id="genSkeleton"', "showProcess(",
+                     "setStage(", "aria-modal"):
+            self.assertNotIn(gone, self.index, gone)
+        for marker in ("btn-spin", "Creating…", "setCreating(true)",
+                       "setCreating(false)", "aria-busy"):
             self.assertIn(marker, self.index, marker)
 
     def test_style_studio(self):

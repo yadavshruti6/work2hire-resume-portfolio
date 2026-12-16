@@ -82,16 +82,13 @@ html[data-mode="light"] .btn:disabled{color:var(--muted)}
 .file-chip button{margin-left:auto;flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 13px;cursor:pointer;font-weight:700}
 .file-chip button:hover{color:var(--text);border-color:var(--a1)}
 .gen-row{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}
+#generate{min-width:min(248px,100%)}
+.btn-spin{display:inline-block;vertical-align:-3px;margin-right:9px;width:17px;height:17px;flex:none;border-radius:50%;border:2.5px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:btnSpin .7s linear infinite}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
 .trust{color:var(--muted);font-size:13px;margin:14px 0 0;display:flex;gap:7px;align-items:flex-start}
 .trust svg{flex:none;margin-top:3px;color:var(--a1)}
 .err{color:#fb7185;margin-top:12px;min-height:0;font-weight:650;font-size:14.5px}
 html[data-mode="light"] .err{color:#be123c}
-#progressWrap{display:none;margin-top:16px}
-.progress-track{height:10px;border-radius:99px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden}
-#progressBar{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width .25s}
-#progressBar.indet{width:38%;animation:indet 1.15s ease-in-out infinite alternate}
-@keyframes indet{from{margin-left:0}to{margin-left:62%}}
-#status{color:var(--muted);font-size:14px;margin-top:9px;font-weight:800}
 .trust-points{flex-wrap:wrap;max-width:100%}.trust-points>*{min-width:0;overflow-wrap:anywhere}.trust-points{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px;font-weight:600}
 .trust-points span{display:inline-flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%}
 .trust-points svg{color:var(--a1)}
@@ -293,24 +290,7 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
  #rotate{transition:none}
 }
 
-/* processing modal + style studio + sticky action bar */
-.modal-overlay{position:fixed;inset:0;z-index:120;background:rgba(16,12,6,.62);backdrop-filter:blur(8px);display:none;place-items:center;padding:20px}
-.modal-overlay.show{display:grid}
-.modal-card{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:34px;box-shadow:var(--shadow);max-width:460px;width:100%;padding:32px 30px}
-.modal-card h3{font-family:var(--font-display);letter-spacing:-.01em;font-size:27px;margin:0 0 4px;font-weight:700}
-.modal-file{color:var(--muted);font-size:14px;margin:0 0 24px;overflow-wrap:anywhere}
-.stage{display:flex;gap:16px;align-items:flex-start;padding:15px 0;border-top:1px solid var(--line);opacity:.45}
-.stage.active,.stage.done,.stage.error{opacity:1}
-.stage .sic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);color:var(--muted);font-weight:800}
-.stage.done .sic{background:#16a34a;border-color:#16a34a;color:#fff}
-.stage.error .sic{background:#e11d48;border-color:#e11d48;color:#fff}
-.stage.active .sic{border-color:var(--a1);color:var(--a1)}
-.stage .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--a1);animation:w2hspin .8s linear infinite}
-@keyframes w2hspin{to{transform:rotate(360deg)}}
-.stage b{display:block;font-size:16px}.stage small{color:var(--muted);font-size:13.5px;line-height:1.45;display:block}
-.stage .sstate{margin-left:auto;font-size:12.5px;font-weight:800;color:#16a34a;white-space:nowrap;padding-top:4px}
-.modal-actions{display:none;gap:11px;margin-top:22px;flex-wrap:wrap}
-.modal-actions.show{display:flex}
+/* style studio + sticky action bar */
 .studio{background:var(--panel);border:1px solid var(--line);border-radius:34px;padding:28px;margin:26px 0;box-shadow:var(--shadow)}
 .studio-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .studio-head h3{font-family:var(--font-display);letter-spacing:-.01em;font-size:clamp(25px,4vw,34px);margin:0;font-weight:500}
@@ -342,8 +322,8 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
 .sticky-bar.show{visibility:visible;transform:translate(-50%,0)}
 .sticky-bar .sel{font-weight:750;font-size:14px;display:flex;gap:9px;align-items:center}
 .sticky-bar .dots{display:flex;gap:5px}.sticky-bar .dots i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
-@media(max-width:640px){.studio{padding:22px 18px;border-radius:24px}.modal-card{padding:26px 22px}.sticky-bar{border-radius:999px;padding:8px 10px;bottom:12px;flex-wrap:nowrap;gap:8px;width:96vw}.sticky-bar .sel{font-size:12px;min-width:0}#stickySel{display:none}.sticky-bar .btn{padding:10px 15px!important;font-size:13px;white-space:nowrap}#toast{max-width:88vw}}
-@media(prefers-reduced-motion:reduce){.stage .spin{animation:none}.studio-card:hover{transform:none}}
+@media(max-width:640px){.studio{padding:22px 18px;border-radius:24px}.sticky-bar{border-radius:999px;padding:8px 10px;bottom:12px;flex-wrap:nowrap;gap:8px;width:96vw}.sticky-bar .sel{font-size:12px;min-width:0}#stickySel{display:none}.sticky-bar .btn{padding:10px 15px!important;font-size:13px;white-space:nowrap}#toast{max-width:88vw}}
+@media(prefers-reduced-motion:reduce){.studio-card:hover{transform:none}}
 /* sticky bar clearance: page can scroll fully past the fixed bar, and
    toast / back-to-top float above it instead of underneath it */
 :root{--sticky-clearance:124px}
@@ -377,22 +357,16 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 .proj-img-msg{color:var(--muted);font-size:14px;font-weight:650;margin:14px 2px 0;min-height:1.2em}
 @media(max-width:640px){.proj-img-panel{padding:22px 18px;border-radius:24px}.proj-img-thumb{width:88px;height:58px}}
 
-/* UI/UX checklist polish: skeleton, success, overflow guards, states */
+/* UI/UX checklist polish: success, overflow guards, states */
 img,svg,iframe,video{max-width:100%}
 h1,h2,h3,p,li,td,th,.file-chip b{overflow-wrap:anywhere}
 .btn:active{transform:translateY(0) scale(.985)}.btn-lg{padding:16px 36px;font-size:17px;box-shadow:0 16px 38px color-mix(in srgb,var(--a1) 35%,transparent)}
 .btn:focus-visible,.pill-btn:focus-visible,label.btn:focus-visible{outline:3px solid var(--a1);outline-offset:3px}
-.gen-skeleton{display:grid;gap:10px;margin:18px 0 4px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
-.gen-skeleton[hidden]{display:none}
-.sk{display:block;border-radius:10px;background:linear-gradient(100deg,color-mix(in srgb,var(--a1) 12%,var(--panel)) 40%,color-mix(in srgb,var(--a1) 30%,var(--panel)) 50%,color-mix(in srgb,var(--a1) 12%,var(--panel)) 60%);background-size:200% 100%;animation:skShimmer 1.4s infinite}
-.sk-title{height:26px;width:55%}.sk-line{height:14px;width:88%}.sk-line.short{width:62%}
-.sk-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sk-card{height:74px}
-@keyframes skShimmer{to{background-position:-200% 0}}
 .success-banner{display:flex;gap:14px;align-items:center;border:1.5px solid var(--a1);background:color-mix(in srgb,var(--a1) 13%,var(--panel));border-radius:18px;padding:16px 20px;margin:18px 0 6px;font-size:15.5px}
 .success-ic{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--ink);font-weight:900;font-size:19px}
 html[data-mode="light"] .success-ic{color:#fff8ec}
-@media(max-width:640px){.sk-row{grid-template-columns:1fr}.success-banner{align-items:flex-start}}
-@media(prefers-reduced-motion:reduce){.sk{animation:none}.btn:hover{transform:none}}
+@media(max-width:640px){.success-banner{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.btn:hover{transform:none}.btn-spin{animation-duration:2.4s}}
 
 /* visual polish priorities (17 Dec): compact hero, static toolbar, bigger cards */
 .hero{padding:clamp(30px,4.5vw,56px) 0 clamp(40px,5vw,64px)}
@@ -409,8 +383,6 @@ body.has-sticky{padding-bottom:0}
 .studio-card{position:relative;border-radius:30px;box-shadow:0 12px 34px #6e4f2218}
 .studio-mock{min-height:178px;padding:24px 24px 20px}
 .studio-card[aria-pressed="true"]:after{content:"✓ Selected";position:absolute;top:14px;right:14px;background:var(--a1);color:var(--ink);font-size:12px;font-weight:850;padding:6px 12px;border-radius:999px;box-shadow:0 8px 20px #0003}
-.stage{padding:18px 0}.stage .sic{width:48px;height:48px;font-size:17px}
-.stage b{font-size:17px}.modal-card{border-radius:36px;padding:36px 34px}
 section{padding-top:clamp(48px,6vw,80px)}
 .upload-card,.studio,.proj-img-panel{border-radius:34px}
 @media(max-width:640px){.sticky-bar{width:100%;flex-wrap:wrap}.sticky-bar .btn{padding:12px 18px!important}}
@@ -504,14 +476,9 @@ h1,h2{letter-spacing:-.015em}
 <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" class="sr-only">
 </div>
 <div class="gen-row">
-<button id="generate" class="btn btn-lg" type="button" disabled>Build My Portfolio →</button>
+<button id="generate" class="btn btn-lg" type="button" disabled aria-live="polite">Build My Portfolio →</button>
 <a class="btn ghost" href="#themes">Explore Designs</a>
 <button id="sampleDemo" class="btn ghost" type="button">Try the Demo</button>
-</div>
-<div id="genSkeleton" class="gen-skeleton" hidden aria-hidden="true"><i class="sk sk-title"></i><i class="sk sk-line"></i><i class="sk sk-line short"></i><span class="sk-row"><i class="sk sk-card"></i><i class="sk sk-card"></i><i class="sk sk-card"></i></span></div>
-<div id="progressWrap" aria-live="polite">
-<div class="progress-track"><div id="progressBar"></div></div>
-<div id="status"></div>
 </div>
 <div class="err" id="err" role="alert" aria-live="polite"></div>
 <button id="retry" class="btn ghost" type="button" style="display:none;padding:9px 20px;font-size:14px">Retry generation</button>
@@ -766,19 +733,6 @@ h1,h2{letter-spacing:-.015em}
 <small>Built with intention. Designed to make an impression. <span>Built for the Work2Hire Full Stack Technical Assessment.</span></small>
 </div></footer>
 
-<div class="modal-overlay" id="processModal" role="dialog" aria-modal="true" aria-labelledby="processTitle" aria-hidden="true">
-<div class="modal-card">
-<h3 id="processTitle">Connecting the dots…</h3>
-<p class="modal-file" id="processFile"></p>
-<div class="stage" id="stage1"><span class="sic" data-ic>1</span><span><b>Uploading Resume</b><small id="stage1Detail">Sending your document…</small></span><span class="sstate" data-state></span></div>
-<div class="stage" id="stage2"><span class="sic" data-ic>2</span><span><b>Extracting Information</b><small>Reading your resume text and identifying skills, education, projects and experience — nothing invented, missing parts omitted.</small></span><span class="sstate" data-state></span></div>
-<div class="stage" id="stage3"><span class="sic" data-ic>3</span><span><b>Organising Profile</b><small>Structuring your information into clean sections, removing duplicates and hiding empty sections.</small></span><span class="sstate" data-state></span></div>
-<div class="stage" id="stage4"><span class="sic" data-ic>4</span><span><b>Generating Portfolio</b><small>Rendering your responsive portfolio website with your chosen theme and layout.</small></span><span class="sstate" data-state></span></div>
-<div class="modal-actions" id="processActions">
-<button id="processRetry" class="btn" type="button">Retry</button>
-<button id="processClose" class="btn ghost" type="button">Close</button>
-</div>
-</div></div>
 <div class="sticky-bar" id="stickyBar" aria-label="Selected style actions" aria-hidden="true">
 <span class="sel"><span class="dots" id="stickyDots"></span><span id="stickySel"></span></span>
 <button id="stickyDownload" class="btn" type="button" style="padding:11px 24px">Download Your Portfolio</button>
@@ -1013,36 +967,6 @@ $('stickyOpen').onclick=()=>$('open').click();
 
 renderStudio();syncStudioSelection();
 
-/* ---------- honest processing modal ---------- */
-function setStage(n,state,detail){
- const el=$('stage'+n);if(!el)return;
- el.className='stage'+(state?' '+state:'');
- const ic=el.querySelector('[data-ic]'),st=el.querySelector('[data-state]');
- if(state==='done'){ic.textContent='✓';st.textContent='Done';}
- else if(state==='error'){ic.textContent='!';st.textContent='Failed';}
- else if(state==='active'){ic.innerHTML='<span class="spin" aria-hidden="true"></span>';st.textContent='';}
- else{ic.textContent=n;st.textContent='';}
- if(detail&&n===1)$('stage1Detail').textContent=detail;
-}
-function showProcess(filename){
- $('processFile').textContent=filename||'';
- $('processActions').classList.remove('show');
- setStage(1,'active','Sending your file securely…');setStage(2,'');setStage(3,'');setStage(4,'');
- const m=$('processModal');m.classList.add('show');m.setAttribute('aria-hidden','false');
-}
-function hideProcess(){
- const m=$('processModal');m.classList.remove('show');m.setAttribute('aria-hidden','true');
-}
-function processError(msg){
- setStage(1,'done');
- const act=[2,3,4].find(n=>$('stage'+n).classList.contains('active'));
- setStage(act||2,'error');
- $('processFile').textContent=msg;
- $('processActions').classList.add('show');
-}
-$('processClose').onclick=hideProcess;
-$('processRetry').onclick=()=>{hideProcess();generate();};
-
 /* ---------- Light/Dark / nav / motion ---------- */
 const APPEARANCE_ICONS={light:'☀',dark:'🌙'};
 function modeLabel(){const next=document.documentElement.dataset.mode==='dark'?'light':'dark';
@@ -1103,20 +1027,14 @@ $('photo').onchange=e=>{const f=e.target.files[0],prev=$('photoprev');
  $('photoremove').onclick=()=>{e.target.value='';prev.innerHTML='';
   $('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';document.querySelector('label[for="photo"]').textContent='Add your photo';};};
 
-/* ---------- generate (honest progress: real upload %, then processing) ---------- */
-function setProgress(pct,text,indet){
- $('progressWrap').style.display='block';
- const bar=$('progressBar');
- bar.classList.toggle('indet',!!indet);
- if(!indet)bar.style.width=pct+'%';
- $('status').textContent=text;
-}
-function postForm(body,onProgress){
+/* ---------- generate: button spinner only, portfolio shown directly ---------- */
+function setCreating(on){const b=$('generate');b.disabled=on||!selectedFile;b.setAttribute('aria-busy',on?'true':'false');
+ b.innerHTML=on?'<span class="btn-spin" aria-hidden="true"></span>Creating…':'Build My Portfolio →';}
+function postForm(body){
  return new Promise((resolve,reject)=>{
   const xhr=new XMLHttpRequest();
   xhr.open('POST','/api/generate-portfolio');
   xhr.responseType='json';
-  xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*100));};
   xhr.onload=()=>{
    const data=xhr.response;
    if(xhr.status>=200&&xhr.status<300&&data&&data.profile&&typeof data.portfolio_html==='string'&&data.portfolio_html)resolve(data);
@@ -1134,34 +1052,26 @@ async function generate(){
  const ph=$('photo').files[0];
  if(ph&&selectedFile.size+ph.size>4.3*1024*1024){
   $('err').textContent='Resume and photo together are too large (max 4.3 MB combined). Please use a smaller photo or resume.';return;}
- busy=true;portfolio='';profileName='';$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('retry').style.display='none';$('generate').disabled=true;$('generate').textContent='Generating…';
+ busy=true;portfolio='';profileName='';$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('retry').style.display='none';setCreating(true);
  const body=new FormData();body.append('resume',selectedFile);
  if(ph)body.append('photo',ph);
  body.append('enhance',$('enhance').checked?'1':'0');
  body.append('theme',$('theme').value);body.append('layout',$('layout').value);
  const gu=$('githuburl').value.trim();if(gu&&$('enhance').checked)body.append('github_url',gu);
  const t0=performance.now();
- showProcess(selectedFile.name);$('genSkeleton').hidden=false;
- setProgress(0,'Receiving '+selectedFile.name+'…');
  try{
   let data=null,lastErr=null;
   for(let attempt=0;attempt<2&&!data;attempt++){
    try{
-    data=await postForm(body,pct=>{
-     if(pct<100){setProgress(pct,'Receiving… '+pct+'%');setStage(1,'active','Receiving your document… '+pct+'%');}
-     else{setProgress(100,'Understanding your profile and preparing your website…',true);
-      setStage(1,'done');setStage(2,'active');}
-    });
+    data=await postForm(body);
    }catch(e){lastErr=e;
-    if(attempt===0&&/interrupted/i.test(e.message||'')){setProgress(0,'Connection interrupted — retrying once…');continue;}
+    if(attempt===0&&/interrupted/i.test(e.message||''))continue;
     throw e;}
   }
   if(!data)throw lastErr||new Error('Upload failed. Please try again.');
   portfolio=data.portfolio_html;previewLight=false;applyCustom();$('previewMode').textContent='☀ Light';$('previewMode').setAttribute('aria-label','Switch preview to Dark');
   const p=data.profile||{};profileName=p.name||'';profileData=p;resetProjImgState();renderProjImgPanel();projImgSay('');renderStudio();syncStudioSelection();fillReview(p);
-  setStage(2,'done');setStage(3,'done');setStage(4,'done');$('processTitle').textContent='Your portfolio is ready.';setTimeout(()=>{hideProcess();$('processTitle').textContent='Connecting the dots…';},1100);
   setSticky(true);
-  $('preview').srcdoc=portfolio;
   $('result').style.display='block';$('example').style.display='block';
   $('resultTitle').textContent=profileName?('Looking good, '+profileName.split(' ')[0]+'. Your portfolio is ready.'):'Your portfolio is ready.';
   $('frameUrl').textContent=(profileName?profileName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'your')+'-portfolio.html';
@@ -1186,16 +1096,11 @@ async function generate(){
   const t=data.timings_ms||{};
   $('meta').textContent='Generated in '+Math.round(performance.now()-t0)+' ms total · server extract '
    +(t.extract??'–')+' ms · parse '+(t.parse??'–')+' ms · theme and layout switch instantly above — no re-upload.';
-  setProgress(100,'Your portfolio is ready.');
-  setTimeout(()=>$('progressWrap').style.display='none',1600);
-  toast(profileName?('Looking good, '+profileName+'. Your portfolio is ready.'):'Your portfolio is ready.');
-  $('result').scrollIntoView({behavior:reduced?'auto':'smooth'});
+  $('result').scrollIntoView({behavior:'auto'});
  }catch(e){
-  processError((e&&e.message&&!/Cannot read|undefined/.test(e.message))?e.message:'Something went wrong while generating your portfolio. Please try again.');
   $('err').textContent=(e&&e.message&&!/Cannot read|undefined/.test(e.message))?e.message:'Something went wrong while generating your portfolio. Please try again.';
-  $('progressWrap').style.display='none';
   if(selectedFile)$('retry').style.display='inline-block';
- }finally{$('genSkeleton').hidden=true;busy=false;$('generate').disabled=!selectedFile;$('generate').textContent='Build My Portfolio →';}
+ }finally{busy=false;setCreating(false);}
 }
 document.querySelectorAll('a[href="#example"],a[href="#result"]').forEach(a=>a.addEventListener('click',e=>{if(!portfolio){e.preventDefault();$('create').scrollIntoView({behavior:reduced?'auto':'smooth'});toast('Upload your resume first — review, design and preview follow in order.');}}));
 $('generate').onclick=generate;
@@ -1443,7 +1348,7 @@ $('rvApply').onclick=async()=>{
   const data=await r.json();
   if(!r.ok||!data.portfolio_html)throw new Error(data.error||'Update failed');
   portfolio=data.portfolio_html;profileData=data.profile;profileName=data.profile.name||'';
-  resetProjImgState();renderProjImgPanel();applyCustom();$('preview').srcdoc=portfolio;
+  resetProjImgState();renderProjImgPanel();applyCustom();
   fillReview(data.profile);renderStudio();syncStudioSelection();
   $('rvMsg').textContent='Corrections applied — preview and download updated. Counts: '
    +(data.profile.skills||[]).length+' skills, '+(data.profile.projects||[]).length+' projects, '
@@ -1453,15 +1358,15 @@ $('rvApply').onclick=async()=>{
 };
 
 /* sample demo (synthetic Kabir Malhotra) */
-$('sampleDemo').onclick=async()=>{
- try{toast('Loading the demo…');
-  const r=await fetch('sample/sample-resume.pdf');
+$('sampleDemo').onclick=async()=>{const b=$('sampleDemo');if(b.disabled||busy)return;b.disabled=true;
+ b.innerHTML='<span class="btn-spin" aria-hidden="true"></span>Creating…';
+ try{const r=await fetch('sample/sample-resume.pdf');
   if(!r.ok)throw new Error('sample unavailable');
   const blob=await r.blob();
   isSample=true;selectFile(new File([blob],'sample-resume.pdf',{type:'application/pdf'}));
-  toast('Demo loaded — building your preview');
-  generate();
- }catch(e){$('err').textContent='Sample resume could not be loaded here. Please upload your own resume.';}};
+  await generate();
+ }catch(e){$('err').textContent='Sample resume could not be loaded here. Please upload your own resume.';}
+ finally{b.disabled=false;b.textContent='Try the Demo';}};
 
 /* paste-to-upload + replace */
 document.addEventListener('paste',e=>{

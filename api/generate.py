@@ -6,6 +6,7 @@ the root app.py handler answer 404 "Not found").
 """
 import json
 import os
+import re
 import time
 import sys
 from email import policy
@@ -28,8 +29,71 @@ class UploadError(ValueError):
         self.status = status
 
 
+_BOUNDARY_RE = re.compile(r'boundary=(?:"([^"]+)"|([^;\s]+))', re.I)
+_PARAM_RE = re.compile(r';\s*(name|filename)="((?:\\.|[^"\\])*)"', re.I)
+
+
+def _fast_read_fields(content_type, body):
+    """Boundary-scan multipart parse (the common browser FormData shape).
+
+    Returns {field: (filename, bytes)} or None when the body is anything
+    unusual (folded headers, transfer encodings, filename*, preamble),
+    in which case the caller falls back to the stdlib email parser.
+    The stdlib email parser cost ~2.5 ms per upload in header-registry
+    work; this scan is proportional to a few bytes.find calls.
+    """
+    if not content_type or "multipart/form-data" not in content_type.lower():
+        return None
+    m = _BOUNDARY_RE.search(content_type)
+    if not m:
+        return None
+    boundary = (m.group(1) or m.group(2) or "").strip()
+    if not boundary or len(boundary) > 70 or "\r" in boundary or "\n" in boundary:
+        return None
+    delim = b"--" + boundary.encode("utf-8", "ignore")
+    if not body.startswith(delim):
+        return None
+    fields = {}
+    pos = len(delim)
+    while True:
+        if body[pos:pos + 2] == b"--":
+            return fields
+        if body[pos:pos + 2] != b"\r\n":
+            return None
+        head_end = body.find(b"\r\n\r\n", pos + 2)
+        if head_end < 0:
+            return None
+        raw_head = body[pos + 2:head_end]
+        if b"\r\n " in raw_head or b"\r\n\t" in raw_head:
+            return None  # folded header -> email parser
+        try:
+            head = raw_head.decode("utf-8")
+        except UnicodeDecodeError:
+            head = raw_head.decode("latin-1")
+        low = head.lower()
+        if "filename*=" in low:
+            return None
+        if "content-transfer-encoding:" in low and not re.search(
+                r"content-transfer-encoding:\s*(binary|7bit|8bit)\s*(\r\n|$)", low):
+            return None
+        disp = next((ln for ln in head.split("\r\n")
+                     if ln.lower().startswith("content-disposition:")), "")
+        params = {k.lower(): v.replace('\\"', '"').replace("\\\\", "\\")
+                  for k, v in _PARAM_RE.findall(disp)}
+        nxt = body.find(b"\r\n" + delim, head_end + 4)
+        if nxt < 0:
+            return None
+        if params.get("name"):
+            fields[params["name"]] = (params.get("filename", ""),
+                                      body[head_end + 4:nxt])
+        pos = nxt + 2 + len(delim)
+
+
 def read_fields(content_type, body):
     """Return {field: (filename, bytes)} for all multipart fields."""
+    fast = _fast_read_fields(content_type, body)
+    if fast is not None:
+        return fast
     headers = (f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n").encode()
     message = BytesParser(policy=policy.default).parsebytes(headers + body)
     if not message.is_multipart():
@@ -44,24 +108,11 @@ def read_fields(content_type, body):
 
 
 def read_resume_upload(content_type, body):
-    """Return (filename, bytes) for the 'resume' multipart field.
-
-    Uses the stdlib email parser instead of the removed-in-3.13 cgi module.
-    """
-    headers = (
-        f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n"
-    ).encode()
-    message = BytesParser(policy=policy.default).parsebytes(headers + body)
-    if not message.is_multipart():
+    """Return (filename, bytes) for the 'resume' multipart field."""
+    fields = read_fields(content_type, body)
+    if "resume" not in fields or not fields["resume"][0]:
         raise UploadError("Please choose a PDF resume", 400)
-    for part in message.iter_parts():
-        if part.get_param("name", header="content-disposition") != "resume":
-            continue
-        filename = part.get_filename() or ""
-        if not filename:
-            raise UploadError("Please choose a PDF resume", 400)
-        return filename, part.get_payload(decode=True) or b""
-    raise UploadError("Please choose a PDF resume", 400)
+    return fields["resume"]
 
 
 PHOTO_MAX = 1500 * 1024
@@ -141,7 +192,7 @@ def generate(content_type, body):
 
 class handler(BaseHTTPRequestHandler):
     def _send(self, code, obj):
-        data = json.dumps(obj).encode()
+        data = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))

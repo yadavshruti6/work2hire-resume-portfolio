@@ -145,7 +145,7 @@ python -m unittest discover -s tests -v
 - Latency (local, median): PDF extract 1.46ms, parse 0.58ms, render
   0.58ms, all 120 theme/layout renders 113.8ms, API generate e2e
   4.59ms. Landing 116KB served in 1.7ms locally.
-- Full suite: 5008 tests, all passing (discover, ~4.6s).
+- Full suite: 5017 tests, all passing (discover, ~4.6s).
 
 ## Featured themes + merged gallery (17 Dec 2026, local)
 - All 30 themes preserved. Landing gallery order: top 20 featured first
@@ -159,4 +159,23 @@ python -m unittest discover -s tests -v
   generation), layout chooser, custom accent and personalise controls.
   Search/category/favourites filter across all 30 themes.
 - Tests: tests/test_featured_themes_merged_gallery.py (4 tests); full
-  suite 5008 tests passing.
+  suite 5017 tests passing.
+
+## Spinner-only generation (17 Dec 2026, local)
+- Removed the processing modal, upload progress bar and generation
+  skeleton entirely (markup, CSS and JS). Clicking Build My Portfolio
+  only swaps that button to a tiny spinner + "Creating…" (aria-busy,
+  duplicate clicks blocked, always reset in finally); errors stay inline
+  with Retry. The old flow also held the finished portfolio behind the
+  modal for 1100 ms and assigned the preview iframe twice — both gone,
+  so the result shows immediately with no artificial delay.
+- Latency: multipart parsing moved from the stdlib email parser to a
+  boundary scan with email-parser fallback for unusual bodies
+  (folded headers, transfer encodings, filename*). Local sample,
+  median of interleaved runs: read_fields 1.01 ms -> 0.012 ms;
+  API generate 4.54 ms -> 3.20 ms. JSON responses are compact
+  (separators, ensure_ascii=False). Landing page 121.3 KB -> 114.0 KB.
+- Browser check (local Chromium): demo click -> result visible, no
+  modal/progress/skeleton in DOM, button restored, 0 console errors.
+- Tests: tests/test_no_processing_modal.py (9 tests); full suite
+  5017 tests passing.

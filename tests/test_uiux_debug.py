@@ -1,7 +1,7 @@
 """UI/UX checklist + debugging-checklist regression tests.
 
 Covers: premium landing markers, upload drag/drop + file info +
-remove/replace, 4 honest processing stages, skeleton + success state,
+remove/replace, spinner-only generation (no modal/progress/skeleton),
 spec endpoints (/api/generate-portfolio, /api/health), styled 404,
 favicon/footer, accessibility focus, responsive overflow guards,
 stale-data isolation between generations, and security headers of the
@@ -42,12 +42,14 @@ class TestLandingUiux(unittest.TestCase):
                        "Replace selected resume", "Remove selected resume"):
             self.assertIn(marker, INDEX, marker)
 
-    def test_processing_four_stages_skeleton_success(self):
-        for stage in ("Uploading Resume", "Extracting Information",
-                      "Organising Profile", "Generating Portfolio",
-                      'id="stage4"', 'id="genSkeleton"',
-                      "success-banner", "Your portfolio is ready."):
-            self.assertIn(stage, INDEX, stage)
+    def test_spinner_only_no_modal_progress_skeleton(self):
+        for gone in ("Uploading Resume", "Extracting Information",
+                     "Organising Profile", 'id="stage4"', 'id="genSkeleton"',
+                     'id="processModal"', 'id="progressWrap"'):
+            self.assertNotIn(gone, INDEX, gone)
+        for marker in ("success-banner", "Your portfolio is ready.",
+                       "btn-spin", "Creating…"):
+            self.assertIn(marker, INDEX, marker)
 
     def test_accessibility_and_responsive_guards(self):
         for marker in (":focus-visible", "prefers-reduced-motion",
