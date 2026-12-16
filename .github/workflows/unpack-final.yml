@@ -1,0 +1,88 @@
+name: unpack-final
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/unpack-final.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: "!contains(github.event.head_commit.message, '[skip unpack]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Unpack final zip over repository
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -f work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          SRC=/tmp/unpacked
+          if [ ! -f "$SRC/app.py" ]; then SRC=$(dirname "$(find /tmp/unpacked -maxdepth 3 -name app.py | head -1)"); fi
+          test -f "$SRC/app.py"
+          test -f "$SRC/vercel.json"
+          test -f "$SRC/index.html" || test -f "$SRC/templates/index.html"
+          rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude 'work2hire-resume-portfolio.zip' "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack-final.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          find . -name '*.pyc' -delete
+          rm -rf .pytest_cache
+          find . -maxdepth 3 -type f | sort | head -200
+          echo '--- README live health sample screenshots markers ---'
+          grep -inE 'vercel.app|api/health|sample-resume|screenshots|live demo' README.md | head -40 || true
+          echo '--- nav links contact icons sample download markers ---'
+          grep -RinE 'nav|mailto:|tel:|linkedin|github|contact|icon|sample|download' index.html templates static 2>/dev/null | head -80 || true
+          ls -la sample screenshots docs/screenshots 2>/dev/null || true
+          find . -path ./.git -prune -o -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -print | sort | head -60
+      - name: Test and smoke checks
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python -m pip install -q --upgrade pip pytest
+          if [ -f requirements.txt ]; then pip install -q -r requirements.txt; fi
+          python -m compileall -q api app.py
+          if [ -d tests ]; then python -m pytest -q tests; fi
+          python - <<'PY'
+          import os,sys,threading,urllib.request,urllib.error,re
+          sys.path.insert(0,os.getcwd())
+          from http.server import ThreadingHTTPServer
+          from app import Handler
+          s=ThreadingHTTPServer(('127.0.0.1',0),Handler); p=s.server_address[1]
+          threading.Thread(target=s.serve_forever,daemon=True).start()
+          def get(path):
+              try:
+                  with urllib.request.urlopen(f'http://127.0.0.1:{p}{path}',timeout=10) as r: return r.status,r.headers.get_content_type(),r.read()
+              except urllib.error.HTTPError as e: return e.code,e.headers.get_content_type(),e.read()
+          res={}
+          for path in ['/','/api/health','/health','/sample/sample-resume.pdf']:
+              res[path]=get(path); print(path,res[path][0],res[path][1],len(res[path][2])); print(res[path][2][:600])
+          text=res['/'][2].decode('utf-8','replace')
+          print('TITLE',re.findall(r'<title[^>]*>(.*?)</title>',text,re.I|re.S)[:2])
+          print('NAV_HREFS',re.findall(r'<nav.*?</nav>',text,re.I|re.S)[:1])
+          print('ALL_HREFS',sorted(set(re.findall(r'href=["\']([^"\']+)',text)))[:80])
+          for m in ['the process','design studio','your experience','preview','faqs','github','linkedin','mailto:','contact','sample','download','icon']:
+              print('MARKER',m,m in text.lower())
+          assert all(res[x][0]==200 for x in res)
+          assert res['/sample/sample-resume.pdf'][2][:4]==b'%PDF'
+          s.shutdown(); print('SMOKE OK')
+          PY
+      - name: Commit unpacked final build
+        shell: bash
+        run: |
+          set -euxo pipefail
+          find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          find . -name '*.pyc' -delete
+          rm -rf .pytest_cache
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m "Deploy final Work2Hire zip unpacked [skip unpack]"
+          git push
