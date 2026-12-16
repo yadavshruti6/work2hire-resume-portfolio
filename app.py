@@ -1,8 +1,8 @@
 """Resume -> Portfolio web app. Run: python app.py  (http://localhost:8000)"""
-import cgi, json, os
+import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from parser import extract_pdf_text, parse_resume_text
-from portfolio import render_portfolio
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "api"))
+from generate import generate
 
 MAX_BYTES = 8 * 1024 * 1024
 INDEX = open(os.path.join(os.path.dirname(__file__), "templates", "index.html"), encoding="utf-8").read()
@@ -25,26 +25,15 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, json.dumps({"error": "Not found"}), "application/json")
 
     def do_POST(self):
-        if self.path != "/api/generate":
+        # Accept both paths: Vercel may route /api/generate.py here.
+        if self.path.rstrip("/") not in ("/api/generate", "/api/generate.py"):
             return self._send(404, json.dumps({"error": "Not found"}), "application/json")
         try:
             length = int(self.headers.get("Content-Length", 0))
             if length > MAX_BYTES:
                 raise ValueError("File too large (max 8 MB)")
-            form = cgi.FieldStorage(fp=self.rfile, headers=self.headers,
-                                    environ={"REQUEST_METHOD": "POST",
-                                             "CONTENT_TYPE": self.headers.get("Content-Type", "")})
-            item = form["resume"] if "resume" in form else None
-            if item is None or not getattr(item, "filename", ""):
-                raise ValueError("Please choose a PDF resume")
-            if not item.filename.lower().endswith(".pdf"):
-                raise ValueError("Only PDF resumes are supported")
-            data = item.file.read()
-            if not data.startswith(b"%PDF"):
-                raise ValueError("That file is not a valid PDF")
-            profile = parse_resume_text(extract_pdf_text(data))
-            self._send(200, json.dumps({"profile": profile, "portfolio_html": render_portfolio(profile)}),
-                       "application/json")
+            result = generate(self.headers.get("Content-Type", ""), self.rfile.read(length))
+            self._send(200, json.dumps(result), "application/json")
         except Exception as exc:  # friendly error, never a stack trace to the user
             self._send(400, json.dumps({"error": str(exc)}), "application/json")
 
