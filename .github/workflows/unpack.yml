@@ -1,0 +1,28 @@
+name: Unpack uploaded project
+on:
+  push:
+    paths: [".github/workflows/unpack.yml"]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace project files from zip
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          SRC=/tmp/unpacked
+          if [ -f "$SRC/README.md" ]; then :; elif [ "$(find "$SRC" -mindepth 1 -maxdepth 1 -type d | wc -l)" = "1" ]; then SRC="$(find "$SRC" -mindepth 1 -maxdepth 1 -type d)"; fi
+          rsync -a --delete --exclude=.git/ --exclude=.github/ --exclude=work2hire-resume-portfolio.zip "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          find . -name __pycache__ -type d -prune -exec rm -rf {} +
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Replace project files with fixed upload"
+          git push
