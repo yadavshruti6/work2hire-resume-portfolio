@@ -125,3 +125,14 @@ The app is Vercel-ready: `index.html` (upload UI) + `api/generate.py`
 (Python serverless function, same logic as `app.py`) + `vercel.json`.
 Deploy with `vercel deploy --prod` or by importing this repo in Vercel;
 no environment variables are required.
+
+## Testing & performance (16 Dec 2026)
+
+- `python -m unittest discover -s tests -v` — 14 tests: 20 synthetic resumes end-to-end,
+  missing-section hiding, skills false-positive guard, inline/CAPS headings, XSS escaping,
+  and API errors (400/413/415/422: empty, oversized, non-PDF, renamed non-PDF, corrupted,
+  scanned/no-text, >20 pages). Plus `python tests/test_app.py` (3 tests).
+- Local benchmark (60 runs, synthetic 1–2 page resumes): p50 ≈ 6 ms, p95 ≈ 8 ms backend
+  processing (excludes network/cold start). API returns `processing_ms` per request.
+- Errors: 400 invalid/empty, 413 >8 MB, 415 non-PDF, 422 unreadable/password/scanned,
+  500 generic (no stack traces leaked). Scanned image PDFs get a clear message (no OCR).

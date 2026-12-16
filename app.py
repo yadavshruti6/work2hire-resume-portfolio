@@ -2,7 +2,7 @@
 import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "api"))
-from generate import generate
+from generate import MAX_BYTES as _MAX, UploadError, generate
 
 MAX_BYTES = 8 * 1024 * 1024
 INDEX = open(os.path.join(os.path.dirname(__file__), "templates", "index.html"), encoding="utf-8").read()
@@ -29,13 +29,20 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.rstrip("/") not in ("/api/generate", "/api/generate.py"):
             return self._send(404, json.dumps({"error": "Not found"}), "application/json")
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            if length > MAX_BYTES:
-                raise ValueError("File too large (max 8 MB)")
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                raise UploadError("Invalid upload request", 400)
+            if length <= 0:
+                raise UploadError("Please choose a PDF resume", 400)
+            if length > _MAX + 65536:
+                raise UploadError("File too large (max 8 MB)", 413)
             result = generate(self.headers.get("Content-Type", ""), self.rfile.read(length))
             self._send(200, json.dumps(result), "application/json")
-        except Exception as exc:  # friendly error, never a stack trace to the user
-            self._send(400, json.dumps({"error": str(exc)}), "application/json")
+        except UploadError as exc:
+            self._send(exc.status, json.dumps({"error": str(exc)}), "application/json")
+        except Exception:
+            self._send(500, json.dumps({"error": "Something went wrong while generating your portfolio. Please try again."}), "application/json")
 
     def log_message(self, *args):
         pass

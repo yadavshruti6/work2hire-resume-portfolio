@@ -6,7 +6,7 @@ SECTION_ALIASES = {
     "education": ["education", "academic background", "qualifications"],
     "experience": ["experience", "work experience", "internships", "internship experience", "employment", "professional experience"],
     "skills": ["skills", "technical skills", "technologies", "core competencies"],
-    "projects": ["projects", "personal projects", "featured projects"],
+    "projects": ["projects", "personal projects", "featured projects", "academic projects", "key projects"],
     "certifications": ["certifications", "achievements", "certifications and achievements", "awards", "accomplishments"],
 }
 KNOWN_SKILLS = ["Python","JavaScript","TypeScript","React","Next.js","Node.js","Flask","Django","Java","C++","C","SQL","MySQL","PostgreSQL","MongoDB","Redis","HTML","CSS","Tailwind","Redux","Git","GitHub","Docker","Kubernetes","AWS","Azure","GCP","TensorFlow","PyTorch","scikit-learn","Pandas","NumPy","OpenCV","REST API","GraphQL","Linux","Angular","Vue","Express","Firebase","Supabase"]
@@ -16,10 +16,19 @@ URL = re.compile(r"https?://[^\s)]+|(?:www\.)?[a-z0-9-]+\.(?:com|io|dev|in)/[^\s
 
 def _heading(line):
     key = re.sub(r"[^a-z ]", "", line.strip().lower()).strip()
+    key = re.sub(r"\s+", " ", key)
     for section, aliases in SECTION_ALIASES.items():
         if key in aliases:
             return section
     return None
+
+def _inline_heading(line):
+    """'Technical Skills: React, Python' -> (section, rest)."""
+    if ":" not in line:
+        return None, ""
+    head, rest = line.split(":", 1)
+    sec = _heading(head)
+    return (sec, rest.strip()) if sec else (None, "")
 
 def split_sections(text):
     sections = {k: [] for k in SECTION_ALIASES}
@@ -33,6 +42,12 @@ def split_sections(text):
         if head:
             current = head
             continue
+        sec, rest = _inline_heading(line)
+        if sec:
+            current = sec
+            if rest:
+                sections[current].append(rest)
+            continue
         (sections[current] if current else preamble).append(line)
     return preamble, sections
 
@@ -45,7 +60,10 @@ def parse_resume_text(text):
     for line in preamble[:6]:
         if EMAIL.search(line) or PHONE.search(line) or "http" in line.lower():
             continue
-        if not name and 1 < len(line.split()) <= 4 and not any(c.isdigit() for c in line):
+        words = line.split()
+        if (not name and 1 < len(words) <= 4 and all(re.fullmatch(r"[A-Za-z][A-Za-z0-9.'-]*", w) for w in words)
+                and not _heading(line)
+                and line.lower() not in ("curriculum vitae", "resume", "cv")):
             name = line.title() if line.isupper() else line
         elif name and not headline and len(line) < 90:
             headline = line
@@ -60,7 +78,7 @@ def parse_resume_text(text):
     skill_text = " ".join(sections["skills"])
     skills = []
     for s in KNOWN_SKILLS:
-        if re.search(r"(?<![A-Za-z])" + re.escape(s) + r"(?![A-Za-z])", skill_text or text, re.I):
+        if re.search(r"(?<![A-Za-z+#])" + re.escape(s) + r"(?![A-Za-z+#])", skill_text if sections["skills"] else text, re.I):
             skills.append(s)
     if not skills and sections["skills"]:
         skills = [x.strip() for x in re.split(r"[,|•]", skill_text) if 1 < len(x.strip()) < 40][:24]
@@ -88,8 +106,15 @@ def extract_pdf_text(data: bytes) -> str:
     from pypdf import PdfReader
     reader = PdfReader(BytesIO(data))
     if reader.is_encrypted:
-        raise ValueError("PDF is password protected")
+        try:
+            ok = reader.decrypt("")
+        except Exception:
+            ok = 0
+        if not ok:
+            raise ValueError("PDF is password protected; please upload an unlocked copy")
+    if len(reader.pages) > 20:
+        raise ValueError("PDF has too many pages (max 20); please upload a shorter resume")
     text = "\n".join((p.extract_text() or "") for p in reader.pages)
     if len(text.strip()) < 40:
-        raise ValueError("No readable text found in PDF (scanned image?)")
+        raise ValueError("No readable text found. This looks like a scanned/image PDF; please upload a text-based PDF resume")
     return text

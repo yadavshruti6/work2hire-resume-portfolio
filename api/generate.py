@@ -6,6 +6,7 @@ the root app.py handler answer 404 "Not found").
 """
 import json
 import os
+import time
 import sys
 from email import policy
 from email.parser import BytesParser
@@ -16,6 +17,12 @@ from parser import extract_pdf_text, parse_resume_text
 from portfolio import render_portfolio
 
 MAX_BYTES = 8 * 1024 * 1024
+
+class UploadError(ValueError):
+    """Client error with an HTTP status (400/413/415/422)."""
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.status = status
 
 
 def read_resume_upload(content_type, body):
@@ -28,25 +35,37 @@ def read_resume_upload(content_type, body):
     ).encode()
     message = BytesParser(policy=policy.default).parsebytes(headers + body)
     if not message.is_multipart():
-        raise ValueError("Please choose a PDF resume")
+        raise UploadError("Please choose a PDF resume", 400)
     for part in message.iter_parts():
         if part.get_param("name", header="content-disposition") != "resume":
             continue
         filename = part.get_filename() or ""
         if not filename:
-            raise ValueError("Please choose a PDF resume")
+            raise UploadError("Please choose a PDF resume", 400)
         return filename, part.get_payload(decode=True) or b""
-    raise ValueError("Please choose a PDF resume")
+    raise UploadError("Please choose a PDF resume", 400)
 
 
 def generate(content_type, body):
     filename, data = read_resume_upload(content_type, body)
     if not filename.lower().endswith(".pdf"):
-        raise ValueError("Only PDF resumes are supported")
+        raise UploadError("Only PDF resumes are supported", 415)
+    if not data:
+        raise UploadError("The uploaded file is empty", 400)
     if not data.startswith(b"%PDF"):
-        raise ValueError("That file is not a valid PDF")
-    profile = parse_resume_text(extract_pdf_text(data))
-    return {"profile": profile, "portfolio_html": render_portfolio(profile)}
+        raise UploadError("That file is not a valid PDF", 415)
+    if len(data) > MAX_BYTES:
+        raise UploadError("File too large (max 8 MB)", 413)
+    started = time.perf_counter()
+    try:
+        text = extract_pdf_text(data)
+    except ValueError as exc:  # password / scanned / too many pages
+        raise UploadError(str(exc), 422) from exc
+    except Exception as exc:  # corrupted PDF internals
+        raise UploadError("Could not read this PDF; it may be corrupted", 422) from exc
+    profile = parse_resume_text(text)
+    return {"profile": profile, "portfolio_html": render_portfolio(profile),
+            "processing_ms": round((time.perf_counter() - started) * 1000, 1)}
 
 
 class handler(BaseHTTPRequestHandler):
@@ -63,10 +82,17 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            if length > MAX_BYTES:
-                raise ValueError("File too large (max 8 MB)")
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                raise UploadError("Invalid upload request", 400)
+            if length <= 0:
+                raise UploadError("Please choose a PDF resume", 400)
+            if length > MAX_BYTES + 65536:  # multipart overhead allowance
+                raise UploadError("File too large (max 8 MB)", 413)
             body = self.rfile.read(length)
             self._send(200, generate(self.headers.get("Content-Type", ""), body))
-        except Exception as exc:  # friendly error, never a stack trace
-            self._send(400, {"error": str(exc)})
+        except UploadError as exc:
+            self._send(exc.status, {"error": str(exc)})
+        except Exception:  # never leak stack traces / internals
+            self._send(500, {"error": "Something went wrong while generating your portfolio. Please try again."})

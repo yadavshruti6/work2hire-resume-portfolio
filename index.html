@@ -7,7 +7,7 @@
 .wrap{max-width:1080px;margin:auto;padding:56px 20px}
 h1{font-size:clamp(34px,6vw,60px);margin:0 0 10px}.sub{color:#b9bfff;font-size:18px;max-width:680px;line-height:1.6}
 .drop{margin-top:34px;border:2px dashed #7c6cff88;border-radius:24px;padding:44px 24px;text-align:center;background:#ffffff0a}
-.drop.drag{background:#7c6cff22}button{background:linear-gradient(135deg,#7c6cff,#00c2a8);color:#fff;border:0;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}
+.drop.drag{background:#7c6cff22}button:disabled{opacity:.55;cursor:wait}button{background:linear-gradient(135deg,#7c6cff,#00c2a8);color:#fff;border:0;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}
 .err{color:#ff9db1;margin-top:14px;min-height:22px}
 #result{display:none;margin-top:34px}.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 iframe{width:100%;height:720px;border:1px solid #ffffff2a;border-radius:20px;background:#fff}
@@ -19,7 +19,7 @@ iframe{width:100%;height:720px;border:1px solid #ffffff2a;border-radius:20px;bac
 <p id="label">Drag and drop your PDF resume here, or</p>
 <input type="file" id="file" accept="application/pdf,.pdf" hidden>
 <button id="pick" type="button">Choose PDF Resume</button>
-<div class="err" id="err"></div>
+<div class="err" id="err" role="alert" aria-live="polite"></div>
 </div>
 <div id="result">
 <div class="bar"><button id="download" type="button">Download Portfolio HTML</button></div>
@@ -31,8 +31,15 @@ let portfolio='';
 document.getElementById('pick').onclick=()=>file.click();
 file.onchange=()=>file.files[0]&&upload(file.files[0]);
 ['dragover','dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.toggle('drag',e==='dragover');if(e==='drop'&&ev.dataTransfer.files[0])upload(ev.dataTransfer.files[0]);}));
+let busy=false;
 async function upload(f){
-err.textContent='';label.textContent='Generating portfolio from '+f.name+' ...';
+if(busy)return;
+err.textContent='';
+if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){err.textContent='Only PDF resumes are supported.';return;}
+if(f.size>8*1024*1024){err.textContent='File too large (max 8 MB).';return;}
+if(f.size===0){err.textContent='That file is empty.';return;}
+busy=true;const pick=document.getElementById('pick');pick.disabled=true;pick.textContent='Generating...';
+label.textContent='Generating portfolio from '+f.name+' ...';
 const body=new FormData();body.append('resume',f);
 try{
 const r=await fetch('/api/generate',{method:'POST',body});
@@ -44,6 +51,7 @@ document.getElementById('result').style.display='block';
 label.textContent='Portfolio generated for '+data.profile.name;
 document.getElementById('result').scrollIntoView({behavior:'smooth'});
 }catch(e){err.textContent=e.message;label.textContent='Drag and drop your PDF resume here, or';}
+finally{busy=false;pick.disabled=false;pick.textContent='Choose PDF Resume';file.value='';}
 }
-document.getElementById('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([portfolio],{type:'text/html'}));a.download='portfolio.html';a.click();URL.revokeObjectURL(a.href);};
+document.getElementById('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([portfolio],{type:'text/html'}));a.download='portfolio.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
 </script></body></html>
