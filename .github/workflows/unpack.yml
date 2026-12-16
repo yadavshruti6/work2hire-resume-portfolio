@@ -1,0 +1,50 @@
+name: Unpack final Work2Hire zip
+on:
+  push:
+    paths:
+      - "work2hire-resume-portfolio.zip"
+      - ".github/workflows/unpack.yml"
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: ${{ !contains(github.event.head_commit.message, '[skip unpack]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip over repository
+        run: |
+          set -euxo pipefail
+          test -f work2hire-resume-portfolio.zip
+          unzip -l work2hire-resume-portfolio.zip | head -100
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          ROOT=/tmp/unpacked
+          if [ ! -f "$ROOT/package.json" ]; then
+            INNER=$(find /tmp/unpacked -maxdepth 2 -name package.json | head -1)
+            test -n "$INNER"
+            ROOT=$(dirname "$INNER")
+          fi
+          echo "Unpack root: $ROOT"
+          ls -la "$ROOT"
+          rsync -a --delete --exclude '.git/' --exclude 'node_modules/' --exclude '.next/' "$ROOT/" ./
+          rm -f work2hire-resume-portfolio.zip
+          rm -rf .github/workflows/unpack.yml
+          test -f package.json
+          node -e "const p=require('./package.json'); console.log(p.name, p.scripts)"
+          grep -R "contact-icons" -n app components lib | head -20
+          grep -R "Copy" -n app components lib | head -20
+          grep -R "renderTyping\|typing" -n app components lib | head -20
+          grep -R "sample-resume\|Sample" -n app components lib public | head -30
+          grep -R "cover" -n app components lib | head -30
+          test -f app/api/health/route.js
+          test -f app/api/download/route.js
+          if grep -R "<form\|contact-form\|Send message" -n app components lib; then echo "Unexpected contact form found"; exit 1; fi
+          npm install --no-audit --no-fund
+          npm run build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Deploy final Work2Hire zip unpacked [skip unpack]" || echo "No changes to commit"
+          git push
