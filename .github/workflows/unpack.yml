@@ -1,0 +1,44 @@
+name: Unpack uploaded zip
+on:
+  push:
+    paths:
+      - '.github/workflows/unpack.yml'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack, test and commit
+        run: |
+          set -euxo pipefail
+          test -f work2hire-resume-portfolio.zip
+          ls -l work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpack
+          mkdir -p /tmp/unpack
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpack
+          find /tmp/unpack -maxdepth 2 | sort | head -100
+          if [ -f /tmp/unpack/index.html ] || [ -f /tmp/unpack/requirements.txt ]; then
+            SRC=/tmp/unpack
+          else
+            FOUND=$(find /tmp/unpack -maxdepth 4 \( -name requirements.txt -o -name index.html \) | awk '{print gsub(/\//,"/"), $0}' | sort -n | head -1 | cut -d' ' -f2-)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "Source: $SRC"
+          rsync -a --delete --exclude '.git' --exclude '.github' --exclude 'work2hire-resume-portfolio.zip' "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip
+          rm -rf .github
+          ls -la
+          if [ -f requirements.txt ]; then python3 -m pip install -q -r requirements.txt; fi
+          if [ -d tests ]; then python3 -m unittest discover -s tests -v; fi
+          find . -name __pycache__ -type d -prune -exec rm -rf {} + || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Deploy exhaustive 24 themes from uploaded zip"
+          git push
