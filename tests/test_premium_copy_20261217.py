@@ -115,8 +115,9 @@ class PremiumCopy20261217(unittest.TestCase):
         self.assertEqual(INDEX.count('id="studioGrid"'), 1)
         self.assertEqual(INDEX.count("<h1>"), 1)
         for marker in ('id="generate"', 'id="sampleDemo"', 'id="download"',
-                       'id="exploreMore"', "Creating…", "setTheme('blue')",
-                       "setLayout('bento')"):
+                       'id="exploreMore"', "Creating…",
+                       "setTheme('cream-gold')",
+                       "setLayout('modern')"):
             self.assertIn(marker, INDEX, marker)
         for banned in ("processModal", "progressWrap", "genSkeleton"):
             self.assertNotIn(banned, INDEX)

@@ -61,7 +61,9 @@ class LandingRetheme(unittest.TestCase):
         for gone in ("#101426", "#202944", "#25D5C5", "#8B7CFF", "#FF9C78",
                      "Rodic Navy (default)", "setTheme('rodic')"):
             self.assertNotIn(gone, self.index, gone)
-        self.assertIn("setTheme('blue')", self.index)
+        # original signature default restored; blue elite layer removed
+        self.assertIn("setTheme('cream-gold')", self.index)
+        self.assertNotIn("setTheme('blue')", self.index)
 
     def test_light_dark_toggle_labelled_and_system_follows_os(self):
         for marker in ('id="mode"', 'id="modeIcon" aria-hidden="true">☀</span>',

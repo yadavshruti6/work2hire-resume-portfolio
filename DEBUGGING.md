@@ -210,3 +210,15 @@ python -m unittest discover -s tests -v
   in both index copies. Tests: tests/test_auto_project_visuals.py
   (9 tests); sample portfolio regenerated. Full suite 5048 tests
   passing.
+- Original website theme restored (17 Dec, supersedes the elite layer
+  above): Shruti rejected the blue website theme ("purana theme wapis
+  lao, ye blue theme ni chahie website me"). Removed the entire elite
+  cobalt CSS block from both index copies; Cream Gold light / Midnight
+  Gold dark tokens + royal classy bright layer are again the website
+  identity, and the default demo selection is Cream Gold + Modern.
+  Cobalt Glass remains one of the 30 selectable portfolio themes.
+  Copy, nav, icons-only contact, project visuals, circular photo and
+  all functionality untouched. tests/test_elite_layer.py rewritten as
+  OriginalThemeRestored (5 tests); stale blue-default assertions in
+  test_retheme.py / test_premium_copy_20261217.py updated. Full suite
+  5048 tests passing.
