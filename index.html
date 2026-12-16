@@ -14,6 +14,8 @@ document.documentElement.dataset.mode=(m==='light'||(m==='system'&&matchMedia('(
 :root{--font-display:Georgia,'Playfair Display','Times New Roman',serif;--font-body:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;--fs-h1:clamp(42px,5.6vw,72px);--fs-h2:clamp(32px,4.4vw,52px);--fs-body:16px;--lh-tight:1.04;--lh-body:1.6;--measure:68ch;--bg:#0a0908;--bg2:#14110c;--panel:#1a1712;--card:#f7ecd70d;--line:#e7c58b2e;--text:#f7ecd7;--muted:#d8c9a8;--a1:#e7c58b;--a2:#c6a15b;--a3:#f3ddae;--ink:#1a1408;--shadow:0 24px 70px #000a}
 html[data-mode="light"]{--bg:#faf3e3;--bg2:#efe5cf;--panel:#fffaf0;--card:#fffaf0;--line:#6e4f2226;--text:#33261a;--muted:#6f5a44;--a1:#8c5a24;--a2:#7a4f22;--a3:#96682e;--ink:#fff8ec;--shadow:0 24px 60px #6e4f222e}
 html{scroll-behavior:smooth}
+section[id],main[id],#create{scroll-margin-top:96px}
+@media(max-width:760px){section[id],main[id],#create{scroll-margin-top:84px}}
 body{margin:0;font-family:var(--font-body);background:var(--bg);background-image:radial-gradient(900px 520px at 8% -5%,#2a211366,transparent),radial-gradient(820px 500px at 96% 12%,#1f180d66,transparent);color:var(--text);line-height:1.6;overflow-x:hidden;transition:background .3s,color .3s}
 html[data-mode="light"] body{background-image:radial-gradient(900px 520px at 8% -5%,#f3e3c2,transparent),radial-gradient(820px 500px at 96% 12%,#f0e2c0,transparent)}
 ::selection{background:var(--a1);color:var(--ink)}
@@ -434,6 +436,89 @@ h1,h2{letter-spacing:-.015em}
 @media(max-width:640px){.theme-desc{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.studio-card:hover{transform:none}}
 
+
+/* Mobile responsiveness + spacing (17 Dec): tighter, even rhythm on
+   phones. Spacing/sizing only — cream-gold palette, type and identity
+   are untouched. */
+@media(max-width:760px){
+ .wrap{padding-left:16px;padding-right:16px}
+ .nav-in{padding:12px 16px;gap:8px}
+ .hero{padding:26px 0 42px}
+ .hero-grid{gap:30px}
+ .eyebrow{font-size:11px;letter-spacing:.1em;padding:6px 12px;max-width:100%}
+ h1{font-size:clamp(34px,9.5vw,42px);margin:16px 0 12px}
+ .sub{font-size:16.5px;margin-bottom:20px}
+ .upload-card{padding:16px;border-radius:24px;max-width:100%}
+ .drop{padding:22px 14px;border-radius:18px}
+ .gen-row{gap:10px}
+ .gen-row .btn{flex:1 1 auto;text-align:center;padding:14px 20px}
+ .creating{padding:16px 18px;margin-top:14px}
+ .trust-points{gap:10px 16px;margin-top:16px;font-size:13px}
+ .hero-chips{gap:8px;margin-top:14px}
+ .hero-chips span{padding:7px 13px;font-size:12.5px}
+ .ba{margin-top:64px}
+ .resume-card{left:4px;top:-50px;width:124px;padding:12px}
+ .ba-arrow{left:112px;top:-12px;width:40px;height:40px}
+ .browser{padding:12px;border-radius:24px}
+ .browser-bar{margin-bottom:10px}
+ .mock{padding:16px;border-radius:20px}
+ .m-grid{gap:10px;margin-top:14px}
+ .m-card{padding:13px}
+ section.block{padding:44px 0}
+ section{padding-top:44px}
+ #result{padding:40px 0}
+ .sec-eyebrow{font-size:11px;letter-spacing:.16em;padding:6px 13px}
+ h2{margin:10px 0 12px}
+ .sec-sub{font-size:16px;margin-bottom:26px}
+ .steps,.bento{gap:14px}
+ .step,.feat{padding:22px;border-radius:24px}
+ .studio,.proj-img-panel,.customise{padding:20px 16px;border-radius:24px;margin:20px 0}
+ .studio-tools,.theme-tools{gap:9px;margin-top:16px}
+ .studio-tools input[type=search],.theme-tools input[type=search]{width:100%;min-width:0}
+ .cat-pills{gap:7px}
+ .cat-pills button{padding:8px 13px;font-size:13px}
+ .studio-grid{gap:14px;margin-top:14px}
+ .studio-mock{min-height:0;padding:18px 18px 14px}
+ .studio-meta{padding:12px 16px}
+ .layout-row{gap:10px;margin-top:22px}
+ .layout-btn{flex:1 1 calc(50% - 5px);padding:12px}
+ .opts{gap:14px}
+ .photo-add{padding:16px;gap:12px}
+ .proj-img-row{padding:14px;gap:12px}
+ .summary{grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+ .summary .s-card{padding:14px;border-radius:20px}
+ .summary strong{font-size:26px}
+ .journey{gap:7px;margin:16px 0 6px}
+ .journey a{padding:7px 11px;font-size:12.5px}
+ .toolbar{gap:8px}
+ .toolbar .btn{padding:11px 16px;font-size:14px}
+ .toolbar select{flex:1 1 140px;max-width:none}
+ .device-group button{padding:9px 13px}
+ .frame-wrap{padding:8px;border-radius:22px}
+ iframe{height:min(68dvh,640px);min-height:480px;border-radius:14px}
+ .faq{gap:10px}
+ .faq details{padding:2px 16px;border-radius:20px}
+ .faq summary{padding:14px 0;font-size:15.5px}
+ .example-list{gap:12px;margin-top:20px}
+ .success-banner{padding:14px 16px;gap:11px}
+ .sticky-bar{padding:12px 14px;gap:10px;margin-top:14px}
+ footer{padding:34px 0 40px}
+ .foot{gap:14px}
+ .foot nav{margin-left:0;gap:14px}
+ #backTop{right:14px;bottom:14px;width:44px;height:44px}
+}
+@media(max-width:420px){
+ .wrap{padding-left:14px;padding-right:14px}
+ .nav-in{padding-left:14px;padding-right:14px}
+ h1{font-size:33px}
+ .gen-row .btn{width:100%}
+ .device-group{width:100%}
+ .device-group button{flex:1}
+ .summary .s-card{padding:12px}
+ .studio,.proj-img-panel,.customise{padding:18px 14px}
+ .step,.feat{padding:20px}
+}
+
 </style></head><body>
 <a class="skip" href="#create">Skip to Portfolio Studio ↑</a>
 <div id="scrollProgress" aria-hidden="true"></div>
@@ -828,6 +913,16 @@ $('layout2').onchange=e=>setLayout(e.target.value);
 /* Instant theme/layout switching on the generated preview — no re-upload.
    Body-anchored replacement: the first data-theme in the file is a CSS
    rule (body[data-theme="cream-gold"]), never the <body> tag itself. */
+let previewTimer=null,previewScrollY=null;
+function setPreview(){
+ const f=$('preview');
+ try{previewScrollY=f.contentWindow?f.contentWindow.scrollY:null;}catch(e){previewScrollY=null;}
+ clearTimeout(previewTimer);
+ previewTimer=setTimeout(()=>{
+  f.onload=()=>{try{if(previewScrollY)f.contentWindow.scrollTo(0,previewScrollY);}catch(e){}previewScrollY=null;};
+  f.srcdoc=portfolio;
+ },30);
+}
 function applyChoice(){
  if(!portfolio)return;
  portfolio=portfolio
@@ -836,7 +931,7 @@ function applyChoice(){
   .replace(/(<option value="[^"]*") selected>/g,'$1>')
   .replace('<option value="'+$('theme').value+'">','<option value="'+$('theme').value+'" selected>')
   .replace('<option value="'+$('layout').value+'">','<option value="'+$('layout').value+'" selected>');
- $('preview').srcdoc=portfolio;
+ setPreview();
 }
 $('previewMode').onclick=()=>{
  previewLight=!previewLight;
@@ -846,7 +941,7 @@ $('previewMode').onclick=()=>{
  portfolio=previewLight
   ?portfolio.replace(/<body(?![^>]*class=)/,'<body class="light"')
   :portfolio.replace(/<body([^>]*?) class="light"/,'<body$1');
- $('preview').srcdoc=portfolio;
+ setPreview();
 };
 
 /* ---------- theme categories, descriptions, style studio ---------- */
@@ -908,7 +1003,7 @@ document.querySelectorAll('#catPills button').forEach(b=>b.onclick=()=>{
  studioCat=b.dataset.cat;
  document.querySelectorAll('#catPills button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
  renderStudio();});
-$('themeSearch').oninput=renderStudio;$('favOnly').onchange=renderStudio;
+let searchTimer=null;$('themeSearch').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderStudio,120);};$('favOnly').onchange=renderStudio;
 $('exploreMore').onclick=()=>{showAllThemes=!showAllThemes;renderStudio();};
 function renderStudio(){
  const p=profileData||{};
@@ -952,7 +1047,7 @@ function renderStudio(){
   const v=b.dataset.fav;
   favs=favs.includes(v)?favs.filter(x=>x!==v):[...favs,v];
   try{localStorage.setItem('w2h-fav-themes',JSON.stringify(favs))}catch(e){}
-  renderStudio();toast(favs.includes(v)?'Saved to Your Favourites':'Removed from Your Favourites');});
+  renderStudio();const nb=document.querySelector('[data-fav="'+v+'"]');if(nb)nb.focus({preventScroll:true});toast(favs.includes(v)?'Saved to Your Favourites':'Removed from Your Favourites');});
 }
 function syncStudioSelection(){
  const t=THEMES.find(x=>x[0]===$('theme').value)||THEMES[0];
@@ -975,7 +1070,7 @@ try{$('frameWrap').after($('stickyBar'));}catch(e){}
 function setSticky(on){$('stickyBar').classList.toggle('show',on);$('stickyBar').setAttribute('aria-hidden',on?'false':'true');
  document.body.classList.toggle('has-sticky',on);}
 $('stickyDownload').onclick=()=>$('download').click();
-$('previewBtn').onclick=()=>$('frameWrap').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+$('previewBtn').onclick=()=>{if(!portfolio){toast('Build a portfolio first');$('create').scrollIntoView({behavior:reduced?'auto':'smooth'});return;}$('frameWrap').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});};
 $('saveTheme').onclick=()=>{const v=$('theme').value;if(!favs.includes(v)){favs.push(v);try{localStorage.setItem('w2h-fav-themes',JSON.stringify(favs))}catch(e){}}toast('Look saved. Nice choice.');};
 $('stickyOpen').onclick=()=>$('open').click();
 
@@ -1011,9 +1106,9 @@ function fmtSize(n){return n>=1024*1024?(n/1024/1024).toFixed(2)+' MB':Math.max(
 function selectFile(f){if(!f||f.name!=='sample-resume.pdf')isSample=false;
  $('err').textContent='';
  if(!f)return;
- if(!/\.(pdf|docx)$/i.test(f.name)){$('err').textContent='Only PDF or DOCX resumes are supported.';return;}
- if(f.size>4*1024*1024){$('err').textContent='File too large (max 4 MB). Please upload a smaller resume.';return;}
- if(f.size===0){$('err').textContent='That file is empty.';return;}
+ if(!/\.(pdf|docx)$/i.test(f.name)){clearFile();$('err').textContent='Only PDF or DOCX resumes are supported.';return;}
+ if(f.size>4*1024*1024){clearFile();$('err').textContent='File too large (max 4 MB). Please upload a smaller resume.';return;}
+ if(f.size===0){clearFile();$('err').textContent='That file is empty.';return;}
  selectedFile=f;warmApi();
  $('fileName').textContent=f.name;
  $('fileMeta').textContent='File selected · '+fmtSize(f.size)+' · '+(f.name.toLowerCase().endsWith('.docx')?'DOCX':'PDF')+' resume';
@@ -1022,12 +1117,15 @@ function selectFile(f){if(!f||f.name!=='sample-resume.pdf')isSample=false;
 }
 function clearFile(){selectedFile=null;$('file').value='';$('fileChip').classList.remove('show');$('generate').disabled=true;}
 $('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
-$('file').onchange=()=>selectFile($('file').files[0]);
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';selectFile(f);};
 $('removeFile').onclick=clearFile;
+let dragDepth=0;
 ['dragenter','dragover','dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{
  e.preventDefault();
- $('drop').classList.toggle('drag',ev==='dragenter'||ev==='dragover');
- if(ev==='drop'&&e.dataTransfer.files[0])selectFile(e.dataTransfer.files[0]);}));
+ if(ev==='dragenter')dragDepth++;
+ if(ev==='dragleave')dragDepth=Math.max(0,dragDepth-1);
+ if(ev==='drop'){dragDepth=0;if(e.dataTransfer.files[0])selectFile(e.dataTransfer.files[0]);}
+ $('drop').classList.toggle('drag',dragDepth>0);}));
 
 /* ---------- optional photo / github ---------- */
 $('enhance').onchange=e=>{$('githubWrap').style.display=e.target.checked?'block':'none';};
@@ -1038,6 +1136,7 @@ $('photo').onchange=e=>{const f=e.target.files[0],prev=$('photoprev');
   $('err').textContent='Photo must be a JPG, PNG or WebP image.';e.target.value='';return;}
  $('photoname').textContent=f.name+' · '+fmtSize(f.size);
  document.querySelector('label[for="photo"]').textContent='Replace photo';prev.innerHTML='<img alt="Profile photo preview"><button type="button" class="btn ghost" id="photoremove" style="padding:8px 18px;font-size:14px">Remove photo</button>';
+ const oldImg=prev.querySelector('img');if(oldImg&&oldImg.src.startsWith('blob:'))URL.revokeObjectURL(oldImg.src);
  prev.querySelector('img').src=URL.createObjectURL(f);
  $('photoremove').onclick=()=>{e.target.value='';prev.innerHTML='';
   $('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';document.querySelector('label[for="photo"]').textContent='Add your photo';};};
@@ -1045,8 +1144,7 @@ $('photo').onchange=e=>{const f=e.target.files[0],prev=$('photoprev');
 /* ---------- generate: button spinner only, portfolio shown directly ---------- */
 function setCreating(on){const b=$('generate');b.disabled=on||!selectedFile;b.setAttribute('aria-busy',on?'true':'false');
  b.innerHTML=on?'<span class="btn-spin" aria-hidden="true"></span>Creating…':'Build My Portfolio →';
- const c=$('creating');if(c){c.classList.toggle('show',!!on);c.setAttribute('aria-hidden',on?'false':'true');
-  if(on)c.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});}}
+ const c=$('creating');if(c){c.classList.toggle('show',!!on);c.setAttribute('aria-hidden',on?'false':'true');}}
 function postForm(body){
  return new Promise((resolve,reject)=>{
   const xhr=new XMLHttpRequest();
@@ -1070,7 +1168,7 @@ async function generate(){
  const ph=$('photo').files[0];
  if(ph&&selectedFile.size+ph.size>4.3*1024*1024){
   $('err').textContent='Resume and photo together are too large (max 4.3 MB combined). Please use a smaller photo or resume.';return;}
- busy=true;portfolio='';profileName='';$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('retry').style.display='none';setCreating(true);
+ busy=true;$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('retry').style.display='none';setCreating(true);
  const body=new FormData();body.append('resume',selectedFile);
  if(ph)body.append('photo',ph);
  body.append('enhance',$('enhance').checked?'1':'0');
@@ -1132,12 +1230,17 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{
 $('startOver').onclick=()=>$('again').click();
 $('fullscreen').onclick=()=>{const w=$('frameWrap');
  if(w.requestFullscreen)w.requestFullscreen().catch(()=>{$('err').textContent='Fullscreen is not available in this browser.';});};
-$('again').onclick=()=>{isSample=false;clearFile();$('result').style.display='none';$('example').style.display='none';portfolio='';profileData=null;resetProjImgState();renderProjImgPanel();setSticky(false);renderStudio();
+$('again').onclick=()=>{isSample=false;clearFile();$('result').style.display='none';$('example').style.display='none';portfolio='';profileData=null;profileName='';previewLight=false;$('previewMode').textContent='☀ Light';resetProjImgState();renderProjImgPanel();setSticky(false);renderStudio();
+ $('preview').srcdoc='';$('meta').textContent='';$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('sampleBanner').hidden=true;$('frameUrl').textContent='your-portfolio.html';$('err').textContent='';$('retry').style.display='none';
+ document.querySelectorAll('.vis').forEach(c=>c.checked=true);$('densitySel').value='comfortable';$('zoomSel').value='1';$('preview').style.zoom='1';customAccent='';$('accentPick').value='#8c5a24';
+ document.querySelectorAll('[data-device]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.device==='100%'?'true':'false'));$('frameInner').style.maxWidth='100%';
+ const ph=$('photo');ph.value='';$('photoprev').innerHTML='';$('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';document.querySelector('label[for="photo"]').textContent='Add your photo';
  $('create').scrollIntoView({behavior:reduced?'auto':'smooth'});$('pick').focus();};
-$('open').onclick=()=>{const w=window.open('','_blank');
+$('open').onclick=()=>{if(!portfolio){toast('Build a portfolio first');return;}const w=window.open('','_blank');
  if(!w){$('err').textContent='Popup blocked — please allow popups, or use Download instead.';return;}
  w.document.write(portfolio);w.document.close();};
 $('download').onclick=()=>{
+ if(!portfolio){toast('Build a portfolio first');return;}
  const slug=(profileName||'portfolio').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'portfolio';
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([portfolio],{type:'text/html'}));
@@ -1178,8 +1281,8 @@ function applyCustom(){
    :'#'+c.value+'{display:none}nav .links a[href="#'+c.value+'"]{display:none}';});
  portfolio=portfolio.replace(/<style id="w2h-custom">[\s\S]*?<\/style>/,'');
  if(css)portfolio=portfolio.replace('</head>','<style id="w2h-custom">'+css+'</style></head>');
- $('preview').srcdoc=portfolio;}
-$('accentPick').oninput=e=>{customAccent=e.target.value;applyCustom();};
+ setPreview();}
+let accentTimer=null;$('accentPick').oninput=e=>{customAccent=e.target.value;clearTimeout(accentTimer);accentTimer=setTimeout(applyCustom,140);};
 $('accentReset').onclick=()=>{customAccent='';applyCustom();toast('Accent reset to theme default');};
 $('densitySel').onchange=applyCustom;
 document.querySelectorAll('.vis').forEach(c=>c.onchange=applyCustom);
@@ -1263,7 +1366,7 @@ function projImgCoverDoc(){
 }
 function projImgCommit(doc){
  portfolio='<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
- $('preview').srcdoc=portfolio;
+ setPreview();
 }
 function injectProjImg(i,title,dataUri){
  const {doc,cards}=projImgCoverDoc();
@@ -1388,6 +1491,8 @@ $('sampleDemo').onclick=async()=>{const b=$('sampleDemo');if(b.disabled||busy)re
 
 /* paste-to-upload + replace */
 document.addEventListener('paste',e=>{
+ const tag=(e.target.tagName||'').toLowerCase();
+ if(tag==='input'||tag==='textarea'||e.target.isContentEditable)return;
  const f=[...(e.clipboardData||{}).files||[]][0];
  if(f&&/\.(pdf|docx)$/i.test(f.name)){selectFile(f);toast('Resume pasted: '+f.name);}});
 $('replaceFile').onclick=()=>$('file').click();
@@ -1403,27 +1508,30 @@ $('githuburl').oninput=e=>{
 
 /* copy / print / zoom */
 $('copyHtml').onclick=async()=>{
- if(!portfolio)return;
+ if(!portfolio){toast('Build a portfolio first');return;}
  try{await navigator.clipboard.writeText(portfolio);toast('Portfolio HTML copied. Go share it.');}
  catch(e){$('err').textContent='Copy was blocked by the browser — use Download instead.';}};
 $('printBtn').onclick=()=>{
  const w=$('preview').contentWindow;
- if(w){w.focus();w.print();}else toast('Build a portfolio first');};
+ if(portfolio&&w){w.focus();w.print();}else toast('Build a portfolio first');};
 $('zoomSel').onchange=e=>{$('preview').style.zoom=e.target.value;};
 
 /* scroll progress + back to top */
 const backTop=$('backTop');
+let scrollTick=false;
 addEventListener('scroll',()=>{
- const h=document.documentElement,d=h.scrollHeight-h.clientHeight;
- $('scrollProgress').style.width=(d>0?h.scrollTop/d*100:0)+'%';
- backTop.classList.toggle('show',h.scrollTop>600);},{passive:true});
+ if(scrollTick)return;scrollTick=true;
+ requestAnimationFrame(()=>{scrollTick=false;
+  const h=document.documentElement,d=h.scrollHeight-h.clientHeight;
+  $('scrollProgress').style.width=(d>0?h.scrollTop/d*100:0)+'%';
+  backTop.classList.toggle('show',h.scrollTop>600);});},{passive:true});
 backTop.onclick=()=>scrollTo({top:0,behavior:reduced?'auto':'smooth'});
 
 /* keyboard shortcuts */
 document.addEventListener('keydown',e=>{
- if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
  const tag=(e.target.tagName||'').toLowerCase();
- if(tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable)return;
+ if(tag==='input'||tag==='textarea'||tag==='select'||tag==='button'||tag==='a'||tag==='summary'||e.target.isContentEditable)return;
  if(e.key==='/'){e.preventDefault();$('create').scrollIntoView({behavior:reduced?'auto':'smooth'});$('pick').focus();}
  else if(e.key==='t'||e.key==='T')randomTheme();
  else if((e.key==='g'||e.key==='G')&&selectedFile&&!busy)generate();});

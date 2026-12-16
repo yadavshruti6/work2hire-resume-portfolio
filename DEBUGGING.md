@@ -222,3 +222,37 @@ python -m unittest discover -s tests -v
   OriginalThemeRestored (5 tests); stale blue-default assertions in
   test_retheme.py / test_premium_copy_20261217.py updated. Full suite
   5053 tests passing.
+- Glitch audit (17 Dec night, "thoda glitch kr lg rh, rat bhr
+  functionality improve kro"): preview srcdoc reloads now coalesce
+  (30 ms) and preserve iframe scroll instead of flicker/reset on every
+  theme/layout/accent change; accent + theme-search debounced; landing
+  anchors get scroll-margin-top under the sticky nav; Download/Open/
+  Copy/Print/Preview guarded when no portfolio exists (no empty file);
+  a failed regeneration keeps the previous portfolio instead of
+  clearing it; Start over fully resets preview/meta/visibility/zoom/
+  device/accent/photo; invalid file clears the stale selection, same
+  file can be re-picked, drag highlight uses a depth counter (no
+  child-element flicker), paste ignored while typing, shortcuts ignore
+  buttons/links/key-repeat, creating card no longer scroll-jumps,
+  photo object URLs revoked, scroll progress rAF-throttled. Generated
+  portfolio: typing no longer blanks the headline on load, tilt is
+  rAF-throttled without transition fighting, scroll progress
+  rAF-throttled. Cream Gold original theme, nav, links, circular
+  photo and project visuals untouched. Tests:
+  tests/test_glitch_fixes_20261217.py (14 tests); 3 stale assertions
+  updated. Full suite 5067 tests passing.
+
+- Mobile responsiveness/spacing (17 Dec night): Shruti reported phone
+  spacing looked off. Added a spacing-only mobile layer (<=760px and
+  <=420px) to the landing page (both index copies byte-identical):
+  16px gutters, tighter hero/section rhythm (44px sections), smaller
+  h1, full-width generate/device controls, 2-column summary cards,
+  half-width layout buttons, viewport-height preview iframe, compact
+  studio/FAQ/footer. Same layer in portfolio.py for generated/downloaded
+  portfolios: compact pill nav with shrinkable selects, hero/main
+  padding 124/18/44 and 6/18/54, 36px sections (cream/midnight-gold
+  sections 28/16/24), smaller cards/stats/skill tiles, bands at
+  calc(100% - 36px). Cream-gold palette untouched, photo stays
+  strictly circular (mobile avatar clamp keeps 1:1). Sample portfolio
+  regenerated. Tests: tests/test_mobile_spacing_20261217.py (6 tests).
+  Full suite 5073 tests passing.

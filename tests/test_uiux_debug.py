@@ -68,7 +68,7 @@ class TestLandingUiux(unittest.TestCase):
 
     def test_stale_result_cleared_before_generate(self):
         self.assertIn("$('summary').innerHTML=''", INDEX)
-        self.assertIn("portfolio='';profileName=''", INDEX)
+        self.assertNotIn("busy=true;portfolio='';", INDEX)  # failure keeps previous portfolio
 
 
 class TestEndpointsAnd404(unittest.TestCase):

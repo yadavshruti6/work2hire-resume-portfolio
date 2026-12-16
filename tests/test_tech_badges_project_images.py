@@ -171,7 +171,7 @@ class ProjectImagePanel(unittest.TestCase):
                        "cover.replaceWith(nc)",
                        "doc.createElement('template')",
                        "tpl.innerHTML=projImgOriginals[i]",
-                       "$('preview').srcdoc=portfolio"):
+                       "setPreview();"):
             self.assertIn(marker, self.index, marker)
         # Download / open / copy all read the same updated `portfolio` var.
         self.assertIn("new Blob([portfolio]", self.index)

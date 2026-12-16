@@ -178,7 +178,7 @@ class PreviewStudioModal(unittest.TestCase):
 
     def test_preview_iframe_wiring(self):
         # srcdoc assigned on generate + every re-skin path
-        self.assertGreaterEqual(self.index.count("$('preview').srcdoc=portfolio"), 4)
+        self.assertGreaterEqual(self.index.count('setPreview();'), 4)  # coalesced, scroll-preserving srcdoc
         self.assertIn('id="preview" title="Generated portfolio preview"', self.index)
         # same-origin srcdoc composites reliably (opaque-origin rendered
         # blank white in some browsers); reasoning documented in markup
