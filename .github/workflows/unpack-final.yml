@@ -53,27 +53,34 @@ jobs:
           set -euxo pipefail
           grep -RinE "Less resume|More presence|20 featured|Explore|30 themes|contact-icon|contact|Sample Preview|Download|health" index.html README.md app.py api templates static 2>/dev/null | head -160 || true
           python - <<'PY'
-          import os, sys
+          import os, sys, threading, urllib.request, urllib.error
           sys.path.insert(0, os.getcwd())
-          from app import app
-          print('ROUTES', sorted(str(r) for r in app.url_map.iter_rules()))
-          c = app.test_client()
-          for path in ['/', '/api/health', '/health']:
-              r = c.get(path)
-              print(path, r.status_code, r.content_type, len(r.data))
-              print(r.get_data(as_text=True)[:800])
-          text = c.get('/').get_data(as_text=True)
+          from http.server import ThreadingHTTPServer
+          from app import Handler
+          server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+          port = server.server_address[1]
+          threading.Thread(target=server.serve_forever, daemon=True).start()
+          def get(path):
+              try:
+                  with urllib.request.urlopen(f'http://127.0.0.1:{port}{path}', timeout=10) as r:
+                      return r.status, r.headers.get_content_type(), r.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.headers.get_content_type(), e.read()
+          results = {}
+          for path in ['/', '/api/health', '/health', '/sample/sample-resume.pdf']:
+              status, ctype, data = get(path)
+              results[path] = (status, ctype, data)
+              print(path, status, ctype, len(data))
+              print(data[:800].decode('utf-8', 'replace'))
+          text = results['/'][2].decode('utf-8', 'replace')
           for marker in ['Less resume', 'More presence', '20 featured', 'Explore', '30 themes', 'Sample Preview', 'contact']:
               print('MARKER', marker, marker.lower() in text.lower())
-          for endpoint in ['/api/sample/generate', '/api/generate/sample', '/api/sample']:
-              for payload in [{"theme": "cream-gold", "layout": "modern"}, {"sample": True, "theme": "cream-gold", "layout": "modern"}]:
-                  try:
-                      rr = c.post(endpoint, json=payload)
-                      print('SAMPLE', endpoint, payload, rr.status_code, rr.content_type, len(rr.data))
-                      print(rr.get_data(as_text=True)[:500])
-                  except Exception as e:
-                      print('SAMPLE_ERROR', endpoint, repr(e))
-          assert c.get('/').status_code == 200
+          assert results['/'][0] == 200
+          assert results['/health'][0] == 200
+          assert results['/api/health'][0] == 200
+          assert results['/sample/sample-resume.pdf'][0] == 200
+          server.shutdown()
+          print('SMOKE OK')
           PY
       - name: Commit unpacked final build
         shell: bash
