@@ -1,7 +1,7 @@
-# Portfolio Studio — Turn Your Resume Into a Portfolio That Stands Out
+# Portfolio Studio — Less resume. More presence.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1242%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5008%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (1242 tests) | Stdlib, runs anywhere with no setup |
+| Tests | `unittest` (5008 tests) | Stdlib, runs anywhere with no setup |
 
 The assessment brief recommends React + Vite + Tailwind, Flask, PyMuPDF
 and Pydantic; see the honest-deviation note at the end of this README for
@@ -44,19 +44,19 @@ structured and designed automatically, with **no manual data entry and no
 invented details**. One resume. A complete professional presence. The result
 is one standalone HTML file that works fully offline.
 
-Its visual identity is a signature pair. **Light mode — Cream Gold:**
+Its visual identity is a signature pair. **☀ Light — Cream Gold:**
 bright warm cream/ivory (`#faf3e3`) surfaces, beige/taupe and soft
 gold-brown (`#8c5a24`, `#96682e`) accents and buttons, serif display
-headings, soft rounded cards and arch decorative shapes. **Dark mode — Midnight Gold:**
+headings, soft rounded cards and arch decorative shapes. **🌙 Dark — Midnight Gold:**
 black (`#0a0908`) surfaces, champagne gold (`#e7c58b`, `#c6a15b`)
-accents and gold buttons, serif headings and arch shapes. System mode
-follows `prefers-color-scheme` into the same pair, the labelled
-**Mode: Light / Dark / System** toggle is in the nav, and text/background
-pairs in both modes meet WCAG AA contrast (≥ 4.5:1).
+accents and gold buttons, serif headings and arch shapes. Before a
+choice is tapped, the page follows `prefers-color-scheme` into the same
+pair; the visible **☀ Light / 🌙 Dark** toggle is in the nav, and
+text/background pairs in both appearances meet WCAG AA contrast (≥ 4.5:1).
 
-![Landing page — Cream Gold light mode](screenshots/07-landing-light.png)
+![Landing page — Cream Gold Light](screenshots/07-landing-light.png)
 
-![Landing page — Midnight Gold dark mode](screenshots/07-landing-dark.png)
+![Landing page — Midnight Gold Dark](screenshots/07-landing-dark.png)
 
 There are exactly **30 themes**, built from 30 premium palettes
 (Background | Primary | Secondary | Accent, exact codes in the table
@@ -115,7 +115,7 @@ external images, works offline in the download, light and dark.
 1. **Upload** a resume (PDF/DOCX, up to 4 MB, up to 20 pages) by
    drag-and-drop, file picker, or paste. Optional profile photo
    (JPG/PNG/WebP, up to 1.5 MB; resume + photo together ≤ 4.3 MB).
-   No file handy? **Sample Preview** runs the full flow on a clearly
+   No file handy? **Try the Demo** runs the full flow on a clearly
    labelled fictional sample (Kabir Malhotra).
 2. **Extract & structure** — name, headline, summary, skills (grouped by
    category), experience, projects, education, achievements and links are
@@ -127,7 +127,7 @@ external images, works offline in the download, light and dark.
    (search, favourites, surprise-me, custom accent colour), section
    visibility toggles and density control. Switching is instant, in the
    preview and inside the downloaded file.
-4. **One theme gallery** — a single "Find the Look That Defines You"
+4. **One theme gallery** — a single Design Studio gallery ("Good design looks good on everyone. Great design feels like you.")
    section (no duplicate style pickers). All 30 themes are preserved:
    the **top 20 are featured first** (Cobalt Glass, Indigo, Cyber Tech,
    Deep Space and Iridescent Glow lead) and the remaining 10 sit behind
@@ -138,7 +138,7 @@ external images, works offline in the download, light and dark.
    skills after generation.
    A sticky action bar keeps the selected theme + layout and the
    Download / Open actions in reach, especially on mobile. A processing
-   modal ("Putting your experience together") shows honest stages:
+   modal ("Connecting the dots…") shows honest stages:
    resume received (real upload %), understanding your profile, then
    preparing your website — a stage is only marked done when it really finishes.
 5. **Preview & download** — device-width preview (desktop/tablet/mobile),
@@ -197,13 +197,13 @@ external images, works offline in the download, light and dark.
   found and heads-up warnings after every generation, powered by the
   structured profile JSON in the API response.
 - **Private by design** — processing happens in memory; nothing is
-  stored, no account, no database. Favourites/mode preferences live in
+  stored, no account, no database. Favourites and Light/Dark preferences live in
   your browser's localStorage on the landing page only — the generated
   portfolio contains no storage code.
 - **Accessible & responsive** — skip links, visible focus states,
   keyboard shortcuts (`/` upload, `T` surprise theme, `G` generate),
   reduced-motion support, content visible even if JS fails, and
-  light-mode theme accents verified at WCAG AA contrast (≥ 4.5:1).
+  Light theme accents verified at WCAG AA contrast (≥ 4.5:1).
 - **Generated portfolio extras** — active-section nav, mobile menu,
   skill filter/search, experience timeline with date badges, project
   tech chips, copy-email button, print stylesheet, favicon and
@@ -233,10 +233,10 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-1242 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5008 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
-light-mode AA contrast, theme-switch regression, 20 synthetic resumes
+Light AA contrast, theme-switch regression, 20 synthetic resumes
 end-to-end, concurrency isolation, frontend markers, sticky-bar clearance,
 section renumbering, query-string routing, sample-data counts,
 tech-specific skill badges (React/Next.js/MongoDB/AWS/Docker/TypeScript
@@ -245,8 +245,8 @@ upload panel (validation, injection and theme-switch preservation),
 the reference-rich visuals (floating top-skill badges, about image
 card/feature rows, real-count stats band, Lavender × Purple light
 richness, reduced-motion/responsive behaviour), and the Cream Gold /
-Midnight Gold retheme (landing light/dark identity, labelled mode
-toggle, system-mode following, AA contrast in both modes, exactly 30
+Midnight Gold retheme (landing Light/Dark identity, visible ☀/🌙
+toggle, system following, AA contrast in both appearances, exactly 30
 palette themes with signature mapping, rich light+dark variants).
 
 ## How the studio is put together
@@ -255,7 +255,7 @@ The landing page is a single self-contained HTML file (inline CSS/JS, no
 build step) that talks to one JSON API. The backend validates the upload,
 extracts text, parses it into a structured profile, optionally enriches
 projects with real GitHub README screenshots, and renders a standalone
-portfolio HTML document from that profile. Theme/layout/mode switching is
+portfolio HTML document from that profile. Theme/layout/Light-Dark switching is
 pure CSS-variable and attribute switching, so it works identically in the
 live preview and inside the downloaded file. Nothing is persisted: each
 request is processed in memory and the response carries the profile, the
@@ -432,7 +432,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-1242 tests), and documentation (this README, real screenshots, sample
+5008 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
@@ -451,7 +451,7 @@ files).
 ## Latest screenshots (17 Dec 2026 build)
 
 ![Landing page, desktop — premium copy, Cream Gold](screenshots/13-landing-desktop-latest.png)
-*Landing (desktop): hero, upload card, labelled Sample Preview.*
+*Landing (desktop): hero, upload card, labelled live demo.*
 
 ![Upload section](screenshots/14-upload-section.png)
 *Upload: drag-and-drop, PDF/DOCX, size guidance.*
@@ -460,7 +460,7 @@ files).
 *After generation: real counts, sections detected, Review Your Profile, theme studio.*
 
 ![Theme selection and review](screenshots/16-theme-review.png)
-*Personalise Your Portfolio: 30 themes previewed with extracted data.*
+*Fine-tune your look: 30 themes previewed with extracted data.*
 
 ![Landing page, mobile](screenshots/17-landing-mobile-latest.png)
 *Landing (mobile, 390 px): responsive, no horizontal overflow.*
@@ -503,7 +503,7 @@ only optional variable (`PORT`).
   entry can be removed before download (`POST /api/render-profile`, stateless,
   sanitized, duplicates removed, invalid/`javascript:` links dropped).
 - **Sample vs real**: the fictional Kabir Malhotra sample is labelled
-  "Sample Preview" in the result; uploading a real resume clears the flag,
+  "Fictional demo profile" in the result; uploading a real resume clears the flag,
   so sample data never mixes into a real portfolio.
 - **Typography system**: exactly two font families via tokens
   (`--font-display` Georgia serif stack, `--font-body` Inter/system stack),

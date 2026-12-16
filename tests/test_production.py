@@ -121,7 +121,7 @@ class Landing(unittest.TestCase):
         self.assertNotIn('id="enhance" checked', self.index)
         self.assertIn("4.3*1024*1024", self.index)  # combined budget, frontend
         self.assertIn("XMLHttpRequest", self.index)  # real upload progress
-        self.assertIn("Sample Preview", self.index)  # labelled synthetic sample
+        self.assertIn("Fictional demo profile", self.index)  # labelled synthetic sample
         self.assertIn('id="studioGrid"', self.index)  # one merged theme gallery
         self.assertNotIn('id="swatches"', self.index)
         self.assertIn('data-device="390px"', self.index)
@@ -206,11 +206,11 @@ class PreviewStudioModal(unittest.TestCase):
         self.assertIn('<a href="#projects">Projects</a>', out)  # link exists to hide
 
     def test_sample_button_labelled_fictional(self):
-        self.assertIn("Sample Preview</button>", self.index)
+        self.assertIn("Try the Demo</button>", self.index)
 
     def test_processing_modal_honest_stages(self):
         for marker in ('id="processModal"', 'id="stage1"', 'id="stage2"',
-                       'id="stage3"', "Putting your experience together",
+                       'id="stage3"', "Connecting the dots…",
                        "Uploading Resume", "Extracting Information",
                        "Generating Portfolio", 'id="processRetry"',
                        "showProcess(selectedFile.name)",
@@ -224,13 +224,13 @@ class PreviewStudioModal(unittest.TestCase):
                        'id="studioGrid"', 'id="themeCount"', 'id="favOnly"',
                        'id="exploreMore"', 'id="prevTheme"', 'id="nextTheme"',
                        'id="startOver"', 'id="stickyBar"', 'id="stickyDownload"',
-                       "Find the Look That Defines You", "20 featured of 30 themes",
+                       "Good design looks good on everyone. Great design feels like you.", "20 featured of 30 themes",
                        "THEME_META", "renderStudio", "syncStudioSelection",
                        "escHtml(name)", "escHtml(head)"):
             self.assertIn(marker, self.index, marker)
         # duplicate style sections merged into one gallery
         self.assertEqual(self.index.count('id="studioGrid"'), 1)
-        self.assertEqual(self.index.count("Find the Look That Defines You"), 1)
+        self.assertEqual(self.index.count("Good design looks good on everyone. Great design feels like you."), 1)
         self.assertNotIn('id="studioSearch"', self.index)
         self.assertNotIn('id="swatches"', self.index)
         # every theme has categories + an original description
@@ -267,29 +267,26 @@ class TestPortfolioStudioRebrand(unittest.TestCase):
         for marker in (
             "Portfolio<b> Studio</b>",
             "Portfolio Studio",
-            "Turn Your Resume Into a",
-            "Portfolio That Stands Out.",
-            "One resume. A portfolio built around you.",
-            "Generate My Portfolio",
-            "Explore Themes",
-            "Let&rsquo;s Create Your Professional Presence",
-            "How It Works",
-            "Explore Themes",
-            "Features",
-            "Showcase",
-            "FAQ",
-            "From Resume to Portfolio in Three Steps",
-            "Upload Resume", "Extract Your Details", "Get Your Portfolio",
-            "Find your ideal design...",
-            "Everything Your Professional Profile Needs",
-            "Structured Profile", "Project Showcase",
-            "Flexible Visual Styles", "Responsive by Design",
-            "Ready-to-Share Output", "Resume-Based Content",
-            "Your profile at a glance",
-            "A Better Way to Showcase What You Do",
-            "Your Work Deserves More Than a Resume",
-            "Designed with intention. Built around your work.",
-            "Designed with intention. Built around your work.",
+            "Less resume. More presence.",
+            "Your work speaks.", "Now give it a stage.",
+            "Turn your resume into a portfolio that actually gets noticed.",
+            "One resume. Zero busywork. A portfolio worth showing off.",
+            "Build My Portfolio →", "Explore Designs", "Try the Demo",
+            "Let's turn that resume into something bigger.",
+            "The Process", "The Design Studio", "The Experience",
+            "The Preview", "FAQs", "Create My Portfolio",
+            "THREE STEPS. THAT'S IT.", "From resume to remarkable.",
+            "Drop Your Resume", "We Connect the Dots", "Make It Yours",
+            "Find your vibe...",
+            "MORE THAN A PRETTY PAGE.",
+            "Everything you need. Nothing you don't.",
+            "Your Style, Your Combination", "Your Story, Organised",
+            "Let Your Work Do the Talking", "Looks Sharp Everywhere",
+            "Yours to Take Anywhere", "Real You. No Made-Up Claims.",
+            "The highlights.",
+            "This is what your next introduction could look like.",
+            "Your next opportunity deserves a better first impression.",
+            "Built with intention. Designed to make an impression.",
             "#faf3e3", "#fffaf0", "#8c5a24", "#7a4f22", "#241a10",  # Cream Gold light
             "#0a0908", "#171410", "#e7c58b", "#c6a15b", "#f7ecd7",  # Midnight Gold dark
             "Georgia", "hero-decor", "Cream Gold", "Midnight Gold",
@@ -325,7 +322,7 @@ class TestIconImageRichAndSignatureThemes(unittest.TestCase):
         self.assertEqual(THEME_LABELS["cream-gold"], "Cream Gold")
         self.assertEqual(THEME_LABELS["midnight-gold"], "Midnight Gold")
         for marker in ("midnight-mocha", "Midnight Mocha – Ice Cream Edition",
-                       "30 themes", "of 30 themes", "240 combinations",
+                       "30 themes", "of 30 themes", "240 ways",
                        "Charcoal × Orange", "White × Navy Blue",
                        "Lavender × Purple", "Cream Gold", "Midnight Gold",
                        "cream-gold", "midnight-gold"):

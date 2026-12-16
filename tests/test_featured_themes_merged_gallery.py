@@ -41,8 +41,8 @@ class FeaturedThemes(unittest.TestCase):
         self.assertEqual(self.index.count('id="studioGrid"'), 1)
         self.assertEqual(self.index.count('id="themeSearch"'), 1)
         self.assertEqual(self.index.count('id="catPills"'), 1)
-        self.assertEqual(self.index.count("Find the Look That Defines You"), 1)
-        self.assertEqual(self.index.count("Personalise Your Portfolio"), 1)
+        self.assertEqual(self.index.count("Good design looks good on everyone. Great design feels like you."), 1)
+        self.assertEqual(self.index.count("Fine-tune your look."), 1)
         for gone in ('id="swatches"', 'id="studioSearch"', 'id="studioCount"',
                      'id="studio"', "filterThemes"):
             self.assertNotIn(gone, self.index, gone)

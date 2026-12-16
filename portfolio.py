@@ -7,7 +7,7 @@ Theme system: 30 themes led by the two signature looks — Cream Gold
 and Midnight Gold (black + champagne gold, serif, arch photo frame, gold
 buttons) — plus the retained colour combinations. Layouts:
 Modern, Minimal, Bento, Editorial. Switching is instant (CSS vars),
-no re-processing. Light/dark mode included.
+no re-processing. Light/Dark included.
 """
 import json
 import re
@@ -202,9 +202,23 @@ def _safe_url(u):
             return ""
         u = "https://" + u
     host = u[8:].split("/")[0].split("?")[0].split("#")[0]
-    if "@" in host or "." not in host or host.startswith(".") or ".." in host:
+    if "@" in host or "." not in host or ".." in host:
         return ""
-    if not re.fullmatch(r"[A-Za-z0-9.-]+(?::\d+)?", host):
+    m = re.fullmatch(r"([A-Za-z0-9.-]+)(?::(\d+))?", host)
+    if not m:
+        return ""
+    hostname, port = m.group(1).rstrip("."), m.group(2)
+    if port is not None and not (1 <= int(port) <= 65535):
+        return ""
+    labels = hostname.split(".")
+    # Reject IP literals (incl. 127.0.0.1) and malformed labels/TLDs:
+    # resume links are public profile/project pages, never raw IPs.
+    if all(label.isdigit() for label in labels):
+        return ""
+    if len(labels[-1]) < 2 or not labels[-1].isalpha():
+        return ""
+    if any(not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?", label)
+           for label in labels):
         return ""
     return u
 
@@ -403,10 +417,11 @@ _TECH_ALIASES = {
  "node": "nodejs", "mongo": "mongodb", "postgres": "postgresql",
  "amazonwebservices": "aws", "amazonaws": "aws", "googlecloud": "gcp",
  "googlecloudplatform": "gcp", "k8s": "kubernetes", "tailwindcss": "tailwind",
- "vuejs": "vue", "angularjs": "angular", "js": "javascript", "ts": "typescript",
+ "angularjs": "angular", "js": "javascript", "ts": "typescript",
  "html5": "html", "css3": "css", "golang": "go", "cpp": "cplusplus",
  "rest": "restapi", "restapis": "restapi", "restfulapi": "restapi",
- "sklearn": "scikitlearn", "springboot": "spring",
+ "sklearn": "scikitlearn", "springboot": "spring", "expressjs": "express",
+ "swiftui": "swift", "vuejs": "vue",
 }
 # Ordered substring rules: specific names before the generic ones they
 # contain (javascript before java, github before git, mysql before sql...).
@@ -437,7 +452,12 @@ _FALLBACK_COLORS = ["#2563eb", "#7c3aed", "#db2777", "#ea580c",
                     "#059669", "#0891b2", "#4f46e5", "#b45309"]
 
 def _tech_key(skill):
-    """Canonical badge key for a skill string, or '' for the fallback chip."""
+    """Canonical badge key for a skill string, or '' for the fallback chip.
+
+    Token-based matching: a needle must be a whole token (or a token with
+    a known suffix like js/css/ui), so "Digital" never matches Git and
+    "Capital" never matches API.
+    """
     raw = str(skill or "").strip().lower()
     if raw in ("c++", "c ++"):
         return "cplusplus"
@@ -449,9 +469,21 @@ def _tech_key(skill):
         return norm
     if norm in _TECH_ALIASES:
         return _TECH_ALIASES[norm]
-    for needle, key in _TECH_CONTAINS:
-        if needle in norm:
-            return key
+    needles = dict(_TECH_CONTAINS)
+    if norm in needles:  # joined multi-word, e.g. googlecloud, amazonwebservices
+        return needles[norm]
+    tokens = [re.sub(r"(?<=[a-z])\d+$", "", t)
+              for t in re.findall(r"[a-z0-9+#]+", raw)]
+    for tok in tokens:
+        if tok in _TECH_BADGES:
+            return tok
+        if tok in _TECH_ALIASES:
+            return _TECH_ALIASES[tok]
+        if tok in needles:
+            return needles[tok]
+        for needle, key in _TECH_CONTAINS:
+            if tok.startswith(needle) and tok[len(needle):] in ("js", "css", "ui", "db", "sql"):
+                return key
     return ""
 
 def _tech_badge(skill, cls="tech-badge", decorative=False):
@@ -613,7 +645,8 @@ def _short(text, limit=64):
     text = " ".join(str(text or "").split())
     if len(text) <= limit:
         return text
-    return text[:limit].rsplit(" ", 1)[0].rstrip(" ,;-") + "…"
+    cut = text[:max(limit - 1, 0)].rsplit(" ", 1)[0].rstrip(" ,;-")
+    return (cut or text[:max(limit - 1, 0)]) + "…"
 
 
 def _count_rows(p):
@@ -679,20 +712,25 @@ def _stats_band(p):
 
 
 def _project_kind(text):
-    x=text.lower()
-    rules=[(("agri","farm","crop","plant","soil","leaf"),"agri"),
-    (("attendance","face","biometric","recognition"),"vision"),
-    (("trello","kanban","task","board","todo","project manager"),"kanban"),
-    (("shop","cart","commerce","store","food","restaurant","delivery"),"commerce"),
-    (("chat","message","social","forum"),"chat"),
-    (("dashboard","analytics","chart","data","metric","finance","expense","bank"),"dashboard"),
-    (("mobile","android","ios","flutter","react native"),"mobile"),
-    (("health","medical","hospital","fitness"),"health"),
-    (("learn","education","course","quiz","school","student"),"education"),
-    (("api","backend","server","microservice","database"),"backend"),
-    (("ai","ml","machine learning","vision","model","nlp","chatbot"),"ai")]
-    for keys,kind in rules:
-        if any(k in x for k in keys): return kind
+    """Classify a project by whole words/phrases only, so "Dashboard"
+    is not kanban (board) and "Domain"/"Email" are not AI."""
+    x = " " + re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()) + " "
+    words = set(x.split())
+    rules = [(("agri", "agrisense", "farm", "crop", "plant", "soil", "leaf"), "agri"),
+    (("attendance", "face", "biometric", "recognition"), "vision"),
+    (("trello", "trelloban", "kanban", "task", "board", "todo", "project manager"), "kanban"),
+    (("shop", "cart", "commerce", "store", "food", "restaurant", "delivery"), "commerce"),
+    (("chat", "chatbot", "message", "social", "forum"), "chat"),
+    (("dashboard", "analytics", "chart", "data", "metric", "finance", "expense", "bank", "banking"), "dashboard"),
+    (("mobile", "android", "ios", "flutter", "react native"), "mobile"),
+    (("health", "medical", "hospital", "fitness"), "health"),
+    (("learn", "education", "course", "quiz", "school", "student"), "education"),
+    (("api", "backend", "server", "microservice", "database"), "backend"),
+    (("ai", "ml", "machine learning", "vision", "model", "nlp"), "ai")]
+    for keys, kind in rules:
+        for k in keys:
+            if (" " + k + " ") in x if " " in k else k in words:
+                return kind
     return "web"
 
 def _project_cover_art(title, tech="", details=None):
@@ -723,7 +761,7 @@ def _project_cover_art(title, tech="", details=None):
 
 
 def _normalize_skills(p):
-    aliases={"react.js":"React","reactjs":"React","node.js":"Node.js","nodejs":"Node.js","next.js":"Next.js","nextjs":"Next.js","js":"JavaScript","ts":"TypeScript","tailwind css":"Tailwind CSS","tailwindcss":"Tailwind CSS","postgres":"PostgreSQL","mongo":"MongoDB","html5":"HTML","css3":"CSS","rest api":"REST APIs","rest apis":"REST APIs"}
+    aliases={"react.js":"React","reactjs":"React","node":"Node.js","node.js":"Node.js","nodejs":"Node.js","next":"Next.js","next.js":"Next.js","nextjs":"Next.js","js":"JavaScript","ts":"TypeScript","tailwind css":"Tailwind CSS","tailwindcss":"Tailwind CSS","postgres":"PostgreSQL","mongo":"MongoDB","html5":"HTML","css3":"CSS","rest api":"REST APIs","rest apis":"REST APIs"}
     def clean(vals):
         out=[];seen=set()
         for v in vals or []:
@@ -901,7 +939,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             add(sid, label, label, title, f'<div class="grid">{cards}</div>')
 
     _photo_early = p.get("photo", "")
-    _initials_early = "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)[:2]).upper() or "P"
+    _initials_early = "".join(w[0] for w in re.findall(r"[^\W\d_]+", name, re.UNICODE)[:2]).upper() or "P"
     # Contact: exactly one button per platform, repo/drive links excluded
     contact, seen_label = [], set()
     _email_ok = bool(p.get("email")) and bool(re.fullmatch(r"[\w.+-]+@[\w-]+\.[\w.-]+", str(p["email"]).strip()))
@@ -976,7 +1014,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
     add("contact", "Contact", "Contact", "Get in touch", contact_inner)
 
     photo = p.get("photo", "")
-    initials_all = "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)[:2]).upper() or "P"
+    initials_all = "".join(w[0] for w in re.findall(r"[^\W\d_]+", name, re.UNICODE)[:2]).upper() or "P"
     if isinstance(photo, str) and _DATA_URI.match(photo):
         photo_html = (f'<div class="photo-card"><div class="photo-ring">'
                       f'<img class="avatar" src="{photo}" alt="Portrait of {escape(name)}"></div>'
@@ -1474,7 +1512,7 @@ body.light[data-theme="midnight-gold"] .cta-band{{background:linear-gradient(120
 body.light[data-theme="midnight-gold"] .cta-band p{{color:#e8dcc0}}
 body.light[data-theme="midnight-gold"] footer{{background:#171208;color:#e8dcc0}}
 
-/* Light-palette themes: exact palette in light mode */
+/* Light-palette themes: exact palette in Light */
 body.light[data-theme="dusty-rose"]{{--bg:#FAF3F1;--panel:#fffaf8;--card:#fffaf8;--line:#75505A26;--text:#3d272e;--muted:#75505A;--a1:#9c5f6d;--a2:#75505A;--a3:#a86a72}}
 body.light[data-theme="powder-blue"]{{--bg:#F1F7FA;--panel:#ffffff;--card:#ffffff;--line:#31566E26;--text:#1d3a4d;--muted:#31566E;--a1:#2f6d8f;--a2:#31566E;--a3:#3d7d9e}}
 body.light[data-theme="olive"]{{--bg:#F6F0DF;--panel:#fffdf4;--card:#fffdf4;--line:#525a3a26;--text:#2c331f;--muted:#525a3a;--a1:#5c6636;--a2:#39402A;--a3:#6d7740}}
@@ -1519,7 +1557,7 @@ body{{font-feature-settings:'kern' 1,'liga' 1;text-rendering:optimizeLegibility}
 <div class="links" id="navLinks">{nav_html}</div>
 <select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
 <select id="layoutSel" aria-label="Layout">{layout_opts}</select>
-<button id="mode" type="button" aria-label="Toggle light or dark mode" title="Light / Dark">☀ Light</button></nav>
+<button id="mode" type="button" aria-label="Switch to Dark" title="Light / Dark">☀ Light</button></nav>
 <header class="hero" id="top">{hero_motifs}<div class="hero-grid"><div><div class="eyebrow hello-chip"><span class="hello-dot" aria-hidden="true"></span>Hello, I&rsquo;m</div>
 <h1>{escape(name)}</h1>{typing_html}
 {f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></div>{photo_html}</div></header>
@@ -1534,7 +1572,7 @@ document.getElementById('layoutSel').onchange=function(){{b.dataset.layout=this.
 var menuBtn=document.getElementById('menuBtn');
 menuBtn.onclick=function(){{var l=document.getElementById('navLinks');l.classList.toggle('open');menuBtn.setAttribute('aria-expanded',l.classList.contains('open'))}};
 var mode=document.getElementById('mode');
-function label(){{mode.textContent=b.classList.contains('light')?'🌙 Dark':'☀ Light'}}label();
+function label(){{var light=b.classList.contains('light');mode.textContent=light?'🌙 Dark':'☀ Light';mode.setAttribute('aria-label',light?'Switch to Light':'Switch to Dark')}}label();
 mode.onclick=function(){{b.classList.toggle('light');label()}};
 var reveals=document.querySelectorAll('.reveal');
 function showReveal(el){{el.classList.add('in')}}

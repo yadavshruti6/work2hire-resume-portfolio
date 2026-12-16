@@ -29,14 +29,14 @@ class TestLandingUiux(unittest.TestCase):
         self.assertEqual(INDEX, TEMPLATE)
 
     def test_hero_and_cta(self):
-        self.assertIn("Portfolio That Stands Out.", INDEX)
-        self.assertIn("Transform your experience, skills and projects", INDEX)
-        self.assertIn("Generate My Portfolio", INDEX)
+        self.assertIn("Your work speaks.", INDEX)
+        self.assertIn("Turn your resume into a portfolio that actually gets noticed.", INDEX)
+        self.assertIn("Build My Portfolio →", INDEX)
         self.assertIn("resume into a", INDEX.lower())
 
     def test_upload_drag_drop_file_info_remove_replace(self):
         for marker in ('id="drop"', "dragenter", "dragover", "drop",
-                       "Browse Resume", "Maximum file size 4 MB",
+                       "Browse Resume", "Up to 4 MB",
                        'id="fileName"', 'id="fileMeta"',
                        'id="replaceFile"', 'id="removeFile"',
                        "Replace selected resume", "Remove selected resume"):
@@ -46,7 +46,7 @@ class TestLandingUiux(unittest.TestCase):
         for stage in ("Uploading Resume", "Extracting Information",
                       "Organising Profile", "Generating Portfolio",
                       'id="stage4"', 'id="genSkeleton"',
-                      "success-banner", "Your Portfolio Is Ready"):
+                      "success-banner", "Your portfolio is ready."):
             self.assertIn(stage, INDEX, stage)
 
     def test_accessibility_and_responsive_guards(self):

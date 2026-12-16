@@ -56,15 +56,16 @@ def test_review_edit_dedupe_and_sanitize():
 
 def test_review_panel_and_sample_separation_in_index():
     index = open(os.path.join(os.path.dirname(__file__), "..", "index.html")).read()
-    for marker in ("Review Your Profile", "rvApply", "sampleBanner", "Sample Preview",
+    for marker in ("Review Your Profile", "rvApply", "sampleBanner", "Fictional demo profile",
                    "/api/render-profile", "isSample"):
         assert marker in index, marker
 
 def test_premium_copy_exact():
     INDEX = open(os.path.join(os.path.dirname(__file__), "..", "index.html")).read()
-    if True:
-        for marker in ("Turn Your Resume Into a","Portfolio That Stands Out.","Transform your experience, skills and projects into a refined personal website designed to make a lasting professional impression.","One resume. A portfolio built around you.","Create Your Professional Presence","Drop your resume to get started","Generate My Portfolio","Explore Themes","From Resume to Portfolio in Three Steps","Find the Look That Defines You","Choose Your Layout","Personalise Your Portfolio","Everything Your Professional Profile Needs","A Better Way to Showcase What You Do","Your Portfolio Is Ready","Bring Your Projects to Life","Your Work Deserves More Than a Resume","Designed with intention. Built around your work.","Overview","Showcase","Create Your Portfolio","Preview Portfolio","Download HTML Portfolio","Open Full Preview","Save Theme","Generate New Portfolio","Sample Preview"):
-            assert marker in INDEX, marker
+    for marker in ("Less resume. More presence.","Your work speaks.", "Now give it a stage.","Turn your resume into a portfolio that actually gets noticed.","One resume. Zero busywork. A portfolio worth showing off.","Create My Portfolio","Explore Designs","Let's turn that resume into something bigger.","Your resume goes here.","Make it personal.","Build My Portfolio →","Try the Demo","LIVE DEMO · SAMPLE PROFILE","Meet your portfolio, before you build yours.","Fictional demo profile","From resume to remarkable.","Good design looks good on everyone. Great design feels like you.","Find your vibe...","Your Favourites","Surprise Me","Add your signature colour.","Reset to Original","Fine-tune your look.","Add real project screenshots","Everything you need. Nothing you don't.","This is what your next introduction could look like.","Build Yours →","Your Portfolio, Ready.","The highlights.","Sections in your portfolio","Professional links","Take a closer look.","Download Your Portfolio","View Full Portfolio","Start a New Portfolio","Copy Portfolio HTML","Give Your Projects a Visual Upgrade","Show the work, not just the words.","No screenshot yet","Add a Screenshot","Your next opportunity deserves a better first impression.","Let's Build Your Portfolio →","A few things you might be wondering.","Built with intention. Designed to make an impression."):
+        assert marker in INDEX, marker
+    for banned in ("Find the Look That Defines You","Generate My Portfolio","Download HTML Portfolio","Open Full Preview","Generate New Portfolio","Sample Preview","Your Portfolio Is Ready","Bring Your Projects to Life","Designed with intention. Built around your work."):
+        assert banned not in INDEX, banned
 
 
 # Allow `python -m unittest discover` to run these pytest-style functions.

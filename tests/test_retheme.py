@@ -63,13 +63,16 @@ class LandingRetheme(unittest.TestCase):
             self.assertNotIn(gone, self.index, gone)
         self.assertIn("setTheme('cream-gold')", self.index)
 
-    def test_mode_toggle_labelled_and_system_follows_os(self):
-        for marker in ('id="mode"', 'id="modeLabel">Mode: System<',
-                       "'Mode: '+p[0].toUpperCase()",
+    def test_light_dark_toggle_labelled_and_system_follows_os(self):
+        for marker in ('id="mode"', 'id="modeIcon" aria-hidden="true">☀</span>',
+                       'id="modeLabel">Light</span>',
+                       "APPEARANCE_ICONS={light:'☀',dark:'🌙'}",
                        "matchMedia('(prefers-color-scheme: light)')",
                        "addEventListener('change'",
                        "dataset.modePref==='system'"):
             self.assertIn(marker, self.index, marker)
+        for banned in ("Mode:", "Colour mode", "light mode", "dark mode"):
+            self.assertNotIn(banned, self.index)
 
     def test_landing_contrast_aa_both_modes(self):
         pairs = [  # (foreground, background) actually paired in the CSS
@@ -114,7 +117,7 @@ class SignatureThemes(unittest.TestCase):
         for gone in ("emerald-cream", "obsidian-gold"):
             self.assertNotIn(gone, index, gone)
         self.assertIn("30 themes", index)
-        self.assertIn("240 combinations", index)
+        self.assertIn("240 ways", index)
 
     def test_default_and_fallback_are_cream_gold(self):
         self.assertIn('<body data-theme="cream-gold"',

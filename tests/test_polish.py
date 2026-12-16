@@ -142,20 +142,37 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class ModeToggleVisibility(unittest.TestCase):
-    def test_landing_mode_toggle_prominent(self):
+class LightDarkToggleVisibility(unittest.TestCase):
+    def test_landing_light_dark_toggle_prominent(self):
         index = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-        self.assertIn('id="modeIcon"', index)
-        self.assertIn('id="modeLabel"', index)
-        self.assertIn("MODE_ICONS", index)
+        template = open(os.path.join(ROOT, "templates/index.html"),
+                        encoding="utf-8").read()
+        self.assertEqual(index, template)
+        self.assertIn('id="modeIcon" aria-hidden="true">☀</span>', index)
+        self.assertIn('id="modeLabel">Light</span>', index)
+        self.assertIn("APPEARANCE_ICONS={light:'☀',dark:'🌙'}", index)
+        self.assertIn("next==='dark'?'Dark':'Light'", index)
+        self.assertIn("toast(next==='dark'?'🌙 Dark':'☀ Light')", index)
         self.assertIn("#mode{display:inline-flex", index)
+        self.assertIn("#modeIcon{flex:none;font-size:16px", index)
         self.assertIn("border:1.5px solid var(--a1)", index)
+        for banned in ("Mode:", "Colour mode", "light mode", "dark mode",
+                       "Toggle preview light or dark mode"):
+            self.assertNotIn(banned, index)
+        # Preview toggle uses the same visible sun/moon labels, including
+        # after a fresh generation resets it.
+        self.assertIn('id="previewMode" class="pill-btn" type="button" '
+                      'aria-label="Switch preview to Dark">☀ Light</button>', index)
+        self.assertIn("$('previewMode').textContent='☀ Light'", index)
 
-    def test_generated_mode_toggle_prominent(self):
+    def test_generated_light_dark_toggle_prominent(self):
         from portfolio import render_portfolio
         html = render_portfolio({"name": "Test Person", "headline": "Dev",
                                  "skills": ["Python"], "projects": [],
                                  "experience": [], "education": []})
         self.assertIn("☀ Light", html)
         self.assertIn("🌙 Dark", html)
+        self.assertIn('aria-label="Switch to Dark"', html)
+        self.assertIn("mode.setAttribute('aria-label',light?'Switch to Light':'Switch to Dark')", html)
+        self.assertNotIn("light or dark mode", html)
         self.assertIn("nav button#mode", html)

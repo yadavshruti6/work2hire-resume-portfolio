@@ -27,7 +27,7 @@ KNOWN_SKILLS = ["Python", "JavaScript", "TypeScript", "React", "Next.js", "Node.
                 "Linux", "Angular", "Vue", "Express", "Firebase", "Supabase", "Kafka",
                 "LangChain", "LangGraph", "Prisma", "Hibernate", "Jetpack Compose", "Android"]
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-PHONE = re.compile(r"(\+?\d[\d\s-]{8,}\d)")
+PHONE = re.compile(r"(\+?\d[\d\s().-]{8,}\d)")
 URL = re.compile(
     r"https?://[^\s<>\"')\]}]+"
     r"|www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s<>\"')\]}]*"
@@ -153,12 +153,12 @@ def parse_skills(items, full_text):
     for _b, line in items:
         if ":" in line and len(line.split(":", 1)[0]) < 42:
             cat, rest = line.split(":", 1)
-            vals = [v.strip(" .") for v in re.split(r"[,|•]", rest) if 1 < len(v.strip()) < 45]
+            vals = [v.strip(" .") for v in re.split(r"[,|•]", rest) if 0 < len(v.strip()) < 45]
             if vals:
                 groups.setdefault(cat.strip().title(), []).extend(vals)
                 flat.extend(vals)
                 continue
-        vals = [v.strip(" .") for v in re.split(r"[,|•]", line) if 1 < len(v.strip()) < 45]
+        vals = [v.strip(" .") for v in re.split(r"[,|•]", line) if 0 < len(v.strip()) < 45]
         if vals:
             # Includes one-skill-per-bullet layouts (single value per line).
             groups.setdefault(list(groups)[-1] if groups else "Skills", []).extend(vals)
@@ -196,7 +196,7 @@ def parse_resume_text(text):
             continue
         words = line.split()
         if (not name and 1 < len(words) <= 4
-                and all(re.fullmatch(r"[A-Za-z][A-Za-z0-9.'-]*", w) for w in words)
+                and all(re.fullmatch(r"[^\W\d_](?:[^\W_]|[.'-])*", w, re.UNICODE) for w in words)
                 and line.lower() not in ("curriculum vitae", "resume", "cv")):
             name = line.title() if line.isupper() else line
         elif name and not headline and len(line) < 90:

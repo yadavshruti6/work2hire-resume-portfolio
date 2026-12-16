@@ -133,7 +133,7 @@ class ProjectImagePanel(unittest.TestCase):
         self.assertIn('id="projImgList"', self.index)
         self.assertIn('id="projImgCount"', self.index)
         self.assertIn('id="projImgMsg"', self.index)
-        self.assertIn("Bring Your Projects to Life", self.index)
+        self.assertIn("Show the work, not just the words.", self.index)
         # Panel sits in the result section, above the preview frame.
         self.assertLess(self.index.index('id="result"'),
                         self.index.index('id="projImgPanel"'))
@@ -146,7 +146,7 @@ class ProjectImagePanel(unittest.TestCase):
                        "proj-img-row", "proj-img-thumb", "proj-img-title",
                        "proj-img-status", "'projImgInput'+i", "'projImgAdd'+i",
                        "'projImgRemove'+i", "proj-img-input", "proj-img-add",
-                       "proj-img-remove", "Add project image", "Replace image",
+                       "proj-img-remove", "Add a Screenshot", "Replace Screenshot",
                        "accept='image/png,image/jpeg,image/webp'",
                        "resetProjImgState();renderProjImgPanel()"):
             self.assertIn(marker, self.index, marker)
