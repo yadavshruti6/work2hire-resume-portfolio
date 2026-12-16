@@ -1,0 +1,35 @@
+name: Unpack final redeploy build
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/unpack-final-redeploy.yml"]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack, verify and commit final build
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          test -f work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          test -f /tmp/unpacked/api/index.py
+          test -f /tmp/unpacked/README.md
+          grep -Eq "78 (automated )?tests" /tmp/unpacked/README.md
+          python3 -m py_compile /tmp/unpacked/api/index.py
+          cd /tmp/unpacked && python3 -m unittest discover -s tests 2>&1 | tee /tmp/tests.log; cd -
+          grep -q "Ran 78 tests" /tmp/tests.log
+          grep -q "^OK" /tmp/tests.log
+          rsync -a --delete --exclude=".git/" --exclude="work2hire-resume-portfolio.zip" --exclude=".github/workflows/unpack-final-redeploy.yml" /tmp/unpacked/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack-final-redeploy.yml
+          git add -A
+          git status --short
+          git commit -m "Deploy final redeploy build (README 78 tests)"
+          git push origin HEAD:main
