@@ -43,7 +43,7 @@ jobs:
           python-version: "3.12"
       - name: Install and test
         run: |
-          pip install -r requirements.txt
+          pip install -r requirements.txt pytest
           if [ -d tests ]; then python -m pytest -q; fi
       - name: Smoke test app
         run: |
