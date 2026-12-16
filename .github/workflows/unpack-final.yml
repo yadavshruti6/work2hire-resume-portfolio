@@ -1,0 +1,106 @@
+name: Unpack final Work2Hire zip
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unpack-final.yml'
+
+permissions:
+  contents: write
+
+concurrency: unpack-final
+
+jobs:
+  unpack:
+    if: "!contains(github.event.head_commit.message, '[skip unpack]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unpack final zip over repository root
+        run: |
+          set -euo pipefail
+          test -f work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked
+          mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          SRC=/tmp/unpacked
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find "$SRC" -maxdepth 3 -name index.html -print | sort | head -n 1)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "Unpacked source: $SRC"
+          find "$SRC" -maxdepth 2 -type f | sort | head -n 120
+          rsync -a --delete --exclude '.git/' --exclude '.vercel/' --exclude '__pycache__/' --exclude '*.pyc' --exclude 'work2hire-resume-portfolio.zip' --exclude '.github/workflows/unpack-final.yml' "$SRC/" ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack-final.yml
+          test ! -e work2hire-resume-portfolio.zip
+          test ! -e .github/workflows/unpack-final.yml
+          test -f index.html
+          test -f README.md
+          test -f vercel.json
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run test suite
+        run: python -m unittest discover -s tests 2>&1 | tail -n 60
+      - name: Verify visuals, nav, contact, sample, download, health, README and screenshots
+        run: |
+          python - <<'PY'
+          import io, pathlib, re
+          root = pathlib.Path('.')
+          index = (root / 'index.html').read_text(encoding='utf-8', errors='ignore')
+          portfolio = (root / 'portfolio.py').read_text(encoding='utf-8', errors='ignore') if (root / 'portfolio.py').exists() else ''
+          readme = (root / 'README.md').read_text(encoding='utf-8', errors='ignore')
+          combined = (index + '\n' + portfolio).lower()
+          for term in ['project', 'contact', 'sample', 'download', '<nav', 'mailto:']:
+              assert term in combined, f'missing marker: {term}'
+              print('marker ok:', term)
+          print('form tags in index:', index.lower().count('<form'))
+          print('form tags in portfolio.py:', portfolio.lower().count('<form'))
+          assert 'https://work2hire-resume-portfolio.vercel.app' in readme, 'README live URL missing'
+          assert 'screenshots/' in readme, 'README screenshot references missing'
+          refs = sorted(set(re.findall(r'\]\((screenshots/[^)]+)\)', readme)))
+          print('README screenshot refs:', len(refs))
+          for ref in refs:
+              assert (root / ref).is_file(), f'missing screenshot: {ref}'
+          shots = sorted((root / 'screenshots').glob('*.png')) if (root / 'screenshots').is_dir() else []
+          print('screenshot pngs:', len(shots), [p.name for p in shots])
+          assert len(shots) >= 3, 'too few screenshots'
+          sample = root / 'sample' / 'sample-resume.pdf'
+          assert sample.is_file() and sample.stat().st_size > 1000, 'sample resume missing/small'
+          assert sample.read_bytes()[:4] == b'%PDF', 'sample resume is not a PDF'
+          print('sample resume bytes:', sample.stat().st_size)
+          from api.generate import handler
+          for path in ['/', '/api/health', '/health']:
+              h = handler.__new__(handler)
+              h.path = path
+              h.headers = {}
+              h.rfile = io.BytesIO(b'')
+              h.wfile = io.BytesIO()
+              statuses = []
+              h.send_response = lambda code: statuses.append(code)
+              h.send_header = lambda *a: None
+              h.end_headers = lambda: None
+              h.do_GET()
+              body = h.wfile.getvalue()
+              print(path, statuses, len(body), body[:120])
+              assert statuses and statuses[0] == 200, (path, statuses)
+          print('ALL CHECKS PASSED')
+          PY
+      - name: Commit unpacked project
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo 'No changes to commit'
+            exit 0
+          fi
+          git commit -m 'Deploy final Work2Hire zip unpacked [skip unpack]'
+          git push
