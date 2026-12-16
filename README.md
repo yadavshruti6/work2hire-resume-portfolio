@@ -90,7 +90,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-77 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+78 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 24 themes × 4 layouts rendering,
 light-mode AA contrast, theme-switch regression, 20 synthetic resumes
@@ -179,7 +179,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (24 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-77 tests), and documentation (this README, real screenshots, sample
+78 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
