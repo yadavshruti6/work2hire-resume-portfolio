@@ -294,7 +294,6 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     contact, seen_label = [], set()
     if p.get("email"):
         contact.append(f'<a class="btn" href="mailto:{escape(p["email"])}">Email me</a>')
-        contact.append(f'<button class="btn ghost" type="button" id="copyEmail" data-email="{escape(p["email"])}">Copy email</button>')
         seen_label.add("Email")
     for link in p.get("links", []):
         u = _safe_url(link)
@@ -314,10 +313,43 @@ def render_portfolio(p, theme="rodic", layout="modern"):
             continue
         seen_label.add(label)
         contact.append(f'<a class="btn ghost" href="{escape(u)}" target="_blank" rel="noopener">{label} &#8599;</a>')
-    contact_inner = f'<div class="card contact-card"><div class="cta">{"".join(contact)}</div></div>' if contact else ""
-    bits = [b for b in [p.get("email", ""), p.get("phone", "")] if b]
-    if bits:
-        contact_inner += '<p class="muted">' + " &middot; ".join(escape(b) for b in bits) + "</p>"
+    # Contact as clean card rows — only fields actually present in the resume.
+    rows = []
+    if p.get("email"):
+        rows.append(
+            '<div class="contact-row"><span class="cr-label">Email</span>'
+            f'<a class="cr-value" href="mailto:{escape(p["email"])}">{escape(p["email"])}</a>'
+            f'<button class="btn ghost small" type="button" id="copyEmail" data-email="{escape(p["email"])}">Copy email</button></div>')
+    if p.get("phone"):
+        tel = re.sub(r"[^+0-9]", "", p["phone"])
+        rows.append(
+            '<div class="contact-row"><span class="cr-label">Phone</span>'
+            f'<a class="cr-value" href="tel:{escape(tel)}">{escape(p["phone"])}</a></div>')
+    if p.get("location"):
+        rows.append(
+            '<div class="contact-row"><span class="cr-label">Location</span>'
+            f'<span class="cr-value">{escape(p["location"])}</span></div>')
+    for link in p.get("links", []):
+        u = _safe_url(link)
+        if not u or "drive.google" in u:
+            continue
+        if "linkedin.com" in u:
+            label, action = "LinkedIn", "Connect"
+        elif "github.com" in u:
+            if len([x for x in u.split("/") if x]) > 3:
+                continue
+            label, action = "GitHub", "View code"
+        elif "leetcode.com" in u:
+            label, action = "LeetCode", "View profile"
+        else:
+            label, action = "Portfolio / Link", "Open"
+        if any(f'cr-label">{label}<' in r for r in rows):
+            continue
+        rows.append(
+            f'<div class="contact-row"><span class="cr-label">{label}</span>'
+            f'<a class="cr-value" href="{escape(u)}" target="_blank" rel="noopener">{action} &#8599;</a></div>')
+    contact_inner = ('<div class="card contact-card"><div class="contact-rows">'
+                     + "".join(rows) + "</div></div>") if rows else ""
     add("contact", "Contact", "Contact", "Get in touch", contact_inner)
 
     photo = p.get("photo", "")
@@ -477,7 +509,7 @@ html:not(.js) .reveal{{opacity:1;transform:none}}
 .tech-chips{{margin:10px 0 4px}}.small-chip{{padding:4px 11px;font-size:12.5px}}
 .proj-cover{{aspect-ratio:16/10;min-height:0}}
 .proj-cover.img-cover img{{height:100%;aspect-ratio:16/10}}
-.contact-card{{padding:28px}}.contact-card .cta{{margin-top:0}}
+.contact-card{{padding:14px 28px}}.contact-card .cta{{margin-top:0}}.contact-rows{{display:grid}}.contact-row{{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:17px 2px;border-top:1px solid var(--line)}}.contact-row:first-child{{border-top:0}}.cr-label{{flex:0 0 118px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}}.cr-value{{font-weight:700;color:var(--text);text-decoration:none;overflow-wrap:anywhere}}a.cr-value:hover{{color:var(--a1)}}.contact-row .btn{{margin-left:auto}}@media(max-width:560px){{.cr-label{{flex-basis:100%}}.contact-row .btn{{margin-left:0}}}}
 .chart-note{{font-size:13px;margin:-8px 0 6px}}
 nav .links a.active{{color:var(--a1)}}
 #topBtn{{opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}}
@@ -512,8 +544,15 @@ menuBtn.onclick=function(){{var l=document.getElementById('navLinks');l.classLis
 var mode=document.getElementById('mode');
 function label(){{mode.textContent=b.classList.contains('light')?'Dark':'Light'}}label();
 mode.onclick=function(){{b.classList.toggle('light');label()}};
-var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting)e.target.classList.add('in')}})}},{{threshold:.08}});
-document.querySelectorAll('.reveal').forEach(function(el){{io.observe(el)}});
+var reveals=document.querySelectorAll('.reveal');
+function showReveal(el){{el.classList.add('in')}}
+if('IntersectionObserver' in window){{
+ var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting){{showReveal(e.target);io.unobserve(e.target)}}}})}},{{threshold:0,rootMargin:'0px 0px -6% 0px'}});
+ reveals.forEach(function(el){{io.observe(el)}});
+}}else{{reveals.forEach(showReveal)}}
+/* Fallback: content must never stay hidden if IO never fires (e.g. inside a
+   preview iframe). Anything in/near the viewport is revealed after 1.2s. */
+setTimeout(function(){{reveals.forEach(function(el){{var r=el.getBoundingClientRect();if(r.top<innerHeight*1.15)showReveal(el)}})}},1200);
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('[data-count]').forEach(function(el){{var end=parseInt(el.dataset.count,10);if(!isFinite(end)||reduced)return;var start=null;function tick(ts){{if(!start)start=ts;var p=Math.min((ts-start)/900,1);el.textContent=Math.round(end*p);if(p<1)requestAnimationFrame(tick)}}requestAnimationFrame(tick)}});
 var progress=document.getElementById('progress'),topBtn=document.getElementById('topBtn');
@@ -521,8 +560,8 @@ function onScroll(){{var h=document.documentElement,d=h.scrollHeight-h.clientHei
 addEventListener('scroll',onScroll,{{passive:true}});onScroll();
 topBtn.onclick=function(){{scrollTo({{top:0,behavior:reduced?'auto':'smooth'}})}};
 var navA={{}};document.querySelectorAll('nav .links a').forEach(function(a){{navA[a.getAttribute('href').slice(1)]=a}});
-var spy=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting){{Object.values(navA).forEach(function(a){{a.classList.remove('active')}});if(navA[e.target.id])navA[e.target.id].classList.add('active')}}}})}},{{rootMargin:'-40% 0px -55% 0px'}});
-document.querySelectorAll('main section[id]').forEach(function(el){{spy.observe(el)}});
+var spy=('IntersectionObserver' in window)?new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting){{Object.values(navA).forEach(function(a){{a.classList.remove('active')}});if(navA[e.target.id])navA[e.target.id].classList.add('active')}}}})}},{{rootMargin:'-40% 0px -55% 0px'}}):null;
+if('IntersectionObserver' in window)document.querySelectorAll('main section[id]').forEach(function(el){{spy.observe(el)}});
 var ce=document.getElementById('copyEmail');
 if(ce)ce.onclick=function(){{var done=function(){{ce.textContent='Copied!';setTimeout(function(){{ce.textContent='Copy email'}},1800)}};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ce.dataset.email).then(done).catch(function(){{ce.textContent=ce.dataset.email}});

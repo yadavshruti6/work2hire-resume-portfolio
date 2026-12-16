@@ -15,7 +15,7 @@ standalone HTML file that works fully offline.
 1. **Upload** a resume (PDF/DOCX, up to 4 MB, up to 20 pages) by
    drag-and-drop, file picker, or paste. Optional profile photo
    (JPG/PNG/WebP, up to 1.5 MB; resume + photo together ≤ 4.3 MB).
-   No file handy? **Try sample resume** runs the full flow on a clearly
+   No file handy? **Try sample resume (fictional)** runs the full flow on a clearly
    labelled fictional sample (Alex Sharma).
 2. **Extract & structure** — name, headline, summary, skills (grouped by
    category), experience, projects, education, achievements and links are
@@ -27,7 +27,14 @@ standalone HTML file that works fully offline.
    (search, favourites, surprise-me, custom accent colour), section
    visibility toggles and density control. Switching is instant, in the
    preview and inside the downloaded file.
-4. **Preview & download** — device-width preview (desktop/tablet/mobile),
+4. **Style studio** — after generation, search/filter all 24 themes by
+   category (Minimal / Professional / Creative / Developer / Dark); every
+   card is previewed with your own extracted name, headline and skills.
+   A sticky action bar keeps the selected theme + layout and the
+   Download / Open actions in reach, especially on mobile. A processing
+   modal shows honest stages: real upload %, then extraction, then
+   generation — a stage is only marked done when it really finishes.
+5. **Preview & download** — device-width preview (desktop/tablet/mobile),
    fullscreen, zoom, copy HTML, print, or download one standalone HTML
    file (no CDN, no webfonts, no external requests) named after the
    candidate.
@@ -83,7 +90,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-62 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+70 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 24 themes × 4 layouts rendering,
 light-mode AA contrast, theme-switch regression, 20 synthetic resumes
@@ -171,7 +178,27 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (24 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-62 tests), and documentation (this README, real screenshots, sample
+70 tests), and documentation (this README, real screenshots, sample
 files).
 
+![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
+
+![Processing modal — honest stages](screenshots/06-processing-modal.png)
+
 ![Mobile landing](screenshots/04-landing-mobile.png)
+
+
+## Preview iframe & sandboxing
+
+The generated portfolio is previewed in an `<iframe srcdoc>` with
+`sandbox="allow-scripts allow-same-origin allow-popups
+allow-popups-to-escape-sandbox"`. `allow-same-origin` is deliberate:
+the srcdoc is our own generated HTML, every resume value inside it is
+HTML-escaped on the server, links are restricted to http(s), and images
+to validated data URIs — the only scripts that run are the portfolio's
+own theme/layout/menu code. Same-origin previewing composites reliably
+in every browser (an opaque-origin srcdoc frame renders blank white in
+some), exposes the preview to assistive technology, and lets the Print
+button work. Reveal animations also have a timeout fallback, so
+portfolio content can never stay hidden if IntersectionObserver does
+not fire inside the frame.

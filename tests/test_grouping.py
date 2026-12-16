@@ -57,7 +57,9 @@ def test_no_duplicate_links_or_headline():
     p = parse_resume_text(RESUME)
     assert p["links"].count("https://github.com/aarav") == 1
     html = render_portfolio(p)
-    assert html.count(">GitHub &#8599;</a>") == 1
+    # contact card row: exactly one GitHub profile link (label + View code)
+    assert html.count('href="https://github.com/aarav"') == 1
+    assert html.count('cr-label">GitHub<') == 1
     assert "Full Stack Developer<br>" not in html  # headline once, in hero grad
     assert html.count('class="card proj"') == 2
 
