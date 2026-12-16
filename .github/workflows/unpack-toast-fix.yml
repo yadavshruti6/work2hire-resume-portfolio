@@ -1,0 +1,65 @@
+name: Unpack final toast-fix build
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/unpack-toast-fix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unpack zip, run tests, commit clean build
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh work2hire-resume-portfolio.zip
+          unzip -l work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpack
+          mkdir -p /tmp/unpack
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpack
+          echo "Files in zip:"
+          find /tmp/unpack -type f | sort
+          echo "Zip file count: $(find /tmp/unpack -type f | wc -l)"
+          SRC=/tmp/unpack
+          shopt -s dotglob nullglob
+          entries=(/tmp/unpack/*)
+          if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
+            SRC="${entries[0]}"
+          fi
+          echo "Unpack source: $SRC"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          find . -name __pycache__ -type d -prune -exec rm -rf {} +
+          find . -name .DS_Store -delete
+          rm -f work2hire-resume-portfolio.zip
+          rm -f .github/workflows/unpack-toast-fix.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          echo "Repository files after unpack:"
+          find . -path ./.git -prune -o -type f -print | sort
+          echo "Repository file count: $(find . -path ./.git -prune -o -type f -print | wc -l)"
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v 2>&1 | tee /tmp/tests.log
+          grep -E "Ran 78 tests" /tmp/tests.log
+          grep -x "OK" /tmp/tests.log
+          find . -name __pycache__ -type d -prune -exec rm -rf {} +
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Deploy final toast-fix build (78 tests)"
+          git push origin HEAD:main
