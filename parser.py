@@ -28,7 +28,13 @@ KNOWN_SKILLS = ["Python", "JavaScript", "TypeScript", "React", "Next.js", "Node.
                 "LangChain", "LangGraph", "Prisma", "Hibernate", "Jetpack Compose", "Android"]
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 PHONE = re.compile(r"(\+?\d[\d\s-]{8,}\d)")
-URL = re.compile(r"https?://[^\s)]+|(?:www\.)?[a-z0-9-]+\.(?:com|io|dev|in)/[^\s)]*", re.I)
+URL = re.compile(
+    r"https?://[^\s<>\"')\]}]+"
+    r"|www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s<>\"')\]}]*"
+    r"|(?:github|linkedin|leetcode|gitlab|bitbucket|kaggle|hackerrank|"
+    r"codechef|codeforces|medium|dev\.to|youtube|twitter|x)\.com/[^\s<>\"')\]}]+"
+    r"|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|io|dev|in|app|site|me|co|ai|xyz|net|org)/[^\s<>\"')\]}]+",
+    re.I)
 DATE = re.compile(r"\b(19|20)\d{2}\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
 BULLETS = "•·▪◦●○*-–—\uf0b7\uf0a7\uf076"
 
@@ -56,7 +62,7 @@ def split_sections(text):
             continue
         is_bullet = stripped[0] in BULLETS or not stripped[0].isalnum()
         line = clean(raw)
-        if not line or line.startswith("http"):
+        if not line or line.lower().startswith(("http://", "https://", "www.")) or URL.fullmatch(line):
             continue  # annotation URLs: links are extracted separately
         head = _heading(line)
         if head and not is_bullet:
@@ -186,7 +192,7 @@ def parse_resume_text(text):
     preamble, sections = split_sections(text)
     name = headline = ""
     for _b, line in preamble[:6]:
-        if EMAIL.search(line) or PHONE.search(line) or "http" in line.lower() or "|" in line:
+        if EMAIL.search(line) or PHONE.search(line) or URL.search(line) or "|" in line:
             continue
         words = line.split()
         if (not name and 1 < len(words) <= 4
@@ -201,11 +207,13 @@ def parse_resume_text(text):
     phones = [p.strip() for p in PHONE.findall(text) if len(re.sub(r"\D", "", p)) >= 10]
     links, seen_link = [], set()
     for u in URL.findall(text):
-        u = u.rstrip(".,")
-        if "@" in u:
+        u = u.rstrip(".,;:!?") 
+        if "@" in u.split("/")[0]:
             continue
-        if not u.startswith("http"):
-            u = "https://" + u
+        if u.lower().startswith("http://"):
+            u = "https://" + u[7:]  # https fix: upgrade insecure links
+        elif not u.lower().startswith("https://"):
+            u = "https://" + u  # bare domain / www. -> clickable https
         norm = u.lower().rstrip("/")
         if norm not in seen_link:
             seen_link.add(norm)

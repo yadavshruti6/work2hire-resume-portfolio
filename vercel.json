@@ -3,12 +3,27 @@
   "functions": {
     "api/generate.py": {
       "includeFiles": "{parser.py,portfolio.py,github_enrich.py}"
+    },
+    "api/render.py": {
+      "includeFiles": "{parser.py,portfolio.py,github_enrich.py}"
     }
   },
   "rewrites": [
     {
       "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/api/generate-portfolio",
+      "destination": "/api/generate"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/health"
+    },
+    {
+      "source": "/api/render-profile",
+      "destination": "/api/render"
     }
   ]
 }

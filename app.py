@@ -3,7 +3,7 @@ import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "api"))
-from generate import COMBINED_MAX, UploadError, generate
+from generate import COMBINED_MAX, UploadError, generate, render_profile
 
 MAX_BYTES = 4 * 1024 * 1024  # Vercel serverless body limit is ~4.5 MB
 INDEX = open(os.path.join(os.path.dirname(__file__), "templates", "index.html"), encoding="utf-8").read()
@@ -25,14 +25,27 @@ class Handler(BaseHTTPRequestHandler):
             path = os.path.join(os.path.dirname(__file__), "sample", "sample-resume.pdf")
             with open(path, "rb") as fh:
                 self._send(200, fh.read(), "application/pdf")
-        elif path == "/health":
+        elif path in ("/health", "/api/health"):
             self._send(200, json.dumps({"status": "ok"}), "application/json")
-        else:
+        elif path.startswith("/api/"):
             self._send(404, json.dumps({"error": "Not found"}), "application/json")
+        else:
+            not_found = os.path.join(os.path.dirname(__file__), "404.html")
+            with open(not_found, encoding="utf-8") as fh:
+                self._send(404, fh.read())
 
     def do_POST(self):
         # Accept both paths: Vercel may route /api/generate.py here.
-        if urlparse(self.path).path.rstrip("/") not in ("/api/generate", "/api/generate.py"):
+        if urlparse(self.path).path.rstrip("/") in ("/api/render", "/api/render-profile"):
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                result = render_profile(self.rfile.read(length))
+                return self._send(200, json.dumps(result), "application/json")
+            except UploadError as exc:
+                return self._send(exc.status, json.dumps({"error": str(exc)}), "application/json")
+            except Exception:
+                return self._send(500, json.dumps({"error": "Could not update your portfolio."}), "application/json")
+        if urlparse(self.path).path.rstrip("/") not in ("/api/generate", "/api/generate.py", "/api/generate-portfolio"):
             return self._send(404, json.dumps({"error": "Not found"}), "application/json")
         try:
             try:

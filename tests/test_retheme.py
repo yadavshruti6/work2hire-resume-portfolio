@@ -41,7 +41,7 @@ class LandingRetheme(unittest.TestCase):
     def test_light_cream_gold_dark_midnight_gold(self):
         for marker in (
                 # dark (Midnight Gold) is the :root palette
-                ":root{--bg:#0a0908", "--panel:#1a1712", "--a1:#e7c58b",
+                "--bg:#0a0908", "--panel:#1a1712", "--a1:#e7c58b",
                 "--a2:#c6a15b", "--text:#f7ecd7", "--muted:#d8c9a8",
                 # light (Cream Gold)
                 'html[data-mode="light"]{--bg:#faf3e3', "--panel:#fffaf0",

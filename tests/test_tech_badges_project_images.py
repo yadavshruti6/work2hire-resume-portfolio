@@ -133,7 +133,7 @@ class ProjectImagePanel(unittest.TestCase):
         self.assertIn('id="projImgList"', self.index)
         self.assertIn('id="projImgCount"', self.index)
         self.assertIn('id="projImgMsg"', self.index)
-        self.assertIn("Add your project images.", self.index)
+        self.assertIn("Bring Your Projects to Life", self.index)
         # Panel sits in the result section, above the preview frame.
         self.assertLess(self.index.index('id="result"'),
                         self.index.index('id="projImgPanel"'))

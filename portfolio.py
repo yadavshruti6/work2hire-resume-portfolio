@@ -170,9 +170,6 @@ def _aa_on_light(hex_color, target=4.5):
 # Per-theme light-mode accents (a1, a2, a3), each >= 4.5:1 on LIGHT_BG.
 LIGHT_ACCENTS = {k: tuple(_aa_on_light(v[i]) for i in (4, 5, 6))
                  for k, v in THEMES.items()}
-URL_RE = re.compile(r"https?://[^\s)]+")
-
-
 def _entry(e):
     if isinstance(e, dict):
         return e.get("title", ""), e.get("subtitle", ""), list(e.get("details", []))
@@ -180,16 +177,61 @@ def _entry(e):
 
 
 def _safe_url(u):
-    return u if isinstance(u, str) and u.startswith(("https://", "http://")) else ""
+    """Normalize + sanitize a resume URL for href use.
+
+    Bare domains and www. links get https://, http:// is upgraded to
+    https://, protocol-relative URLs get https:. Anything else
+    (javascript:, data:, vbscript:, file:, credentials-in-URL, spaces,
+    quotes, angle brackets, host without a dot) is rejected -> "".
+    """
+    if not isinstance(u, str):
+        return ""
+    u = u.strip().rstrip(".,;:!?")
+    if not u or any(c in u for c in ' \t\r\n<>"' + "'"):
+        return ""
+    low = u.lower()
+    if low.startswith(("javascript:", "data:", "vbscript:", "file:", "mailto:", "tel:")):
+        return ""
+    if low.startswith("//"):
+        u = "https:" + u
+    elif low.startswith("http://"):
+        u = "https://" + u[7:]
+    elif not low.startswith("https://"):
+        if "://" in u:
+            return ""
+        u = "https://" + u
+    host = u[8:].split("/")[0].split("?")[0].split("#")[0]
+    if "@" in host or "." not in host or host.startswith(".") or ".." in host:
+        return ""
+    if not re.fullmatch(r"[A-Za-z0-9.-]+(?::\d+)?", host):
+        return ""
+    return u
+
+
+URL_RE = re.compile(
+    r"https?://[^\s<>\"')\]}]+"
+    r"|www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s<>\"')\]}]*"
+    r"|(?:github|linkedin|leetcode|gitlab|bitbucket|kaggle|hackerrank|"
+    r"codechef|codeforces|medium|youtube|twitter|x)\.com/[^\s<>\"')\]}]+"
+    r"|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|io|dev|in|app|site|me|co|ai|xyz|net|org)/[^\s<>\"')\]}]+"
+    r"|[\w.+-]+@[\w-]+\.[\w.-]+", re.I)
 
 
 def _linkify(text):
+    """Escape text, turning every valid URL / email into a clickable link."""
     parts, last = [], 0
     for m in URL_RE.finditer(text):
+        raw = m.group(0).rstrip(".,;:!?")
+        if "@" in raw and "://" not in raw and "/" not in raw:
+            href = "mailto:" + raw
+        else:
+            href = _safe_url(raw)
+        if not href:
+            continue
         parts.append(escape(text[last:m.start()]))
-        url = m.group(0).rstrip(".,")
-        parts.append(f'<a href="{escape(url)}" target="_blank" rel="noopener">Open link &#8599;</a>')
-        last = m.start() + len(url)
+        parts.append(f'<a class="ext-link" href="{escape(href)}" target="_blank" '
+                     f'rel="noopener noreferrer">{escape(raw)}</a>')
+        last = m.start() + len(raw)
     parts.append(escape(text[last:]))
     return "".join(parts)
 
@@ -209,9 +251,10 @@ def _shots(e):
         out += '<div class="shots">' + "".join(
             f'<img class="shot" src="{s}" alt="{escape(e["name"])} screenshot" loading="lazy">' for s in imgs) + "</div>"
     repo = _safe_url(e.get("repo", ""))
-    btns = [f'<a class="btn ghost small" href="{escape(repo)}" target="_blank" rel="noopener">GitHub &#8599;</a>'] if repo else []
-    if _safe_url(e.get("live", "")):
-        btns.append(f'<a class="btn small" href="{escape(e["live"])}" target="_blank" rel="noopener">Live Demo &#8599;</a>')
+    btns = [f'<a class="btn ghost small" href="{escape(repo)}" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>'] if repo else []
+    live = _safe_url(e.get("live", ""))
+    if live:
+        btns.append(f'<a class="btn small" href="{escape(live)}" target="_blank" rel="noopener noreferrer">Live Demo &#8599;</a>')
     return out + f'<div class="cta">{"".join(btns)}</div>'
 
 
@@ -276,7 +319,7 @@ def _tech_icon(t):
 # deterministic coloured initials chip instead of a generic icon.
 def _tb_text(txt, x, y, size, fill, weight="800", style=""):
     return (f'<text x="{x}" y="{y}" text-anchor="middle" '
-            f'font-family="Arial,Helvetica,sans-serif" font-size="{size}" '
+            f'font-family="Georgia,serif" font-size="{size}" '
             f'font-weight="{weight}" fill="{fill}"{style}>{txt}</text>')
 
 _TECH_BADGES = {
@@ -286,7 +329,7 @@ _TECH_BADGES = {
  "python": '<rect x="7" y="5" width="21" height="21" rx="7" fill="#3776ab"/><rect x="20" y="22" width="21" height="21" rx="7" fill="#ffd343"/><rect x="20" y="18" width="8" height="12" fill="#3776ab"/><rect x="20" y="18" width="8" height="6" fill="#ffd343"/><circle cx="14.5" cy="12" r="2.6" fill="#fff"/><circle cx="33.5" cy="36" r="2.6" fill="#3776ab"/>',
  "mongodb": '<path d="M25 3c10 8 14 19 10 30-3 8-13 12-20 7C8 32 12 13 25 3Z" fill="#47a248"/><path d="M24 7v36" stroke="#116149" stroke-width="2.6" stroke-linecap="round"/><path d="M24 18c4-3 7-3 10-1M24 28c-4-2-7-2-9 0" fill="none" stroke="#b8e6c3" stroke-width="2"/>',
  "postgresql": '<circle cx="24" cy="24" r="21" fill="#336791"/><ellipse cx="21" cy="22" rx="11" ry="10.5" fill="#dbeafe"/><ellipse cx="15.5" cy="22" rx="5" ry="7.5" fill="#93c5fd"/><path d="M29 23q9 1 7.5 10-.8 5.5-6.5 4.5" fill="none" stroke="#dbeafe" stroke-width="5.5" stroke-linecap="round"/><circle cx="20" cy="19.5" r="1.9" fill="#1e3a5f"/><path d="M13 34q11 5 22 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
- "aws": '<rect x="2" y="7" width="44" height="34" rx="8" fill="#fff"/><text x="24" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="800" letter-spacing="-1" fill="#232f3e">aws</text><path d="M11 31q13 8 26 0" fill="none" stroke="#ff9900" stroke-width="3.2" stroke-linecap="round"/><path d="M37 31l-6-1.4 2.4 5.4Z" fill="#ff9900"/>',
+ "aws": '<rect x="2" y="7" width="44" height="34" rx="8" fill="#fff"/><text x="24" y="27" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="800" letter-spacing="-1" fill="#232f3e">aws</text><path d="M11 31q13 8 26 0" fill="none" stroke="#ff9900" stroke-width="3.2" stroke-linecap="round"/><path d="M37 31l-6-1.4 2.4 5.4Z" fill="#ff9900"/>',
  "docker": '<g fill="#2496ed" stroke="#fff" stroke-width="1.4"><rect x="14" y="17" width="7.5" height="6.5"/><rect x="22.5" y="17" width="7.5" height="6.5"/><rect x="31" y="17" width="7.5" height="6.5"/><rect x="18" y="9.5" width="7.5" height="6.5"/><rect x="26.5" y="9.5" width="7.5" height="6.5"/></g><path d="M5 29q1 11 16 11 17 0 22-13l-5 1.5Q36 24 29 24H14q-7 0-9 5Z" fill="#2496ed"/><circle cx="15" cy="31" r="1.8" fill="#fff"/><path d="M7 43q5-3 10 0t10 0 10 0" fill="none" stroke="#2496ed" stroke-width="2.4" stroke-linecap="round"/>',
  "git": '<rect x="11" y="11" width="26" height="26" rx="4" transform="rotate(45 24 24)" fill="#f05032"/><path d="M19 31V19m0 6q0 5 6 5h3" fill="none" stroke="#fff" stroke-width="2.6"/><g fill="#fff"><circle cx="19" cy="17" r="3.2"/><circle cx="19" cy="33" r="3.2"/><circle cx="30" cy="30" r="3.2"/></g>',
  "typescript": '<rect x="5" y="5" width="38" height="38" rx="6" fill="#3178c6"/>' + _tb_text("TS", 29, 37, 18, "#fff"),
@@ -748,9 +791,24 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
                 parts = [x.strip() for x in re.split(r"[,/]", tech) if x.strip()][:8]
                 tech_chips = '<div class="chips tech-chips">' + "".join(
                     f'<span class="chip small-chip">{_tech_badge(x, "tech-badge chip-badge")}{escape(x)}</span>' for x in parts) + "</div>"
+            proj_btns = ""
+            if not extra:
+                found = []
+                for raw in URL_RE.findall(" ".join([t, sub] + det)):
+                    u = _safe_url(raw)
+                    if u and u not in found:
+                        found.append(u)
+                btns = []
+                for u in found:
+                    if "github.com/" in u and len([x for x in u.split("/") if x]) > 3:
+                        btns.append(f'<a class="btn ghost small" href="{escape(u)}" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>')
+                    elif "github.com" not in u and "linkedin.com" not in u:
+                        btns.append(f'<a class="btn small" href="{escape(u)}" target="_blank" rel="noopener noreferrer">Live Demo &#8599;</a>')
+                if btns:
+                    proj_btns = f'<div class="cta">{"".join(btns[:3])}</div>'
             cards.append(f'<article class="card proj">{cover}<h3>{escape(title)}</h3>'
                          + tech_chips
-                         + extra + _details(det) + "</article>")
+                         + extra + _details(det) + proj_btns + "</article>")
         for e in p.get("github_projects", []):
             if e["repo"] not in shown:
                 initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", e["name"])[:2]).upper() or "P"
@@ -795,7 +853,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
         if label in seen_label:
             continue
         seen_label.add(label)
-        contact.append(f'<a class="btn ghost" href="{escape(u)}" target="_blank" rel="noopener">{label} &#8599;</a>')
+        contact.append(f'<a class="btn ghost" href="{escape(u)}" target="_blank" rel="noopener noreferrer">{label} &#8599;</a>')
     # Contact as clean card rows — only fields actually present in the resume.
     rows = []
     if p.get("email"):
@@ -830,7 +888,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             continue
         rows.append(
             f'<div class="contact-row"><span class="cr-label">{_icon("link", "ic cr-ic")}{label}</span>'
-            f'<a class="cr-value" href="{escape(u)}" target="_blank" rel="noopener">{action} &#8599;</a></div>')
+            f'<a class="cr-value" href="{escape(u)}" target="_blank" rel="noopener noreferrer">{action} &#8599;</a></div>')
     if rows:
         _avatar_small = (f'<img class="avatar-sm" src="{_photo_early}" alt="Portrait of {escape(name)}">'
                          if isinstance(_photo_early, str) and _DATA_URI.match(_photo_early)
@@ -888,15 +946,16 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
 <meta property="og:type" content="profile">
 <meta property="og:title" content="{escape(name)} — {escape(headline or 'Portfolio')}">
 <meta property="og:description" content="{escape((headline + ' portfolio of ' + name).strip())}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3325'/%3E%3Cpath d='M18 54V30a14 14 0 0 1 28 0v24Z' fill='%23f7f1e3'/%3E%3Cpath d='M32 46c-6-7-6-15 0-22 6 7 6 15 0 22Z' fill='%236b8f71'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23e7c58b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0908'/%3E%3Cpath d='M18 54V30a14 14 0 0 1 28 0v24Z' fill='%23f7f1e3'/%3E%3Cpath d='M32 46c-6-7-6-15 0-22 6 7 6 15 0 22Z' fill='%23c6a15b'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23e7c58b'/%3E%3C/svg%3E">
 <script>document.documentElement.className+=' js';</script>
 <style>
 {theme_css}
 body{{--card:#ffffff0a;--line:#ffffff22;background:var(--bg);color:var(--text)}}
 body.light{{--bg:#f6f8fc;--panel:#fff;--card:#0f172a08;--line:#0f172a22;--text:#0f172a;--muted:#475569}}
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth}}
-body{{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;line-height:1.65;transition:background .3s,color .3s}}
-a{{color:var(--a1)}}
+:root{{--font-display:Georgia,'Playfair Display','Times New Roman',serif;--font-body:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;--fs-h1:clamp(42px,8vw,84px);--fs-h2:clamp(27px,4.5vw,40px);--fs-h3:clamp(17px,2vw,19px);--fs-body:16px;--fs-small:14px;--lh-tight:1.04;--lh-body:1.65;--measure:68ch}}
+body{{margin:0;font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);transition:background .3s,color .3s}}
+a{{color:var(--a1);cursor:pointer}}a:hover{{text-decoration:underline;text-underline-offset:3px}}.ext-link{{overflow-wrap:anywhere;font-weight:650}}
 nav{{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;gap:16px;padding:12px clamp(14px,4vw,44px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}}
 .logo{{font-weight:800;color:var(--text);text-decoration:none}}
 .logo b{{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}}
@@ -908,7 +967,7 @@ nav button#mode{{display:inline-flex;align-items:center;gap:6px;border:1.5px sol
 .hero{{padding:150px clamp(20px,6vw,72px) 70px;max-width:1120px;margin:auto;position:relative}}
 .hero:before{{content:"";position:absolute;inset:-120px -20% auto;height:520px;background:radial-gradient(560px 300px at 25% 20%,color-mix(in srgb,var(--a1) 22%,transparent),transparent),radial-gradient(560px 320px at 80% 10%,color-mix(in srgb,var(--a3) 22%,transparent),transparent);pointer-events:none}}
 .eyebrow{{color:var(--a1);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:13px}}
-h1{{font-size:clamp(42px,8vw,84px);line-height:1.02;margin:14px 0 10px;letter-spacing:-.02em}}
+h1{{font-weight:600;font-family:var(--font-display);font-size:var(--fs-h1);line-height:var(--lh-tight);text-wrap:balance;margin:14px 0 10px;letter-spacing:-.02em}}
 h1 .grad{{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}}
 .intro{{max-width:680px;color:var(--muted);font-size:17px}}
 .cta{{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}}
@@ -917,9 +976,9 @@ h1 .grad{{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webki
 .btn.small{{padding:8px 18px;font-size:14px}}
 main{{max-width:1120px;margin:auto;padding:10px clamp(20px,6vw,72px) 90px}}
 section{{padding:52px 0 8px}}
-.kicker{{color:var(--a1);font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.08em}}
-h2{{font-size:clamp(27px,4.5vw,40px);margin:8px 0 24px}}
-.lead{{font-size:18px;color:var(--muted);max-width:820px}}
+.kicker{{color:var(--a1);font-family:var(--font-body);font-weight:700;font-size:13px;letter-spacing:.08em}}
+h2{{font-weight:600;font-family:var(--font-display);font-size:var(--fs-h2);line-height:1.12;text-wrap:balance;margin:8px 0 24px}}
+.lead{{font-size:18px;color:var(--muted);max-width:var(--measure);text-wrap:pretty}}p{{text-wrap:pretty}}
 .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:26px}}
 .stat{{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}}
 .stat strong{{display:block;font-size:34px;color:var(--a1)}}
@@ -927,11 +986,11 @@ h2{{font-size:clamp(27px,4.5vw,40px);margin:8px 0 24px}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;transition:transform .25s,border-color .25s}}
 .card:hover{{transform:translateY(-4px);border-color:var(--a1)}}
-.card h3{{margin:0 0 8px;font-size:19px;overflow-wrap:anywhere}}
+.card h3{{font-weight:600;margin:0 0 8px;font-size:19px;overflow-wrap:anywhere}}
 .card p,.card li{{color:var(--muted)}}
 .card ul{{margin:8px 0 0;padding-left:18px}}
 .sub{{font-weight:700;color:var(--a2)!important;margin:0}}
-.tech{{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--a3)!important}}
+.tech{{font-family:var(--font-body);font-weight:700;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--a3)!important}}
 .chips{{display:flex;flex-wrap:wrap;gap:9px}}
 .chip{{padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--a1) 12%,transparent);border:1px solid var(--a1);font-size:14px;font-weight:600}}
 .timeline{{position:relative;margin-left:10px;padding-left:30px;border-left:2px solid var(--line);display:grid;gap:16px}}
@@ -948,8 +1007,8 @@ body[data-layout="minimal"] h1{{font-size:clamp(36px,6vw,60px)}}
 body[data-layout="bento"] .grid{{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
 body[data-layout="bento"] .card{{border-radius:28px}}
 body[data-layout="bento"] .card:nth-child(3n+1){{grid-column:span 2}}
-body[data-layout="editorial"] body,body[data-layout="editorial"]{{font-family:Georgia,'Times New Roman',serif}}
-body[data-layout="editorial"] h1,body[data-layout="editorial"] h2{{font-family:Georgia,serif;letter-spacing:-.01em}}
+body[data-layout="editorial"] body,body[data-layout="editorial"]{{font-family:var(--font-display)}}
+body[data-layout="editorial"] h1,body[data-layout="editorial"] h2{{font-family:var(--font-display);letter-spacing:-.01em}}
 body[data-layout="editorial"] .card{{border-radius:2px;border-left:4px solid var(--a1)}}
 #menuBtn{{display:none}}
 @media(max-width:820px){{#menuBtn{{display:block}}nav .links{{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line)}}nav .links.open{{display:flex}}nav{{flex-wrap:wrap;gap:8px}}nav select{{max-width:104px}}nav button{{padding:6px 8px}}}}
@@ -966,14 +1025,14 @@ body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,v
 .card-top{{display:flex;justify-content:space-between;gap:12px;align-items:start}}.count-badge{{min-width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;font-weight:800}}
 .meter{{height:7px;border-radius:99px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;margin:4px 0 16px}}.meter span{{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3))}}
 .proj-cover{{min-height:128px;border-radius:16px;margin:-6px -6px 18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(260px 150px at 85% 10%,color-mix(in srgb,var(--a3) 55%,transparent),transparent),linear-gradient(135deg,color-mix(in srgb,var(--a1) 42%,var(--panel)),color-mix(in srgb,var(--a2) 30%,var(--panel)));border:1px solid var(--line)}}
-.proj-cover span{{font-size:44px;line-height:1;font-weight:900;letter-spacing:-.04em}}.proj-cover small{{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}}
+.proj-cover span{{font-size:44px;line-height:1;font-weight:900;letter-spacing:-.04em}}.proj-cover small{{font-family:var(--font-body);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}}
 .stat{{position:relative;overflow:hidden}}.stat:after{{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-38px;top:-38px;background:color-mix(in srgb,var(--a3) 28%,transparent)}}
 #topBtn{{position:fixed;right:18px;bottom:18px;z-index:20;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;font-size:20px;cursor:pointer;box-shadow:0 14px 35px #0006}}
 @media(prefers-reduced-motion:reduce){{.marquee-track{{animation:none}}}}
 
 .charts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-bottom:16px}}
 .chart-card{{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 50px #0003}}
-.chart-card h3{{margin:0 0 16px;font-size:17px}}
+.chart-card h3{{font-weight:600;margin:0 0 16px;font-size:17px}}
 .donut-wrap{{display:flex;gap:20px;align-items:center;flex-wrap:wrap}}
 .donut{{width:180px;height:180px;flex:none;filter:drop-shadow(0 10px 24px #0006)}}
 .donut circle{{transition:stroke-dasharray .8s}}
@@ -988,7 +1047,7 @@ body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,v
 @keyframes barGrow{{from{{width:0}}}}
 .photo-card{{display:flex;align-items:center;gap:20px;margin-bottom:26px;flex-wrap:wrap}}
 .photo-ring{{padding:5px;border-radius:50%;background:conic-gradient(from 210deg,var(--a1),var(--a2),var(--a3),var(--a1));box-shadow:0 18px 44px #0007}}
-.avatar{{width:148px;height:148px;border-radius:50%;object-fit:cover;display:block;border:4px solid var(--bg);margin:0}}
+.avatar{{width:148px;height:170px;aspect-ratio:148/170;border-radius:50%;object-fit:contain;background:var(--panel);display:block;border:4px solid var(--bg);margin:0}}
 .avatar.initials{{display:grid;place-items:center;font-size:52px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a3))}}
 .photo-meta{{display:grid;gap:2px}}.photo-meta b{{font-size:20px}}.photo-meta span{{color:var(--muted)}}
 .proj-cover.img-cover{{padding:0;overflow:hidden;position:relative;min-height:190px}}
@@ -1006,7 +1065,7 @@ body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,v
 :focus-visible{{outline:3px solid var(--a1);outline-offset:3px;border-radius:6px}}
 html:not(.js) .reveal{{opacity:1;transform:none}}
 .hero-grid{{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:center}}
-.hero h1{{font-family:Georgia,'Times New Roman',serif;font-weight:600}}
+.hero h1{{font-family:var(--font-display);font-weight:500}}
 .eyebrow{{letter-spacing:.28em}}
 .kicker{{text-transform:uppercase;letter-spacing:.22em;font-size:12px;font-weight:700}}
 .date-badge{{flex:none;font-size:12px;font-weight:700;color:var(--a1);border:1px solid var(--a1);border-radius:999px;padding:4px 11px;white-space:nowrap}}
@@ -1018,7 +1077,7 @@ html:not(.js) .reveal{{opacity:1;transform:none}}
 nav .links a.active{{color:var(--a1)}}
 #topBtn{{opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}}
 #topBtn.show{{opacity:1;pointer-events:auto;transform:none}}
-@media(max-width:760px){{.hero-grid{{grid-template-columns:1fr}}.photo-card{{order:-1}}.avatar{{width:112px;height:112px}}}}
+@media(max-width:760px){{.hero-grid{{grid-template-columns:1fr}}.photo-card{{order:-1}}.avatar{{width:112px;height:129px}}}}
 @media(prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}.marquee-track{{animation:none}}.bar-fill{{animation:none}}}}
 .skill-tools{{display:flex;gap:14px;align-items:center;margin-bottom:18px;flex-wrap:wrap}}
 #skillSearch{{padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;min-width:min(300px,100%)}}
@@ -1070,13 +1129,13 @@ nav select,nav button{{flex:0 1 auto;text-overflow:ellipsis}}
 .avatar-sm{{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2.5px solid var(--a1);flex:none}}
 .initials-sm{{display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a3))}}
 /* Midnight Mocha: cream alternating with midnight black, chocolate buttons, muted blue */
-body[data-theme="midnight-mocha"]{{font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}}
-body[data-theme="midnight-mocha"] h1,body[data-theme="midnight-mocha"] h2,body[data-theme="midnight-mocha"] h3,body[data-theme="midnight-mocha"] .logo{{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;letter-spacing:-.01em}}
+body[data-theme="midnight-mocha"]{{font-family:var(--font-body)}}
+body[data-theme="midnight-mocha"] h1,body[data-theme="midnight-mocha"] h2,body[data-theme="midnight-mocha"] h3,body[data-theme="midnight-mocha"] .logo{{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em}}
 body[data-theme="midnight-mocha"] .btn{{background:#6f4527;color:#fff8ee}}
 body[data-theme="midnight-mocha"] .btn.ghost{{background:transparent;color:var(--text);border-color:var(--a2)}}
 body[data-theme="midnight-mocha"] .photo-ring{{border-radius:999px 999px 26px 26px;padding:7px;background:linear-gradient(160deg,#f3e3cb,#c9a37e 55%,#7fa8c9)}}
-body[data-theme="midnight-mocha"] .avatar{{width:212px;height:258px;border-radius:999px 999px 20px 20px}}
-body[data-theme="midnight-mocha"] .avatar.initials{{font-family:Georgia,serif;background:linear-gradient(160deg,#8a5a3b,#54331d)}}
+body[data-theme="midnight-mocha"] .avatar{{width:212px;height:290px;border-radius:999px 999px 20px 20px}}
+body[data-theme="midnight-mocha"] .avatar.initials{{font-family:var(--font-display);background:linear-gradient(160deg,#8a5a3b,#54331d)}}
 body[data-theme="midnight-mocha"] main section{{border-radius:30px;padding:44px clamp(18px,4vw,42px) 40px;margin:26px 0}}
 body[data-theme="midnight-mocha"] main section:nth-child(odd){{--bg:#F5EDE4;--panel:#fff8ee;--card:#fffaf1;--line:#49332926;--text:#493329;--muted:#6d5040;--a1:#7a563e;--a2:#98745C;--a3:#8a5a3b;background:#F5EDE4;color:#493329}}
 body[data-theme="midnight-mocha"] main section:nth-child(even){{--bg:#121110;--panel:#1e1a17;--card:#ffffff0d;--line:#f7efe32b;--text:#f7efe3;--muted:#d8c9b8;--a1:#d9a878;--a2:#9dc0dd;--a3:#e8d5bd;background:#121110;color:#f7efe3}}
@@ -1092,24 +1151,24 @@ body[data-theme="midnight-mocha"] footer{{background:#121110;color:#d8c9b8}}
 body.light[data-theme="midnight-mocha"]{{--bg:#F5EDE4;--panel:#fff8ee;--card:#fffaf1;--line:#49332926;--text:#493329;--muted:#6d5040;--a1:#7a563e;--a2:#98745C;--a3:#8a5a3b}}
 body.light[data-theme="midnight-mocha"] .btn{{background:#6f4527;color:#fff8ee}}
 body.light[data-theme="midnight-mocha"] .btn.ghost{{background:transparent;color:#241a12;border-color:#3d647f}}
-@media(max-width:760px){{body[data-theme="midnight-mocha"] .avatar{{width:168px;height:204px}}}}
+@media(max-width:760px){{body[data-theme="midnight-mocha"] .avatar{{width:168px;height:230px}}}}
 
 /* Four signature themes — genuinely distinct type, buttons, cards, sections */
-body[data-theme="charcoal-orange"] h1,body[data-theme="charcoal-orange"] h2{{font-family:Arial Black,Arial,system-ui,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}}
+body[data-theme="charcoal-orange"] h1,body[data-theme="charcoal-orange"] h2{{font-family:var(--font-body);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}}
 body[data-theme="charcoal-orange"] .btn{{border-radius:10px;background:linear-gradient(135deg,#ff7a1a,#e85d04);color:#fff;box-shadow:0 10px 26px #ff7a1a55}}
 body[data-theme="charcoal-orange"] .card,body[data-theme="charcoal-orange"] .skill-tile{{border-radius:12px;border:1.5px solid #ffffff2e}}
 body[data-theme="charcoal-orange"] main section:nth-child(even){{background:#ffffff08;border-radius:22px;padding:36px clamp(16px,4vw,36px);margin:20px 0}}
-body[data-theme="royal-blue-white"]{{font-family:Georgia,'Times New Roman',serif}}
-body[data-theme="royal-blue-white"] h1,body[data-theme="royal-blue-white"] h2{{font-weight:600;letter-spacing:-.015em}}
+body[data-theme="royal-blue-white"]{{font-family:var(--font-display)}}
+body[data-theme="royal-blue-white"] h1,body[data-theme="royal-blue-white"] h2{{font-weight:500;letter-spacing:-.015em}}
 body[data-theme="royal-blue-white"] .btn{{border-radius:6px;background:#123a7d;color:#fff}}
 body[data-theme="royal-blue-white"] .card,body[data-theme="royal-blue-white"] .skill-tile,body[data-theme="royal-blue-white"] .chart-card{{border-radius:8px;box-shadow:0 4px 18px #0b2a5b22;border-top:3px solid #3985ff}}
 body[data-theme="royal-blue-white"] .chip{{border-radius:6px}}
 body.light[data-theme="royal-blue-white"]{{--bg:#ffffff;--panel:#f2f6fd;--text:#0d2149;--muted:#41557a;--a1:#123a7d;--a2:#1d5fc4;--a3:#123a7d}}
-body[data-theme="deep-purple-lavender"] h1,body[data-theme="deep-purple-lavender"] h2{{font-family:'Segoe UI',system-ui,sans-serif;font-weight:300;letter-spacing:-.02em}}
+body[data-theme="deep-purple-lavender"] h1,body[data-theme="deep-purple-lavender"] h2{{font-family:var(--font-body);font-weight:300;letter-spacing:-.02em}}
 body[data-theme="deep-purple-lavender"] .btn{{border-radius:999px;background:linear-gradient(120deg,#8b7cff,#c084fc);color:#fff;box-shadow:0 12px 30px #8b7cff66}}
 body[data-theme="deep-purple-lavender"] .card,body[data-theme="deep-purple-lavender"] .skill-tile{{border-radius:30px;border-color:#e8dfff55;background:linear-gradient(160deg,#ffffff14,#ffffff05)}}
 body[data-theme="deep-purple-lavender"] main section:nth-child(odd){{background:linear-gradient(160deg,#ffffff10,transparent);border-radius:34px;padding:36px clamp(16px,4vw,36px);margin:20px 0}}
-body[data-theme="cream-gold"] h1,body[data-theme="cream-gold"] h2{{font-family:Georgia,'Times New Roman',serif;font-weight:600}}
+body[data-theme="cream-gold"] h1,body[data-theme="cream-gold"] h2{{font-family:var(--font-display);font-weight:500}}
 body[data-theme="cream-gold"] .btn{{border-radius:999px}}
 body[data-theme="cream-gold"] .card,body[data-theme="cream-gold"] .skill-tile{{border-radius:28px}}
 body[data-theme="cream-gold"] main section:nth-child(even){{background:transparent}}
@@ -1129,25 +1188,25 @@ body.light .motif{{opacity:.30}}
 body[data-theme="royal-blue-white"] .photo-ring,body[data-theme="midnight-gold"] .photo-ring,
 body[data-theme="terracotta"] .photo-ring,body[data-theme="ivory-champagne"] .photo-ring{{border-radius:999px 999px 26px 26px;padding:7px}}
 body[data-theme="royal-blue-white"] .avatar,body[data-theme="midnight-gold"] .avatar,
-body[data-theme="terracotta"] .avatar,body[data-theme="ivory-champagne"] .avatar{{width:200px;height:246px;border-radius:999px 999px 20px 20px}}
+body[data-theme="terracotta"] .avatar,body[data-theme="ivory-champagne"] .avatar{{width:200px;height:277px;border-radius:999px 999px 20px 20px}}
 body[data-theme="cosmic-violet"] .photo-ring,body[data-theme="neon-purple"] .photo-ring,
 body[data-theme="mustard"] .photo-ring,body[data-theme="deep-purple-lavender"] .photo-ring,
 body[data-theme="dusty-rose"] .photo-ring{{border-radius:58% 42% 55% 45%/48% 56% 44% 52%;padding:7px}}
 body[data-theme="cosmic-violet"] .avatar,body[data-theme="neon-purple"] .avatar,
 body[data-theme="mustard"] .avatar,body[data-theme="deep-purple-lavender"] .avatar,
-body[data-theme="dusty-rose"] .avatar{{width:205px;height:225px;border-radius:58% 42% 55% 45%/48% 56% 44% 52%}}
+body[data-theme="dusty-rose"] .avatar{{width:205px;height:253px;border-radius:58% 42% 55% 45%/48% 56% 44% 52%}}
 body[data-theme="cream-gold"] .photo-ring,body[data-theme="emerald-forest"] .photo-ring,
 body[data-theme="graphite"] .photo-ring,body[data-theme="teal-navy"] .photo-ring{{border-radius:8px 999px 8px 999px;padding:7px}}
 body[data-theme="cream-gold"] .avatar,body[data-theme="emerald-forest"] .avatar,
-body[data-theme="graphite"] .avatar,body[data-theme="teal-navy"] .avatar{{width:200px;height:232px;border-radius:6px 999px 6px 999px}}
+body[data-theme="graphite"] .avatar,body[data-theme="teal-navy"] .avatar{{width:200px;height:261px;border-radius:6px 999px 6px 999px}}
 body[data-theme="charcoal-orange"] .photo-ring,body[data-theme="arctic"] .photo-ring,
 body[data-theme="blue"] .photo-ring,body[data-theme="mustard"] .photo-ring,
 body[data-theme="midnight-silver"] .photo-ring,body[data-theme="slate-cyan"] .photo-ring{{border-radius:26px;padding:7px}}
 body[data-theme="charcoal-orange"] .avatar,body[data-theme="arctic"] .avatar,
 body[data-theme="blue"] .avatar,body[data-theme="mustard"] .avatar,
-body[data-theme="midnight-silver"] .avatar,body[data-theme="slate-cyan"] .avatar{{width:202px;height:232px;border-radius:20px}}
+body[data-theme="midnight-silver"] .avatar,body[data-theme="slate-cyan"] .avatar{{width:202px;height:261px;border-radius:20px}}
 body[data-theme="digital-red"] .photo-ring{{border-radius:50% 50% 50% 50%/62% 62% 38% 38%;padding:7px}}
-body[data-theme="digital-red"] .avatar{{width:202px;height:232px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%}}
+body[data-theme="digital-red"] .avatar{{width:202px;height:261px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%}}
 @media(max-width:760px){{.avatar{{max-width:62vw}}}}
 .cta-band{{max-width:1120px;margin:30px auto 54px;padding:34px clamp(22px,5vw,48px);border-radius:28px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,color-mix(in srgb,var(--a1) 34%,var(--panel)),color-mix(in srgb,var(--a3) 30%,var(--panel)));border:1px solid var(--line);box-shadow:0 22px 55px #0004}}
 .cta-band h2{{margin:0 0 6px;font-size:clamp(24px,3.6vw,36px)}}
@@ -1157,14 +1216,14 @@ body[data-theme="digital-red"] .avatar{{width:202px;height:232px;border-radius:5
 
 /* Six premium named themes: frame shapes */
 body[data-theme="midnight-cyan"] .photo-ring,body[data-theme="graphite"] .photo-ring{{border-radius:24px;padding:7px}}
-body[data-theme="midnight-cyan"] .avatar,body[data-theme="graphite"] .avatar{{width:202px;height:232px;border-radius:18px}}
+body[data-theme="midnight-cyan"] .avatar,body[data-theme="graphite"] .avatar{{width:202px;height:261px;border-radius:18px}}
 body[data-theme="blue"] .photo-ring{{border-radius:34px;padding:7px;background:linear-gradient(150deg,#77A7FF,#315DCE,#E9EEFF)}}
-body[data-theme="blue"] .avatar{{width:202px;height:232px;border-radius:28px}}
+body[data-theme="blue"] .avatar{{width:202px;height:261px;border-radius:28px}}
 body[data-theme="charcoal-orange"] .photo-ring{{border-radius:999px 999px 24px 24px;padding:7px;background:linear-gradient(160deg,#ffb36b,#f97316,#ea580c)}}
-body[data-theme="charcoal-orange"] .avatar{{width:200px;height:242px;border-radius:999px 999px 18px 18px}}
+body[data-theme="charcoal-orange"] .avatar{{width:200px;height:272px;border-radius:999px 999px 18px 18px}}
 body[data-theme="cosmic-violet"] .photo-ring{{border-radius:50%;padding:7px;background:conic-gradient(from 200deg,#9333ea,#ec4899,#f472b6,#60a5fa,#9333ea)}}
-body[data-theme="cosmic-violet"] .avatar{{width:212px;height:212px;border-radius:50%}}
-body[data-theme="ivory-champagne"] h1,body[data-theme="ivory-champagne"] h2{{font-family:Georgia,'Times New Roman',serif;font-weight:600}}
+body[data-theme="cosmic-violet"] .avatar{{width:212px;height:238px;border-radius:50%}}
+body[data-theme="ivory-champagne"] h1,body[data-theme="ivory-champagne"] h2{{font-family:var(--font-display);font-weight:500}}
 body[data-theme="midnight-cyan"] h1,body[data-theme="graphite"] h1{{letter-spacing:-.03em}}
 
 /* Reference-rich visuals (all themes; richest in Lavender x Purple):
@@ -1184,8 +1243,8 @@ body[data-theme="midnight-cyan"] h1,body[data-theme="graphite"] h1{{letter-spaci
 .float-spark-2{{bottom:8%;left:12%;width:13px;height:13px;animation-delay:1.1s}}
 @keyframes floaty{{from{{translate:0 0}}to{{translate:0 -10px}}}}
 .about-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:26px;align-items:center}}
-.about-media{{position:relative;margin:0;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 22px 50px #0004;aspect-ratio:4/3;background:var(--panel)}}
-.about-photo,.about-illo{{width:100%;height:100%;display:block;object-fit:cover}}
+.about-media{{position:relative;margin:0;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 22px 50px #0004;aspect-ratio:32/27;background:var(--panel)}}
+.about-photo{{width:100%;height:100%;display:block;object-fit:contain}}.about-illo{{width:100%;height:100%;display:block;object-fit:cover}}
 .ai-bg{{fill:color-mix(in srgb,var(--a1) 15%,var(--panel))}}
 .ai-panel{{fill:color-mix(in srgb,var(--panel) 88%,#fff);stroke:var(--line);stroke-width:2}}
 .ai-a1{{fill:var(--a1)}}.ai-a2{{fill:var(--a2)}}.ai-a3{{fill:var(--a3)}}
@@ -1218,7 +1277,7 @@ body[data-theme="midnight-cyan"] h1,body[data-theme="graphite"] h1{{letter-spaci
 .stats-band-text strong{{font-size:32px;line-height:1.1;color:var(--text)}}
 .stats-band-text span{{color:var(--muted);font-size:13.5px;font-weight:650}}
 @media(max-width:900px){{.stats-band-item+.stats-band-item{{border-left:0;padding-left:0}}}}
-@media(max-width:560px){{.photo-card{{padding:26px 30px}}.float-badge{{width:44px;height:44px;border-radius:15px}}.float-badge-icon{{width:30px;height:30px}}.float-badge-5,.float-spark-2{{display:none}}.about-media{{aspect-ratio:16/10}}}}
+@media(max-width:560px){{.photo-card{{padding:26px 30px}}.float-badge{{width:44px;height:44px;border-radius:15px}}.float-badge-icon{{width:30px;height:30px}}.float-badge-5,.float-spark-2{{display:none}}.about-media{{aspect-ratio:64/45}}}}
 @media(prefers-reduced-motion:reduce){{.float-badge,.float-spark{{animation:none}}}}
 @media print{{.floating-badges{{display:none!important}}.stats-band{{box-shadow:none;border-color:#ccc}}}}
 /* Lavender x Purple: the reference look — soft violet wash, white glass
@@ -1250,12 +1309,12 @@ body.light[data-theme="deep-purple-lavender"] .cta-band p{{color:#e8dfff}}
    buttons. Midnight Gold light = ivory + deep gold, same serif/arch.
    Floating skill badges, skill icon tiles, project image covers, the
    real-count stats band and the CTA band are all restyled per theme. */
-body[data-theme="cream-gold"],body[data-theme="midnight-gold"]{{font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}}
+body[data-theme="cream-gold"],body[data-theme="midnight-gold"]{{font-family:var(--font-body)}}
 body[data-theme="cream-gold"] h1,body[data-theme="cream-gold"] h2,body[data-theme="cream-gold"] h3,body[data-theme="cream-gold"] .logo,
-body[data-theme="midnight-gold"] h1,body[data-theme="midnight-gold"] h2,body[data-theme="midnight-gold"] h3,body[data-theme="midnight-gold"] .logo{{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;letter-spacing:-.01em}}
+body[data-theme="midnight-gold"] h1,body[data-theme="midnight-gold"] h2,body[data-theme="midnight-gold"] h3,body[data-theme="midnight-gold"] .logo{{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em}}
 body[data-theme="cream-gold"] .eyebrow,body[data-theme="midnight-gold"] .eyebrow{{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px}}
 body[data-theme="cream-gold"] .photo-ring,body[data-theme="midnight-gold"] .photo-ring{{border-radius:999px 999px 30px 30px;padding:8px}}
-body[data-theme="cream-gold"] .avatar,body[data-theme="midnight-gold"] .avatar{{width:216px;height:264px;border-radius:999px 999px 24px 24px}}
+body[data-theme="cream-gold"] .avatar,body[data-theme="midnight-gold"] .avatar{{width:216px;height:297px;border-radius:999px 999px 24px 24px}}
 body[data-theme="cream-gold"] .card,body[data-theme="cream-gold"] .chart-card,body[data-theme="cream-gold"] .skill-tile,body[data-theme="cream-gold"] .about-feature,
 body[data-theme="midnight-gold"] .card,body[data-theme="midnight-gold"] .chart-card,body[data-theme="midnight-gold"] .skill-tile,body[data-theme="midnight-gold"] .about-feature{{border-radius:28px}}
 body[data-theme="cream-gold"] .about-media,body[data-theme="midnight-gold"] .about-media{{border-radius:999px 999px 28px 28px}}
@@ -1272,7 +1331,7 @@ body[data-theme="cream-gold"]{{background-image:radial-gradient(880px 520px at 1
 body[data-theme="cream-gold"] .btn{{background:linear-gradient(135deg,#e0bd85,#c6a15b);color:#1d150e;box-shadow:0 14px 34px #0006}}
 body[data-theme="cream-gold"] .btn.ghost{{background:transparent;color:var(--text);border:1px solid #e0bd85}}
 body[data-theme="cream-gold"] .photo-ring{{background:linear-gradient(160deg,#d9c9a3,#c6a15b 55%,#3a2a18);box-shadow:0 26px 60px #0008}}
-body[data-theme="cream-gold"] .avatar.initials{{font-family:Georgia,serif;background:linear-gradient(160deg,#96682e,#241a10);color:#faf3e3}}
+body[data-theme="cream-gold"] .avatar.initials{{font-family:var(--font-display);background:linear-gradient(160deg,#96682e,#241a10);color:#faf3e3}}
 body[data-theme="cream-gold"] .float-badge{{background:#2e2114;border-color:#e0bd8555;box-shadow:0 18px 42px #0007}}
 body[data-theme="cream-gold"] .card,body[data-theme="cream-gold"] .chart-card,body[data-theme="cream-gold"] .skill-tile,body[data-theme="cream-gold"] .about-feature,body[data-theme="cream-gold"] .stats-band{{background:#2a2016cc;border-color:#e0bd8533;box-shadow:0 20px 48px #0005}}
 body[data-theme="cream-gold"] main section:nth-child(odd){{background:linear-gradient(160deg,#ffffff0d,transparent)}}
@@ -1300,7 +1359,7 @@ body[data-theme="midnight-gold"]{{background-image:radial-gradient(880px 520px a
 body[data-theme="midnight-gold"] .btn{{background:linear-gradient(135deg,#F5E6C8,#D4AF37);color:#1a1408;box-shadow:0 14px 36px #D4AF3745}}
 body[data-theme="midnight-gold"] .btn.ghost{{background:transparent;color:#f7ecd7;border:1px solid #D4AF37}}
 body[data-theme="midnight-gold"] .photo-ring{{background:linear-gradient(160deg,#F5E6C8,#D4AF37 55%,#6e5218);box-shadow:0 26px 64px #000a,0 0 0 1px #D4AF3733}}
-body[data-theme="midnight-gold"] .avatar.initials{{font-family:Georgia,serif;background:linear-gradient(160deg,#3a2d16,#171410);color:#F5E6C8}}
+body[data-theme="midnight-gold"] .avatar.initials{{font-family:var(--font-display);background:linear-gradient(160deg,#3a2d16,#171410);color:#F5E6C8}}
 body[data-theme="midnight-gold"] .float-badge{{background:#1d1811;border-color:#D4AF3744;box-shadow:0 18px 44px #0009}}
 body[data-theme="midnight-gold"] .card,body[data-theme="midnight-gold"] .chart-card,body[data-theme="midnight-gold"] .skill-tile,body[data-theme="midnight-gold"] .about-feature,body[data-theme="midnight-gold"] .stats-band{{background:#171410d9;border-color:#D4AF372e;box-shadow:0 20px 50px #0008}}
 body[data-theme="midnight-gold"] main section:nth-child(odd){{background:linear-gradient(160deg,#D4AF370f,transparent)}}
@@ -1329,7 +1388,7 @@ body.light[data-theme="olive"]{{--bg:#F6F0DF;--panel:#fffdf4;--card:#fffdf4;--li
 body.light[data-theme="terracotta"]{{--bg:#F7E9DD;--panel:#fff8f0;--card:#fff8f0;--line:#63392D26;--text:#4a2a20;--muted:#63392D;--a1:#9c4a33;--a2:#63392D;--a3:#a85a40}}
 body.light[data-theme="coral"]{{--bg:#F8F4EF;--panel:#ffffff;--card:#ffffff;--line:#3d5a5e26;--text:#173f45;--muted:#3d5a5e;--a1:#087E8B;--a2:#c94f45;--a3:#b06a4a}}
 body.light[data-theme="arctic"]{{--bg:#EAF5FA;--panel:#ffffff;--card:#ffffff;--line:#31566e26;--text:#173D59;--muted:#31566e;--a1:#1f6a8c;--a2:#173D59;--a3:#287FA5}}
-@media(max-width:760px){{body[data-theme="cream-gold"] .avatar,body[data-theme="midnight-gold"] .avatar{{width:176px;height:216px}}body[data-theme="cream-gold"] .float-badge,body[data-theme="midnight-gold"] .float-badge{{width:48px;height:48px}}body[data-theme="cream-gold"] .float-badge-icon,body[data-theme="midnight-gold"] .float-badge-icon{{width:32px;height:32px}}}}
+@media(max-width:760px){{body[data-theme="cream-gold"] .avatar,body[data-theme="midnight-gold"] .avatar{{width:176px;height:243px}}body[data-theme="cream-gold"] .float-badge,body[data-theme="midnight-gold"] .float-badge{{width:48px;height:54px}}body[data-theme="cream-gold"] .float-badge-icon,body[data-theme="midnight-gold"] .float-badge-icon{{width:32px;height:36px}}}}
 
 </style></head>
 <body data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>

@@ -116,12 +116,12 @@ class Landing(unittest.TestCase):
         self.index = open(os.path.join(ROOT, "index.html")).read()
 
     def test_upload_ux_and_honest_defaults(self):
-        self.assertIn('id="generate" class="btn" type="button" disabled', self.index)
+        self.assertIn('id="generate" class="btn btn-lg" type="button" disabled', self.index)
         self.assertIn('<input type="checkbox" id="enhance">', self.index)  # off by default
         self.assertNotIn('id="enhance" checked', self.index)
         self.assertIn("4.3*1024*1024", self.index)  # combined budget, frontend
         self.assertIn("XMLHttpRequest", self.index)  # real upload progress
-        self.assertIn("Sample data", self.index)  # labelled synthetic sample
+        self.assertIn("Sample Preview", self.index)  # labelled synthetic sample
         self.assertIn('id="swatches"', self.index)
         self.assertIn('data-device="390px"', self.index)
 
@@ -205,13 +205,13 @@ class PreviewStudioModal(unittest.TestCase):
         self.assertIn('<a href="#projects">Projects</a>', out)  # link exists to hide
 
     def test_sample_button_labelled_fictional(self):
-        self.assertIn("Try with Sample Resume (fictional)</button>", self.index)
+        self.assertIn("Sample Preview</button>", self.index)
 
     def test_processing_modal_honest_stages(self):
         for marker in ('id="processModal"', 'id="stage1"', 'id="stage2"',
                        'id="stage3"', "Putting your experience together",
-                       "Resume received", "Understanding your profile",
-                       "Preparing your website", 'id="processRetry"',
+                       "Uploading Resume", "Extracting Information",
+                       "Generating Portfolio", 'id="processRetry"',
                        "showProcess(selectedFile.name)",
                        "setStage(1,'done');setStage(2,'active')",
                        "setStage(2,'done');setStage(3,'done')",
@@ -223,7 +223,7 @@ class PreviewStudioModal(unittest.TestCase):
                        'id="studioGrid"', 'id="studioCount"',
                        'id="prevTheme"', 'id="nextTheme"', 'id="startOver"',
                        'id="stickyBar"', 'id="stickyDownload"',
-                       "Find a style that feels like you.", "of 30 themes",
+                       "Find the Look That Defines You", "of 30 themes",
                        "THEME_META", "renderStudio", "syncStudioSelection",
                        "escHtml(name)", "escHtml(head)"):
             self.assertIn(marker, self.index, marker)
@@ -260,30 +260,30 @@ class TestPortfolioStudioRebrand(unittest.TestCase):
     def test_brand_copy_and_palette(self):
         for marker in (
             "Portfolio<b> Studio</b>",
-            "Your career. Your digital identity.",
-            "Your work deserves a place",
-            "beyond your resume",
-            "One resume. A complete professional presence.",
-            "Build My Portfolio",
-            "Explore Designs",
-            "Let&rsquo;s build your professional story.",
-            "From resume to ready",
-            "Explore designs",
-            "What you can build",
-            "Portfolio showcase",
-            "Good to know",
-            "From document to digital presence.",
-            "Add Your Resume", "Review Your Profile", "Make It Yours",
+            "Portfolio Studio",
+            "Turn Your Resume Into a",
+            "Portfolio That Stands Out.",
+            "One resume. A portfolio built around you.",
+            "Generate My Portfolio",
+            "Explore Themes",
+            "Let&rsquo;s Create Your Professional Presence",
+            "How It Works",
+            "Explore Themes",
+            "Features",
+            "Showcase",
+            "FAQ",
+            "From Resume to Portfolio in Three Steps",
+            "Upload Resume", "Extract Your Details", "Get Your Portfolio",
             "Find your ideal design...",
-            "Everything your professional profile needs.",
+            "Everything Your Professional Profile Needs",
             "Structured Profile", "Project Showcase",
             "Flexible Visual Styles", "Responsive by Design",
             "Ready-to-Share Output", "Resume-Based Content",
-            "Your profile at a glance.",
-            "A closer look at your new profile.",
-            "Your next opportunity starts with how you present yourself.",
-            "A smarter way to turn professional experience",
-            "Designed to showcase your journey. Built to share your work.",
+            "Your profile at a glance",
+            "A Better Way to Showcase What You Do",
+            "Your Work Deserves More Than a Resume",
+            "Designed with intention. Built around your work.",
+            "Designed with intention. Built around your work.",
             "#faf3e3", "#fffaf0", "#8c5a24", "#7a4f22", "#241a10",  # Cream Gold light
             "#0a0908", "#171410", "#e7c58b", "#c6a15b", "#f7ecd7",  # Midnight Gold dark
             "Georgia", "hero-decor", "Cream Gold", "Midnight Gold",
@@ -300,7 +300,7 @@ class TestPortfolioStudioRebrand(unittest.TestCase):
         # factual limits stay truthful
         self.assertIn("PDF or DOCX", self.index)
         self.assertIn("4.3 MB", self.index)
-        self.assertIn("processed in memory, never stored", self.index)
+        self.assertIn("processed in memory and is not stored", self.index)
 
 
 class TestIconImageRichAndSignatureThemes(unittest.TestCase):

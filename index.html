@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio Studio — Your work deserves a place beyond your resume</title>
+<title>Portfolio Studio — Turn Your Resume Into a Portfolio That Stands Out</title>
 <meta name="description" content="Your Portfolio Studio: turn a PDF or DOCX resume into a polished personal website. 30 design themes, 4 layouts, light and dark, real-data charts. No sign-up, nothing stored.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231e3325'/%3E%3Cpath d='M17 55V31a15 15 0 0 1 30 0v24Z' fill='%23f7f1e3'/%3E%3Cpath d='M32 47c-6-7-6-16 0-23 6 7 6 16 0 23Z' fill='%236b8f71'/%3E%3Ccircle cx='51' cy='13' r='5' fill='%23e7c58b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230a0908'/%3E%3Cpath d='M17 55V31a15 15 0 0 1 30 0v24Z' fill='%23f7f1e3'/%3E%3Cpath d='M32 47c-6-7-6-16 0-23 6 7 6 16 0 23Z' fill='%23c6a15b'/%3E%3Ccircle cx='51' cy='13' r='5' fill='%23e7c58b'/%3E%3C/svg%3E">
 <script>document.documentElement.className+=' js';
 try{var m=localStorage.getItem('w2h-mode')||'system';
 document.documentElement.dataset.modePref=m;
@@ -11,13 +11,13 @@ document.documentElement.dataset.mode=(m==='light'||(m==='system'&&matchMedia('(
 }catch(e){document.documentElement.dataset.mode='light';document.documentElement.dataset.modePref='system';}</script>
 <style>
 *{box-sizing:border-box}
-:root{--bg:#0a0908;--bg2:#14110c;--panel:#1a1712;--card:#f7ecd70d;--line:#e7c58b2e;--text:#f7ecd7;--muted:#d8c9a8;--a1:#e7c58b;--a2:#c6a15b;--a3:#f3ddae;--ink:#1a1408;--shadow:0 24px 70px #000a}
+:root{--font-display:Georgia,'Playfair Display','Times New Roman',serif;--font-body:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;--fs-h1:clamp(42px,5.6vw,72px);--fs-h2:clamp(32px,4.4vw,52px);--fs-body:16px;--lh-tight:1.04;--lh-body:1.6;--measure:68ch;--bg:#0a0908;--bg2:#14110c;--panel:#1a1712;--card:#f7ecd70d;--line:#e7c58b2e;--text:#f7ecd7;--muted:#d8c9a8;--a1:#e7c58b;--a2:#c6a15b;--a3:#f3ddae;--ink:#1a1408;--shadow:0 24px 70px #000a}
 html[data-mode="light"]{--bg:#faf3e3;--bg2:#efe5cf;--panel:#fffaf0;--card:#fffaf0;--line:#6e4f2226;--text:#33261a;--muted:#6f5a44;--a1:#8c5a24;--a2:#7a4f22;--a3:#96682e;--ink:#fff8ec;--shadow:0 24px 60px #6e4f222e}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg);background-image:radial-gradient(900px 520px at 8% -5%,#2a211366,transparent),radial-gradient(820px 500px at 96% 12%,#1f180d66,transparent);color:var(--text);line-height:1.6;overflow-x:hidden;transition:background .3s,color .3s}
+body{margin:0;font-family:var(--font-body);background:var(--bg);background-image:radial-gradient(900px 520px at 8% -5%,#2a211366,transparent),radial-gradient(820px 500px at 96% 12%,#1f180d66,transparent);color:var(--text);line-height:1.6;overflow-x:hidden;transition:background .3s,color .3s}
 html[data-mode="light"] body{background-image:radial-gradient(900px 520px at 8% -5%,#f3e3c2,transparent),radial-gradient(820px 500px at 96% 12%,#f0e2c0,transparent)}
 ::selection{background:var(--a1);color:var(--ink)}
-a{color:var(--a1)}
+a{color:var(--a1);cursor:pointer}a:hover{text-decoration:underline;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--a1);outline-offset:3px;border-radius:8px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:fixed;left:14px;top:-70px;z-index:80;background:var(--panel);color:var(--text);padding:10px 18px;border-radius:999px;border:1px solid var(--a1);font-weight:700;text-decoration:none;transition:top .2s}
@@ -25,8 +25,8 @@ a{color:var(--a1)}
 .wrap{max-width:1240px;margin:auto;padding:0 clamp(18px,4vw,44px)}
 /* nav */
 header.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.nav-in{display:flex;align-items:center;gap:26px;padding:14px 0}
-.logo{white-space:nowrap;display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none;font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;font-size:20px;letter-spacing:-.01em}
+.nav-in{display:flex;align-items:center;gap:26px;padding:14px clamp(18px,4vw,44px)}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none;font-family:var(--font-display);font-weight:600;font-size:20px;letter-spacing:-.01em}
 .logo svg{flex:none}
 .logo b{color:var(--a1)}
 .nav-links{display:flex;gap:24px;margin-left:auto}
@@ -44,7 +44,7 @@ header.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--b
 #menuBtn{display:none}
 /* hero */
 .hero{position:relative;padding:clamp(44px,7vw,88px) 0 clamp(56px,7vw,96px)}
-.hero-decor{position:absolute;right:-30px;top:6px;width:min(430px,52vw);height:auto;pointer-events:none;opacity:.55;z-index:0}
+.hero-decor{position:absolute;right:0;top:6px;width:min(430px,52vw);height:auto;pointer-events:none;opacity:.55;z-index:0}
 .hero-grid{position:relative;z-index:1}
 .ba:before{content:"";position:absolute;right:-14px;top:-64px;width:62%;height:78%;border-radius:999px 999px 34px 34px;background:linear-gradient(170deg,color-mix(in srgb,var(--a1) 26%,transparent),color-mix(in srgb,var(--a3) 14%,transparent));z-index:0}
 .ba .browser{position:relative;z-index:1}
@@ -53,7 +53,7 @@ header.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--b
 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(30px,5vw,64px);align-items:center}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 15px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a3));flex:none}
-h1{overflow-wrap:break-word;font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;font-size:clamp(42px,5.6vw,72px);line-height:1.04;letter-spacing:-.015em;margin:22px 0 16px}
+h1{overflow-wrap:break-word;font-family:var(--font-display);font-weight:500;font-size:var(--fs-h1);line-height:var(--lh-tight);text-wrap:balance;letter-spacing:-.015em;margin:22px 0 16px}
 h1 .grad,.grad{background:linear-gradient(92deg,var(--a1),var(--a2) 55%,var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
 #rotate{display:inline-block;transition:opacity .35s,transform .35s}
 #rotate.out{opacity:0;transform:translateY(10px)}
@@ -92,8 +92,8 @@ html[data-mode="light"] .err{color:#be123c}
 #progressBar.indet{width:38%;animation:indet 1.15s ease-in-out infinite alternate}
 @keyframes indet{from{margin-left:0}to{margin-left:62%}}
 #status{color:var(--muted);font-size:14px;margin-top:9px;font-weight:800}
-.trust-points{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px;font-weight:600}
-.trust-points span{display:inline-flex;gap:7px;align-items:center}
+.trust-points{flex-wrap:wrap;max-width:100%}.trust-points>*{min-width:0;overflow-wrap:anywhere}.trust-points{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px;font-weight:600}
+.trust-points span{display:inline-flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%}
 .trust-points svg{color:var(--a1)}
 /* before -> after mockup */
 .ba{position:relative;margin-top:52px}
@@ -112,7 +112,7 @@ html[data-mode="light"] .err{color:#be123c}
 .sample-tag{margin-left:auto;flex:none;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--a3);border:1px solid var(--a3);border-radius:999px;padding:3px 10px}
 .mock{--m-a1:#8c5a24;--m-a2:#7a4f22;--m-a3:#96682e;--m-bg:#faf3e3;--m-panel:#fffaf0;--m-text:#33261a;--m-muted:#6f5a44;background:var(--m-bg);color:var(--m-text);border-radius:26px;padding:24px;transition:background .35s,color .35s;overflow:hidden}
 .mock .m-eyebrow{color:var(--m-a1);font-size:11px;font-weight:800;letter-spacing:.26em;text-transform:uppercase}
-.mock h3{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;font-size:clamp(26px,3vw,36px);line-height:1.08;margin:8px 0 6px}
+.mock h3{font-family:var(--font-display);font-weight:500;font-size:clamp(26px,3vw,36px);line-height:1.08;margin:8px 0 6px}
 .mock h3 .g{background:linear-gradient(90deg,var(--m-a1),var(--m-a2),var(--m-a3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .mock .m-sub{color:var(--m-muted);font-size:13.5px;margin:0;max-width:420px}
 .m-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}
@@ -130,15 +130,15 @@ html[data-mode="light"] .err{color:#be123c}
 /* sections */
 section.block{padding:clamp(64px,8vw,112px) 0}
 .sec-eyebrow{color:var(--a1);font-size:12.5px;font-weight:800;letter-spacing:.26em;text-transform:uppercase}
-h2{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;font-size:clamp(32px,4.4vw,52px);line-height:1.12;margin:14px 0 14px;letter-spacing:-.015em}
+h2{font-family:var(--font-display);font-weight:500;font-size:var(--fs-h2);line-height:1.12;text-wrap:balance;margin:14px 0 14px;letter-spacing:-.015em}
 .sec-sub{color:var(--muted);font-size:17px;max-width:680px;margin:0 0 40px}
 .alt{background:var(--bg2);border-block:1px solid var(--line)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px;transition:transform .25s,border-color .25s}
 .step:hover{transform:translateY(-5px);border-color:var(--a1)}
-.step .num{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;font-size:44px;line-height:1;background:linear-gradient(135deg,var(--a1),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.step .num{font-family:var(--font-display);font-weight:600;font-size:44px;line-height:1;background:linear-gradient(135deg,var(--a1),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .step .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--a1) 14%,transparent);color:var(--a1);margin:16px 0 6px}
-.step h3{margin:8px 0 7px;font-size:19px}
+.step h3{font-weight:600;margin:8px 0 7px;font-size:19px}
 .step p{color:var(--muted);margin:0;font-size:15px}
 /* theme gallery */
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:13px}
@@ -163,7 +163,7 @@ h2{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:60
 .layout-btn b{font-size:14.5px}
 /* customise panel */
 .customise{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:24px}
-.customise h3{margin:0 0 6px;font-size:18px}
+.customise h3{font-weight:600;margin:0 0 6px;font-size:18px}
 .customise>p{color:var(--muted);margin:0 0 18px;font-size:14.5px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .opts label{font-weight:650;font-size:14.5px}
@@ -186,9 +186,9 @@ html[data-mode="light"] .dark-band{background:linear-gradient(160deg,#7a4f22,#24
 .feat:hover{transform:translateY(-5px);border-color:#e7c58b}
 .feat.wide{grid-column:span 2}
 .feat .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#f3ddae,#c6a15b);color:#1a1408;margin-bottom:15px}
-.feat h3{margin:0 0 8px;font-size:18px}
+.feat h3{font-weight:600;margin:0 0 8px;font-size:18px}
 .feat p{color:#e8dcc0;margin:0;font-size:14.5px}
-.feat .big{font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:600;font-size:52px;line-height:1;background:linear-gradient(90deg,#f3ddae,#e7c58b,#c6a15b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.feat .big{font-family:var(--font-display);font-weight:600;font-size:52px;line-height:1;background:linear-gradient(90deg,#f3ddae,#e7c58b,#c6a15b);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* example */
 .example-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(28px,5vw,60px);align-items:center}
 .example-list{display:grid;gap:15px;margin-top:26px}
@@ -231,12 +231,14 @@ footer .logo{color:#faf3e3}footer a{color:inherit}
 /* reveal (content visible without JS) */
 .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
 .js .reveal.in{opacity:1;transform:none}
-@media(max-width:1340px){.nav-in{gap:16px}.nav-links{gap:15px}.nav-links a{font-size:14px}.logo{font-size:18px}}
+@media(max-width:1520px){.nav-in{gap:14px}.nav-links{gap:15px}.nav-links a{font-size:14px}.logo{font-size:18px}}
 @media(max-width:980px){
  .hero-grid,.example-grid{grid-template-columns:minmax(0,1fr)}
  .ba{margin-top:26px}
  .steps{grid-template-columns:1fr}
  .bento{grid-template-columns:1fr 1fr}
+}
+@media(max-width:1180px){
  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:4px;padding:14px clamp(18px,4vw,44px) 18px;background:var(--panel);border-bottom:1px solid var(--line)}
  .nav-links.open{display:flex}
  .nav-links a{padding:9px 0}
@@ -260,6 +262,7 @@ footer .logo{color:#faf3e3}footer a{color:inherit}
  .toolbar select{max-width:150px}
  h1{font-size:40px}
 }
+@media(max-width:420px){.nav-in{gap:7px;padding-left:14px;padding-right:14px}.logo{font-size:13.5px;gap:6px}.logo svg{width:25px;height:25px}#menuBtn{padding:6px 10px;font-size:12px}#mode{padding:6px 9px;font-size:11.5px}}
 @media(max-width:380px){
  .swatches{grid-template-columns:1fr 1fr}
  .layout-btn{flex-basis:128px}
@@ -294,7 +297,7 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
 .modal-overlay{position:fixed;inset:0;z-index:120;background:rgba(16,12,6,.62);backdrop-filter:blur(8px);display:none;place-items:center;padding:20px}
 .modal-overlay.show{display:grid}
 .modal-card{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:34px;box-shadow:var(--shadow);max-width:460px;width:100%;padding:32px 30px}
-.modal-card h3{font-family:Georgia,'Playfair Display','Times New Roman',serif;letter-spacing:-.01em;font-size:27px;margin:0 0 4px;font-weight:800}
+.modal-card h3{font-family:var(--font-display);letter-spacing:-.01em;font-size:27px;margin:0 0 4px;font-weight:700}
 .modal-file{color:var(--muted);font-size:14px;margin:0 0 24px;overflow-wrap:anywhere}
 .stage{display:flex;gap:16px;align-items:flex-start;padding:15px 0;border-top:1px solid var(--line);opacity:.45}
 .stage.active,.stage.done,.stage.error{opacity:1}
@@ -310,7 +313,7 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
 .modal-actions.show{display:flex}
 .studio{background:var(--panel);border:1px solid var(--line);border-radius:34px;padding:28px;margin:26px 0;box-shadow:var(--shadow)}
 .studio-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.studio-head h3{font-family:Georgia,'Playfair Display','Times New Roman',serif;letter-spacing:-.01em;font-size:clamp(25px,4vw,34px);margin:0;font-weight:600}
+.studio-head h3{font-family:var(--font-display);letter-spacing:-.01em;font-size:clamp(25px,4vw,34px);margin:0;font-weight:500}
 .studio-head p{color:var(--muted);margin:6px 0 0;max-width:620px}
 .studio-tools{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin:22px 0 6px}
 .studio-tools input[type=search]{padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;min-width:min(290px,100%)}
@@ -326,15 +329,15 @@ kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;
 .studio-card[aria-pressed="true"]{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 35%,transparent)}
 .studio-mock{padding:20px 20px 16px;min-height:150px}
 .studio-mock .sm-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.24em;text-transform:uppercase}
-.studio-mock .sm-name{font-family:Georgia,'Playfair Display','Times New Roman',serif;letter-spacing:-.01em;font-size:24px;line-height:1.12;margin:7px 0 3px;overflow-wrap:anywhere}
+.studio-mock .sm-name{font-family:var(--font-display);letter-spacing:-.01em;font-size:24px;line-height:1.12;margin:7px 0 3px;overflow-wrap:anywhere}
 .studio-mock .sm-head{font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
 .studio-mock .sm-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}
 .studio-mock .sm-chips span{font-size:11px;font-weight:700;border:1px solid;border-radius:999px;padding:3px 10px}
 .studio-meta{display:flex;align-items:center;gap:9px;padding:13px 18px}
 .studio-meta b{font-size:14.5px}.studio-meta small{color:var(--muted);display:block;font-size:12px}
 .studio-meta .dots{margin-left:auto;display:flex;gap:5px}.studio-meta .dots i{width:13px;height:13px;border-radius:50%;border:1px solid var(--line)}
-.sticky-bar{box-shadow:var(--shadow);position:fixed;left:50%;transform:translate(-50%,140%);bottom:18px;z-index:80;display:flex;gap:14px;align-items:center;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:10px 12px 10px 22px;box-shadow:var(--shadow);transition:transform .35s;max-width:94vw;flex-wrap:wrap;justify-content:center}
-.sticky-bar.show{transform:translate(-50%,0)}
+.sticky-bar{visibility:hidden;box-shadow:var(--shadow);position:fixed;left:50%;transform:translate(-50%,140%);bottom:18px;z-index:80;display:flex;gap:14px;align-items:center;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:10px 12px 10px 22px;box-shadow:var(--shadow);transition:transform .35s;max-width:94vw;flex-wrap:wrap;justify-content:center}
+.sticky-bar.show{visibility:visible;transform:translate(-50%,0)}
 .sticky-bar .sel{font-weight:750;font-size:14px;display:flex;gap:9px;align-items:center}
 .sticky-bar .dots{display:flex;gap:5px}.sticky-bar .dots i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
 @media(max-width:640px){.studio{padding:22px 18px;border-radius:24px}.modal-card{padding:26px 22px}.sticky-bar{border-radius:999px;padding:8px 10px;bottom:12px;flex-wrap:nowrap;gap:8px;width:96vw}.sticky-bar .sel{font-size:12px;min-width:0}#stickySel{display:none}.sticky-bar .btn{padding:10px 15px!important;font-size:13px;white-space:nowrap}#toast{max-width:88vw}}
@@ -358,7 +361,7 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 /* per-project photo upload panel (result area) */
 .proj-img-panel{background:var(--panel);border:1px solid var(--line);border-radius:34px;padding:28px;margin:26px 0;box-shadow:var(--shadow)}
 .proj-img-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.proj-img-head h3{font-family:Georgia,'Playfair Display','Times New Roman',serif;letter-spacing:-.01em;font-size:clamp(25px,4vw,34px);margin:0;font-weight:600}
+.proj-img-head h3{font-family:var(--font-display);letter-spacing:-.01em;font-size:clamp(25px,4vw,34px);margin:0;font-weight:500}
 .proj-img-head p{color:var(--muted);margin:6px 0 0;max-width:640px}
 .proj-img-count{margin-left:auto;color:var(--muted);font-size:13.5px;font-weight:650;white-space:nowrap}
 .proj-img-list{display:grid;gap:12px;margin-top:20px}
@@ -371,6 +374,23 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 .proj-img-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .proj-img-msg{color:var(--muted);font-size:14px;font-weight:650;margin:14px 2px 0;min-height:1.2em}
 @media(max-width:640px){.proj-img-panel{padding:22px 18px;border-radius:24px}.proj-img-thumb{width:88px;height:58px}}
+
+/* UI/UX checklist polish: skeleton, success, overflow guards, states */
+img,svg,iframe,video{max-width:100%}
+h1,h2,h3,p,li,td,th,.file-chip b{overflow-wrap:anywhere}
+.btn:active{transform:translateY(0) scale(.985)}.btn-lg{padding:16px 36px;font-size:17px;box-shadow:0 16px 38px color-mix(in srgb,var(--a1) 35%,transparent)}
+.btn:focus-visible,.pill-btn:focus-visible,label.btn:focus-visible{outline:3px solid var(--a1);outline-offset:3px}
+.gen-skeleton{display:grid;gap:10px;margin:18px 0 4px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.gen-skeleton[hidden]{display:none}
+.sk{display:block;border-radius:10px;background:linear-gradient(100deg,color-mix(in srgb,var(--a1) 12%,var(--panel)) 40%,color-mix(in srgb,var(--a1) 30%,var(--panel)) 50%,color-mix(in srgb,var(--a1) 12%,var(--panel)) 60%);background-size:200% 100%;animation:skShimmer 1.4s infinite}
+.sk-title{height:26px;width:55%}.sk-line{height:14px;width:88%}.sk-line.short{width:62%}
+.sk-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sk-card{height:74px}
+@keyframes skShimmer{to{background-position:-200% 0}}
+.success-banner{display:flex;gap:14px;align-items:center;border:1.5px solid var(--a1);background:color-mix(in srgb,var(--a1) 13%,var(--panel));border-radius:18px;padding:16px 20px;margin:18px 0 6px;font-size:15.5px}
+.success-ic{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--ink);font-weight:900;font-size:19px}
+html[data-mode="light"] .success-ic{color:#fff8ec}
+@media(max-width:640px){.sk-row{grid-template-columns:1fr}.success-banner{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}.btn:hover{transform:none}}
 </style></head><body>
 <a class="skip" href="#create">Skip to portfolio generator</a>
 <div id="scrollProgress" aria-hidden="true"></div>
@@ -382,34 +402,34 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <span>Portfolio<b> Studio</b></span></a>
 <button id="menuBtn" class="pill-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">Menu</button>
 <nav class="nav-links" id="navLinks" aria-label="Main">
-<a href="#how">From resume to ready</a><a href="#themes">Explore designs</a><a href="#features">What you can build</a><a href="#example">Portfolio showcase</a><a href="#faq">Good to know</a>
+<a href="#top">Overview</a><a href="#how">How It Works</a><a href="#themes">Explore Themes</a><a href="#features">Features</a><a href="#example">Showcase</a><a href="#faq">FAQ</a>
 </nav>
 <div class="nav-cta">
 <button id="mode" class="pill-btn" type="button" aria-label="Colour mode: system. Tap to switch light, dark or system" title="Light / Dark / System"><span id="modeIcon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span id="modeLabel">Mode: System</span></button>
-<a class="cta-dark" href="#create">Build my portfolio <span class="arr" aria-hidden="true">→</span></a>
+<a class="cta-dark" href="#create">Create Your Portfolio <span class="arr" aria-hidden="true">→</span></a>
 </div></div></header>
 
 <main id="top">
 <section class="hero"><svg class="hero-decor" viewBox="0 0 440 460" aria-hidden="true" focusable="false"><path d="M150 460V210a130 130 0 0 1 260 0v250Z" style="fill:var(--a1)" opacity=".16"/><path d="M195 460V228a85 85 0 0 1 170 0v232Z" style="fill:var(--a3)" opacity=".14"/><path d="M84 460c-8-84 20-154 78-202-2 88-26 156-78 202Z" style="fill:var(--a2)" opacity=".34"/><path d="M52 460C12 398 8 326 36 258c42 60 50 130 16 202Z" style="fill:var(--a1)" opacity=".30"/><path d="M118 460c18-70 62-120 124-148-14 74-56 126-124 148Z" style="fill:var(--a3)" opacity=".28"/><path d="M86 452c26-70 52-130 80-178M54 452c-8-64-10-124-4-178" fill="none" style="stroke:var(--a2)" stroke-width="3" opacity=".5"/><path d="M392 64l5 16 16 5-16 5-5 16-5-16-16-5 16-5Z" style="fill:var(--a3)" opacity=".8"/><circle cx="96" cy="120" r="7" style="fill:var(--a3)" opacity=".7"/></svg><div class="wrap hero-grid">
 <div>
-<span class="eyebrow"><i></i> Your career. Your digital identity.</span>
-<h1>Your work deserves a place <span class="grad">beyond your resume</span>.</h1>
-<p class="sub">Transform your resume into a polished personal website. Bring your experience, projects, skills and achievements together in one professional space — ready to share with the world.</p>
-<p class="sub" style="font-weight:750;color:var(--text);margin-top:-12px">One resume. A complete professional presence.</p>
+<span class="eyebrow"><i></i> Portfolio Studio</span>
+<h1>Turn Your Resume Into a <span class="grad">Portfolio That Stands Out.</span></h1>
+<p class="sub">Transform your experience, skills and projects into a refined personal website designed to make a lasting professional impression.</p>
+<p class="sub" style="font-weight:750;color:var(--text);margin-top:-12px">One resume. A portfolio built around you.</p>
 
 <div class="upload-card" id="create">
-<h2 style="font-size:24px;margin:2px 0 6px">Let&rsquo;s build your professional story.</h2>
-<p style="color:var(--muted);margin:0 0 18px;font-size:15px">Start with the resume you already have. We&rsquo;ll organise your information and prepare it for your new portfolio.</p>
-<div class="drop" id="drop">
+<h2 style="font-size:24px;margin:2px 0 6px">Let&rsquo;s Create Your Professional Presence</h2>
+<p style="color:var(--muted);margin:0 0 18px;font-size:15px">Upload your resume. Review the details. Choose your design.</p>
+<div class="drop" id="drop" aria-describedby="dropHint">
 <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-<p>Drop your resume here</p>
-<small>or browse files · PDF or DOCX · resume up to 4 MB</small><br>
+<p>Drop your resume to get started</p>
+<small id="dropHint">or browse files · Supported: PDF or DOCX · Maximum file size 4 MB · up to 20 pages</small><br>
 <input type="file" id="file" accept="application/pdf,.pdf,.docx" class="sr-only">
-<label id="pick" for="file" role="button" tabindex="0" class="btn">Choose Resume</label>
-<div class="file-chip" id="fileChip">
+<label id="pick" for="file" role="button" tabindex="0" class="btn">Browse Resume</label>
+<div class="file-chip" id="fileChip" role="status" aria-live="polite">
 <span class="fc-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
 <span><b id="fileName"></b><small id="fileMeta"></small></span>
-<button type="button" id="replaceFile">Replace</button><button type="button" id="removeFile">Remove</button>
+<button type="button" id="replaceFile" aria-label="Replace selected resume">Replace</button><button type="button" id="removeFile" aria-label="Remove selected resume">Remove</button>
 </div>
 </div>
 <div class="photo-add" id="photoAdd">
@@ -422,10 +442,11 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" class="sr-only">
 </div>
 <div class="gen-row">
-<button id="generate" class="btn" type="button" disabled>Build My Portfolio →</button>
-<a class="btn ghost" href="#themes">Explore Designs</a>
-<button id="sampleDemo" class="btn ghost" type="button">Try with Sample Resume (fictional)</button>
+<button id="generate" class="btn btn-lg" type="button" disabled>Generate My Portfolio</button>
+<a class="btn ghost" href="#themes">Explore Themes</a>
+<button id="sampleDemo" class="btn ghost" type="button">Sample Preview</button>
 </div>
+<div id="genSkeleton" class="gen-skeleton" hidden aria-hidden="true"><i class="sk sk-title"></i><i class="sk sk-line"></i><i class="sk sk-line short"></i><span class="sk-row"><i class="sk sk-card"></i><i class="sk sk-card"></i><i class="sk sk-card"></i></span></div>
 <div id="progressWrap" aria-live="polite">
 <div class="progress-track"><div id="progressBar"></div></div>
 <div id="status"></div>
@@ -433,7 +454,7 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <div class="err" id="err" role="alert" aria-live="polite"></div>
 <button id="retry" class="btn ghost" type="button" style="display:none;padding:9px 20px;font-size:14px">Retry generation</button>
 <p class="trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-<span>Your information deserves care: no sign-up, and your resume is processed in memory, never stored, and never shared. Resume + optional photo together stay under 4.3 MB. The result is one standalone HTML file that works offline.</span></p>
+<span>No sign-up. Your resume is processed in memory and is not stored or shared by this application. Resume + optional photo together stay under 4.3 MB. The result is one standalone HTML file that works offline.</span></p>
 </div>
 
 <div class="hero-chips" aria-label="Studio highlights"><span><b>30</b> Themes</span><span><b>4</b> Layouts</span><span><b>Light + Dark</b></span><span><b>Offline</b> download</span></div>
@@ -451,7 +472,7 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <span class="fn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>resume.pdf</span></div>
 <div class="ba-arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7"/></svg></div>
 <div class="browser">
-<div class="browser-bar"><i></i><i></i><i></i><span class="url">kabir-malhotra-portfolio.html</span><span class="sample-tag">Sample data</span></div>
+<div class="browser-bar"><i></i><i></i><i></i><span class="url">kabir-malhotra-portfolio.html</span><span class="sample-tag">Sample Preview</span></div>
 <div class="mock" id="mock">
 <div class="m-eyebrow">Hello, I&rsquo;m</div>
 <h3>Kabir Malhotra<br><span class="g">Full Stack Developer</span></h3>
@@ -469,30 +490,30 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <ul><li><b>3</b> Frontend</li><li><b>2</b> Backend</li><li><b>1</b> Tools</li></ul></div></div>
 </div>
 </div></div>
-<p style="color:var(--muted);font-size:13px;margin:14px 4px 0">Fictional sample person, generated from our sample resume. Pick any theme below — this preview re-skins instantly.</p>
+<p style="color:var(--muted);font-size:13px;margin:14px 4px 0">Sample Preview — fictional data. Choose a theme to update the preview.</p>
 </div>
 </div></section>
 
 <section class="block alt" id="how"><div class="wrap">
-<div class="reveal"><span class="sec-eyebrow">A simple start</span>
-<h2>From document to digital presence.</h2>
-<p class="sec-sub">No forms to fill, no copy-pasting your own career into boxes. Add the document, review what was found, then make the design yours.</p></div>
+<div class="reveal"><span class="sec-eyebrow">How It Works</span>
+<h2>From Resume to Portfolio in Three Steps</h2>
+<p class="sec-sub">Upload, review and personalise — without manual data entry.</p></div>
 <div class="steps">
 <article class="step reveal"><div class="num">01</div>
 <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
-<h3>Add Your Resume</h3><p>Upload your existing PDF or DOCX (up to 4 MB) and let the studio read your professional information. Add an optional profile photo if you like.</p></article>
+<h3>Upload Resume</h3><p>Add a PDF or DOCX resume up to 4 MB, with an optional profile photo.</p></article>
 <article class="step reveal"><div class="num">02</div>
 <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="17" r="3"/></svg></div>
-<h3>Review Your Profile</h3><p>Your experience, projects, skills, education and links are organised into structured sections — one card per entry, duplicates removed, missing sections simply omitted.</p></article>
+<h3>Extract Your Details</h3><p>Experience, projects, skills, education and links are structured for your review.</p></article>
 <article class="step reveal"><div class="num">03</div>
 <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M3.5 9h17M3.5 15h17"/></svg></div>
-<h3>Make It Yours</h3><p>Choose a visual style from 30 themes and 4 layouts, preview in light or dark, then export one standalone HTML file that works anywhere, offline.</p></article>
+<h3>Get Your Portfolio</h3><p>Choose from 30 themes and 4 layouts, preview, then download one standalone HTML file.</p></article>
 </div></div></section>
 
 <section class="block" id="themes"><div class="wrap">
-<div class="reveal"><span class="sec-eyebrow">Design your presence</span>
-<h2>Find a style that feels like you.</h2>
-<p class="sec-sub">Explore 30 design themes, 4 layouts and light/dark colour systems. Every design is built around your own professional information — tap a swatch and watch the sample above re-skin instantly.</p></div>
+<div class="reveal"><span class="sec-eyebrow">Explore Themes</span>
+<h2>Find the Look That Defines You</h2>
+<p class="sec-sub">30 themes, 4 layouts, light and dark. Preview each design instantly.</p></div>
 <div class="theme-tools">
 <input type="search" id="themeSearch" placeholder="Find your ideal design..." aria-label="Find your ideal design">
 <label><input type="checkbox" id="favOnly"> Favourites only</label>
@@ -506,11 +527,11 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <button id="accentReset" class="pill-btn" type="button">Reset accent</button>
 <span style="color:var(--muted);font-size:13.5px">Applies to your preview and downloaded file, contrast-checked for light mode.</span>
 </div>
-<div class="layout-row" id="layoutBtns" role="group" aria-label="Layouts"></div>
+<h3>Choose Your Layout</h3><div class="layout-row" id="layoutBtns" role="group" aria-label="Layouts"></div>
 
 <div class="customise reveal">
-<h3>Studio controls</h3>
-<p>Accessible controls for the same design choices, plus optional enhancements. Everything here is optional — the studio defaults already look sharp.</p>
+<h3>Personalise Your Portfolio</h3>
+<p>Refine your theme, layout and optional enhancements.</p>
 <div class="opts">
 <div><label for="theme">Colour theme</label><select id="theme"></select></div>
 <div><label for="layout">Layout</label><select id="layout">
@@ -532,9 +553,9 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 </div></section>
 
 <section class="block dark-band" id="features"><div class="wrap">
-<div class="reveal"><span class="sec-eyebrow" style="color:#e7c58b">What you can build</span>
-<h2>Everything your professional profile needs.</h2>
-<p class="sec-sub">A developer-focused studio: structured data, honest charts, real project imagery and live design controls — built for your next opportunity.</p></div>
+<div class="reveal"><span class="sec-eyebrow" style="color:#e7c58b">Features</span>
+<h2>Everything Your Professional Profile Needs</h2>
+<p class="sec-sub">Structured content, considered design and a portfolio ready to share.</p></div>
 <div class="bento">
 <article class="feat wide reveal"><div class="big">30 × 4 × 2</div>
 <h3 style="margin-top:14px">Flexible Visual Styles</h3>
@@ -552,8 +573,8 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 </div></div></section>
 
 <section class="block" id="example"><div class="wrap example-grid">
-<div class="reveal"><span class="sec-eyebrow">Portfolio showcase</span>
-<h2>A closer look at your new profile.</h2>
+<div class="reveal"><span class="sec-eyebrow">Showcase</span>
+<h2>A Better Way to Showcase What You Do</h2>
 <p class="sec-sub" style="margin-bottom:0">See how your professional information comes together in a website designed to introduce your work — hero, about, skills with charts, experience timeline, project cards, education, achievements and contact, built only from sections your resume really contains.</p>
 <div class="example-list">
 <div><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
@@ -563,10 +584,10 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <div><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
 <p style="margin:0"><b>Yours to keep</b><span>The downloaded file is fully self-contained: no CDN, no fonts to fetch, no tracking.</span></p></div>
 </div>
-<p style="margin-top:30px"><a class="btn" href="#create">Build My Portfolio →</a></p>
+<p style="margin-top:30px"><a class="btn" href="#create">Create Your Portfolio</a></p>
 </div>
 <div class="browser reveal">
-<div class="browser-bar"><i></i><i></i><i></i><span class="url">kabir-malhotra-portfolio.html</span><span class="sample-tag">Sample data</span></div>
+<div class="browser-bar"><i></i><i></i><i></i><span class="url">kabir-malhotra-portfolio.html</span><span class="sample-tag">Sample Preview</span></div>
 <div class="mock" id="mock2">
 <div class="m-eyebrow">01 · About</div>
 <h3 style="font-size:26px">About me</h3>
@@ -584,16 +605,32 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 </div></section>
 
 <section id="result"><div class="wrap">
-<span class="sec-eyebrow">Your Portfolio Studio</span>
-<h2 id="resultTitle">Your professional space is ready!</h2>
-<h3 style="font-size:22px;margin:0 0 4px">Your profile at a glance.</h3>
+<span class="sec-eyebrow">Portfolio Studio</span>
+<div class="success-banner" role="status"><span class="success-ic" aria-hidden="true">✓</span><span><b>Your Portfolio Is Ready.</b> Preview, personalise and download one standalone HTML file.</span></div>
+<h2 id="resultTitle">Your Portfolio Is Ready</h2>
+<h3 style="font-size:22px;margin:0 0 4px">Your profile at a glance</h3>
 <div class="summary" id="summary"></div>
 <p class="sections-line" id="sectionsLine"></p>
 <p class="sections-line" id="warningsLine"></p>
+<p class="sections-line" id="sampleBanner" hidden><b>Sample Preview</b> — fictional Kabir Malhotra data for demonstration. Upload your own resume to replace it; sample data never mixes into a real portfolio.</p>
+<details class="enhance" id="reviewPanel"><summary>Review Your Profile — correct anything before download</summary>
+<div class="opts">
+<div><label for="rvName">Name</label><input id="rvName" type="text"></div>
+<div><label for="rvHeadline">Headline</label><input id="rvHeadline" type="text"></div>
+<div><label for="rvEmail">Email</label><input id="rvEmail" type="email"></div>
+<div><label for="rvPhone">Phone</label><input id="rvPhone" type="tel"></div>
+</div>
+<div><label for="rvAbout" style="font-weight:650">About</label><textarea id="rvAbout" rows="3" style="width:100%"></textarea></div>
+<div><label for="rvSkills" style="font-weight:650">Skills (comma separated, duplicates removed automatically)</label><textarea id="rvSkills" rows="3" style="width:100%"></textarea></div>
+<div><label for="rvLinks" style="font-weight:650">Links (one per line — GitHub, LinkedIn, website; invalid links are dropped)</label><textarea id="rvLinks" rows="3" style="width:100%"></textarea></div>
+<div id="rvEntries"></div>
+<p><button id="rvApply" class="btn" type="button">Apply corrections</button> <span id="rvMsg" role="status" aria-live="polite"></span></p>
+</details>
+
 <div class="studio" id="studio">
-<div class="studio-head"><div><span class="sec-eyebrow">Design your presence</span>
-<h3>Find a style that feels like you.</h3>
-<p>Every card below is previewed with your own extracted name, headline and skills. Tap one — your preview and download re-skin instantly, no re-upload.</p></div>
+<div class="studio-head"><div><span class="sec-eyebrow">Explore Themes</span>
+<h3>Personalise Your Portfolio</h3>
+<p>Preview every design with your extracted profile. Changes apply instantly.</p></div>
 <button id="startOver" class="pill-btn" type="button" style="margin-left:auto">Start over</button></div>
 <div class="studio-tools">
 <input type="search" id="studioSearch" placeholder="Find your ideal design..." aria-label="Find your ideal design in the studio">
@@ -606,9 +643,11 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <a href="#themes" style="font-weight:700">Back to design gallery</a></div>
 <div class="studio-grid" id="studioGrid" role="group" aria-label="Theme previews with your data"></div>
 </div>
-<h3 style="font-size:22px;margin:26px 0 12px">A closer look at your new profile.</h3>
+<h3 style="font-size:22px;margin:26px 0 12px">Preview Portfolio</h3>
 <div class="toolbar">
-<button id="download" class="btn" type="button">Download Portfolio</button>
+<button id="previewBtn" class="btn" type="button">Preview Portfolio</button>
+<button id="download" class="btn" type="button">Download HTML Portfolio</button>
+<button id="saveTheme" class="btn ghost" type="button">Save Theme</button>
 <button id="open" class="btn ghost" type="button">Open Full Preview</button>
 <select id="theme2" aria-label="Preview colour theme"></select>
 <select id="layout2" aria-label="Preview layout">
@@ -621,7 +660,7 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <button type="button" data-device="390px" aria-pressed="false">Mobile</button>
 </div>
 <button id="fullscreen" class="pill-btn" type="button">Fullscreen</button>
-<button id="again" class="pill-btn" type="button">Generate another</button>
+<button id="again" class="pill-btn" type="button">Generate New Portfolio</button>
 <button id="copyHtml" class="pill-btn" type="button">Copy HTML</button>
 <button id="printBtn" class="pill-btn" type="button">Print</button>
 <select id="zoomSel" aria-label="Preview zoom">
@@ -640,8 +679,8 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <span id="meta"></span>
 </div>
 <div class="proj-img-panel" id="projImgPanel" hidden>
-<div class="proj-img-head"><div><span class="sec-eyebrow">Project photos</span>
-<h3>Add your project images.</h3>
+<div class="proj-img-head"><div><span class="sec-eyebrow">Project Images</span>
+<h3>Bring Your Projects to Life</h3>
 <p>Upload a screenshot or photo for each project and it replaces the illustration cover in your preview, download and copied HTML. JPG, PNG or WebP, up to 1.5 MB each (6 MB total). Images stay in your browser and are embedded in the file you download — nothing is uploaded to a server.</p></div>
 <span class="proj-img-count" id="projImgCount" aria-live="polite"></span></div>
 <div class="proj-img-list" id="projImgList"></div>
@@ -661,24 +700,26 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 </div></section>
 
 <section class="block"><div class="wrap reveal" style="text-align:center;max-width:820px">
-<span class="sec-eyebrow">Your next chapter</span>
-<h2>Your next opportunity starts with how you present yourself.</h2>
-<p class="sec-sub" style="margin-inline:auto">Bring your professional journey online. Create a portfolio that makes your experience easier to explore and share.</p>
-<p><a class="btn" href="#create">Create My Portfolio →</a></p>
+<span class="sec-eyebrow">Create Your Portfolio</span>
+<h2>Your Work Deserves More Than a Resume</h2>
+<p class="sec-sub" style="margin-inline:auto">Present your experience with clarity and confidence.</p>
+<p><a class="btn" href="#create">Create Your Portfolio</a></p>
 </div></section>
 
 <section class="block alt" id="faq"><div class="wrap">
-<div class="reveal"><span class="sec-eyebrow">Good to know</span>
-<h2>Questions before you begin?</h2></div>
+<div class="reveal"><span class="sec-eyebrow">FAQ</span>
+<h2>Questions, Answered</h2></div>
 <div class="faq">
 <details class="reveal"><summary>Is my resume stored anywhere?</summary>
-<p>No. It is processed in memory to build your portfolio and then discarded. There is no account, no database and no copy kept on the server.</p></details>
+<p>No. It is processed in memory to build your portfolio and then discarded. There is no account, no database and no copy kept on the server. Only if you switch on the optional GitHub-screenshot enhancement are the public repository URLs from your resume read from GitHub; your resume file itself is never sent there.</p></details>
 <details class="reveal"><summary>What file types and sizes work?</summary>
 <p>PDF and DOCX resumes up to 4 MB (up to 20 pages). An optional profile photo (JPG, PNG or WebP, up to 1.5 MB) can be added; resume and photo together must stay under 4.3 MB. Scanned image-only PDFs cannot be read yet — export a text-based PDF from your editor instead.</p></details>
 <details class="reveal"><summary>Will it invent skills or projects I don&rsquo;t have?</summary>
 <p>Never. Sections your resume doesn&rsquo;t contain are omitted, charts count only what was extracted, and project images come only from your own GitHub READMEs when you opt in, or from photos you add yourself after generation.</p></details>
 <details class="reveal"><summary>What do I do with the downloaded file?</summary>
 <p>It is one standalone HTML file. Open it in any browser, host it on GitHub Pages, Netlify or Vercel, or attach it to an application. Theme switching and dark mode work inside the file, fully offline.</p></details>
+<details class="reveal"><summary>What if the extraction gets something wrong?</summary>
+<p>Use <b>Review Your Profile</b> after generating: correct your name, headline, contact details, about, skills and links, or remove a wrong/duplicate entry, then apply — the preview and download update instantly. Duplicates are removed automatically.</p></details>
 <details class="reveal"><summary>Can I change the theme after generating?</summary>
 <p>Yes — in the preview toolbar here, and inside the downloaded portfolio itself. No re-upload needed.</p></details>
 </div></div></section>
@@ -688,26 +729,27 @@ body.has-sticky #backTop{bottom:calc(var(--sticky-clearance) - 14px)}
 <a class="logo" href="#top" style="font-size:16px">
 <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" style="fill:var(--a1)"/><path d="M17 55V31a15 15 0 0 1 30 0v24Z" style="fill:var(--bg)"/><path d="M32 47c-6-7-6-16 0-23 6 7 6 16 0 23Z" style="fill:var(--a2)"/><circle cx="51" cy="13" r="5" style="fill:var(--a3)"/></svg>
 <span>Portfolio<b> Studio</b></span></a>
-<nav aria-label="Footer"><a href="#top">Home</a><a href="#themes">Design Gallery</a><a href="#features">What you can build</a><a href="#faq">Good to know</a><a href="https://github.com/yadavshruti6/work2hire-resume-portfolio">GitHub</a></nav>
-<small>A smarter way to turn professional experience into a shareable digital portfolio. Your resume is processed in memory and never stored. · Built for the Work2Hire Full Stack Technical Assessment.</small>
-<small>Designed to showcase your journey. Built to share your work.</small>
+<nav aria-label="Footer"><a href="#top">Overview</a><a href="#how">How It Works</a><a href="#themes">Explore Themes</a><a href="#features">Features</a><a href="#example">Showcase</a><a href="#faq">FAQ</a><a href="https://github.com/yadavshruti6/work2hire-resume-portfolio">GitHub</a></nav>
+<small>Your resume is processed in memory and is not stored by this application. Built for the Work2Hire Full Stack Technical Assessment.</small>
+<small>Designed with intention. Built around your work.</small>
 </div></footer>
 
 <div class="modal-overlay" id="processModal" role="dialog" aria-modal="true" aria-labelledby="processTitle" aria-hidden="true">
 <div class="modal-card">
 <h3 id="processTitle">Putting your experience together</h3>
 <p class="modal-file" id="processFile"></p>
-<div class="stage" id="stage1"><span class="sic" data-ic>1</span><span><b>Resume received</b><small id="stage1Detail">Sending your document…</small></span><span class="sstate" data-state></span></div>
-<div class="stage" id="stage2"><span class="sic" data-ic>2</span><span><b>Understanding your profile</b><small>Identifying your skills, education, projects and professional experience — nothing invented, missing parts omitted.</small></span><span class="sstate" data-state></span></div>
-<div class="stage" id="stage3"><span class="sic" data-ic>3</span><span><b>Preparing your website</b><small>Organising your information into a clean, structured portfolio with your chosen design.</small></span><span class="sstate" data-state></span></div>
+<div class="stage" id="stage1"><span class="sic" data-ic>1</span><span><b>Uploading Resume</b><small id="stage1Detail">Sending your document…</small></span><span class="sstate" data-state></span></div>
+<div class="stage" id="stage2"><span class="sic" data-ic>2</span><span><b>Extracting Information</b><small>Reading your resume text and identifying skills, education, projects and experience — nothing invented, missing parts omitted.</small></span><span class="sstate" data-state></span></div>
+<div class="stage" id="stage3"><span class="sic" data-ic>3</span><span><b>Organising Profile</b><small>Structuring your information into clean sections, removing duplicates and hiding empty sections.</small></span><span class="sstate" data-state></span></div>
+<div class="stage" id="stage4"><span class="sic" data-ic>4</span><span><b>Generating Portfolio</b><small>Rendering your responsive portfolio website with your chosen theme and layout.</small></span><span class="sstate" data-state></span></div>
 <div class="modal-actions" id="processActions">
 <button id="processRetry" class="btn" type="button">Retry</button>
 <button id="processClose" class="btn ghost" type="button">Close</button>
 </div>
 </div></div>
-<div class="sticky-bar" id="stickyBar" aria-label="Selected style actions">
+<div class="sticky-bar" id="stickyBar" aria-label="Selected style actions" aria-hidden="true">
 <span class="sel"><span class="dots" id="stickyDots"></span><span id="stickySel"></span></span>
-<button id="stickyDownload" class="btn" type="button" style="padding:11px 24px">Download Portfolio</button>
+<button id="stickyDownload" class="btn" type="button" style="padding:11px 24px">Download HTML Portfolio</button>
 <button id="stickyOpen" class="btn ghost" type="button" style="padding:11px 22px">Open Full Preview</button>
 </div>
 <script>
@@ -847,7 +889,7 @@ const THEME_META={
  "cosmic-violet":{c:["Creative", "Dark"],d:"Cosmic Violet palette: iridescent violet bubbles with cyan glow."},
  "digital-red":{c:["Creative", "Dark"],d:"Digital Red palette: charcoal black, signal red and peach light."}};
 const CATS=["All","Minimal","Professional","Creative","Developer","Dark"];
-let profileData=null,studioCat="All";
+let profileData=null,isSample=false,studioCat="All";
 function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('catPills').innerHTML=CATS.map(c=>'<button type="button" data-cat="'+c+'" aria-pressed="'+(c==="All")+'">'+c+'</button>').join('');
 document.querySelectorAll('#catPills button').forEach(b=>b.onclick=()=>{
@@ -898,9 +940,11 @@ function stepTheme(dir){
 }
 $('prevTheme').onclick=()=>stepTheme(-1);
 $('nextTheme').onclick=()=>stepTheme(1);
-function setSticky(on){$('stickyBar').classList.toggle('show',on);
+function setSticky(on){$('stickyBar').classList.toggle('show',on);$('stickyBar').setAttribute('aria-hidden',on?'false':'true');
  document.body.classList.toggle('has-sticky',on);}
 $('stickyDownload').onclick=()=>$('download').click();
+$('previewBtn').onclick=()=>$('frameWrap').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+$('saveTheme').onclick=()=>{const v=$('theme').value;if(!favs.includes(v)){favs.push(v);try{localStorage.setItem('w2h-fav-themes',JSON.stringify(favs))}catch(e){}}toast('Theme saved');};
 $('stickyOpen').onclick=()=>$('open').click();
 
 /* ---------- honest processing modal ---------- */
@@ -917,7 +961,7 @@ function setStage(n,state,detail){
 function showProcess(filename){
  $('processFile').textContent=filename||'';
  $('processActions').classList.remove('show');
- setStage(1,'active','Sending your file securely…');setStage(2,'');setStage(3,'');
+ setStage(1,'active','Sending your file securely…');setStage(2,'');setStage(3,'');setStage(4,'');
  const m=$('processModal');m.classList.add('show');m.setAttribute('aria-hidden','false');
 }
 function hideProcess(){
@@ -925,10 +969,8 @@ function hideProcess(){
 }
 function processError(msg){
  setStage(1,'done');
- const s2=$('stage2'),s3=$('stage3');
- if(s2.classList.contains('active'))setStage(2,'error');
- else if(s3.classList.contains('active'))setStage(3,'error');
- else setStage(2,'error');
+ const act=[2,3,4].find(n=>$('stage'+n).classList.contains('active'));
+ setStage(act||2,'error');
  $('processFile').textContent=msg;
  $('processActions').classList.add('show');
 }
@@ -961,7 +1003,7 @@ setTheme('cream-gold');setLayout('modern');renderStudio();
 
 /* ---------- file selection ---------- */
 function fmtSize(n){return n>=1024*1024?(n/1024/1024).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
-function selectFile(f){
+function selectFile(f){if(!f||f.name!=='sample-resume.pdf')isSample=false;
  $('err').textContent='';
  if(!f)return;
  if(!/\.(pdf|docx)$/i.test(f.name)){$('err').textContent='Only PDF or DOCX resumes are supported.';return;}
@@ -1006,7 +1048,7 @@ function setProgress(pct,text,indet){
 function postForm(body,onProgress){
  return new Promise((resolve,reject)=>{
   const xhr=new XMLHttpRequest();
-  xhr.open('POST','/api/generate');
+  xhr.open('POST','/api/generate-portfolio');
   xhr.responseType='json';
   xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*100));};
   xhr.onload=()=>{
@@ -1026,14 +1068,14 @@ async function generate(){
  const ph=$('photo').files[0];
  if(ph&&selectedFile.size+ph.size>4.3*1024*1024){
   $('err').textContent='Resume and photo together are too large (max 4.3 MB combined). Please use a smaller photo or resume.';return;}
- busy=true;$('retry').style.display='none';$('generate').disabled=true;$('generate').textContent='Generating…';
+ busy=true;portfolio='';profileName='';$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('retry').style.display='none';$('generate').disabled=true;$('generate').textContent='Generating…';
  const body=new FormData();body.append('resume',selectedFile);
  if(ph)body.append('photo',ph);
  body.append('enhance',$('enhance').checked?'1':'0');
  body.append('theme',$('theme').value);body.append('layout',$('layout').value);
  const gu=$('githuburl').value.trim();if(gu&&$('enhance').checked)body.append('github_url',gu);
  const t0=performance.now();
- showProcess(selectedFile.name);
+ showProcess(selectedFile.name);$('genSkeleton').hidden=false;
  setProgress(0,'Receiving '+selectedFile.name+'…');
  try{
   let data=null,lastErr=null;
@@ -1050,12 +1092,12 @@ async function generate(){
   }
   if(!data)throw lastErr||new Error('Upload failed. Please try again.');
   portfolio=data.portfolio_html;previewLight=false;applyCustom();$('previewMode').textContent='Light';
-  const p=data.profile||{};profileName=p.name||'';profileData=p;resetProjImgState();renderProjImgPanel();projImgSay('');renderStudio();syncStudioSelection();
-  setStage(2,'done');setStage(3,'done');setTimeout(hideProcess,750);
+  const p=data.profile||{};profileName=p.name||'';profileData=p;resetProjImgState();renderProjImgPanel();projImgSay('');renderStudio();syncStudioSelection();fillReview(p);
+  setStage(2,'done');setStage(3,'done');setStage(4,'done');$('processTitle').textContent='Your Portfolio Is Ready';setTimeout(()=>{hideProcess();$('processTitle').textContent='Putting your experience together';},1100);
   setSticky(true);
   $('preview').srcdoc=portfolio;
   $('result').style.display='block';
-  $('resultTitle').textContent='Your professional space is ready'+(profileName?', '+profileName.split(' ')[0]:'')+'!';
+  $('resultTitle').textContent='Your Portfolio Is Ready'+(profileName?', '+profileName.split(' ')[0]:'')+'!';
   $('frameUrl').textContent=(profileName?profileName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'your')+'-portfolio.html';
   const counts=[['Technical skills',(p.skills||[]).length],['Projects',(p.projects||[]).length],
    ['Experience entries',(p.experience||[]).length],['Education entries',(p.education||[]).length],
@@ -1078,16 +1120,16 @@ async function generate(){
   const t=data.timings_ms||{};
   $('meta').textContent='Generated in '+Math.round(performance.now()-t0)+' ms total · server extract '
    +(t.extract??'–')+' ms · parse '+(t.parse??'–')+' ms · theme and layout switch instantly above — no re-upload.';
-  setProgress(100,'Your professional space is ready!');
+  setProgress(100,'Your Portfolio Is Ready!');
   setTimeout(()=>$('progressWrap').style.display='none',1600);
-  toast('Your professional space is ready'+(profileName?' for '+profileName:''));
+  toast('Your Portfolio Is Ready'+(profileName?' for '+profileName:''));
   $('result').scrollIntoView({behavior:reduced?'auto':'smooth'});
  }catch(e){
   processError((e&&e.message&&!/Cannot read|undefined/.test(e.message))?e.message:'Something went wrong while generating your portfolio. Please try again.');
   $('err').textContent=(e&&e.message&&!/Cannot read|undefined/.test(e.message))?e.message:'Something went wrong while generating your portfolio. Please try again.';
   $('progressWrap').style.display='none';
   if(selectedFile)$('retry').style.display='inline-block';
- }finally{busy=false;$('generate').disabled=!selectedFile;$('generate').textContent='Build My Portfolio →';}
+ }finally{$('genSkeleton').hidden=true;busy=false;$('generate').disabled=!selectedFile;$('generate').textContent='Generate My Portfolio';}
 }
 $('generate').onclick=generate;
 $('retry').onclick=generate;
@@ -1100,7 +1142,7 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{
 $('startOver').onclick=()=>$('again').click();
 $('fullscreen').onclick=()=>{const w=$('frameWrap');
  if(w.requestFullscreen)w.requestFullscreen().catch(()=>{$('err').textContent='Fullscreen is not available in this browser.';});};
-$('again').onclick=()=>{clearFile();$('result').style.display='none';portfolio='';profileData=null;resetProjImgState();renderProjImgPanel();setSticky(false);renderStudio();
+$('again').onclick=()=>{isSample=false;clearFile();$('result').style.display='none';portfolio='';profileData=null;resetProjImgState();renderProjImgPanel();setSticky(false);renderStudio();
  $('create').scrollIntoView({behavior:reduced?'auto':'smooth'});$('pick').focus();};
 $('open').onclick=()=>{const w=window.open('','_blank');
  if(!w){$('err').textContent='Popup blocked — please allow popups, or use Download instead.';return;}
@@ -1316,13 +1358,54 @@ function handleProjImgFile(i,title,file){
  reader.readAsDataURL(file);
 }
 
+
+/* ---------- Review Your Profile (edit before download) ---------- */
+function entryTitle(e){return typeof e==='string'?e:(e.title||e.name||'Entry');}
+function fillReview(p){
+ $('sampleBanner').hidden=!isSample;
+ $('rvName').value=p.name||'';$('rvHeadline').value=p.headline||'';
+ $('rvEmail').value=p.email||'';$('rvPhone').value=p.phone||'';
+ $('rvAbout').value=p.about||'';$('rvSkills').value=(p.skills||[]).join(', ');
+ $('rvLinks').value=(p.links||[]).join('\n');
+ let h='';
+ ['experience','projects','education','certifications'].forEach(k=>{
+  (p[k]||[]).forEach((e,i)=>{h+='<label style="display:block"><input type="checkbox" class="rvKeep" data-k="'+k+'" data-i="'+i+'" checked> Keep '+k.slice(0,-1)+': '+entryTitle(e).replace(/</g,'&lt;')+'</label>';});});
+ $('rvEntries').innerHTML=h?'<p style="font-weight:650">Entries (uncheck to remove a wrong or duplicate entry)</p>'+h:'';
+}
+$('rvApply').onclick=async()=>{
+ if(!profileData)return;
+ const p=JSON.parse(JSON.stringify(profileData));
+ p.name=$('rvName').value.trim();p.headline=$('rvHeadline').value.trim();
+ p.email=$('rvEmail').value.trim();p.phone=$('rvPhone').value.trim();
+ p.about=$('rvAbout').value.trim();
+ p.skills=$('rvSkills').value.split(',').map(x=>x.trim()).filter(Boolean);
+ delete p.skill_groups;
+ p.links=$('rvLinks').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ document.querySelectorAll('.rvKeep').forEach(c=>{if(!c.checked)p[c.dataset.k][+c.dataset.i]=null;});
+ ['experience','projects','education','certifications'].forEach(k=>{if(p[k])p[k]=p[k].filter(Boolean);});
+ $('rvMsg').textContent='Updating…';
+ try{
+  const r=await fetch('/api/render-profile',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({profile:p,theme:$('theme').value,layout:$('layout').value})});
+  const data=await r.json();
+  if(!r.ok||!data.portfolio_html)throw new Error(data.error||'Update failed');
+  portfolio=data.portfolio_html;profileData=data.profile;profileName=data.profile.name||'';
+  resetProjImgState();renderProjImgPanel();applyCustom();$('preview').srcdoc=portfolio;
+  fillReview(data.profile);renderStudio();syncStudioSelection();
+  $('rvMsg').textContent='Corrections applied — preview and download updated. Counts: '
+   +(data.profile.skills||[]).length+' skills, '+(data.profile.projects||[]).length+' projects, '
+   +(data.profile.links||[]).length+' clickable links.';
+  toast('Profile corrections applied');
+ }catch(e){$('rvMsg').textContent=e.message||'Update failed — your previous portfolio is unchanged.';}
+};
+
 /* sample demo (synthetic Kabir Malhotra) */
 $('sampleDemo').onclick=async()=>{
  try{toast('Loading sample resume…');
   const r=await fetch('sample/sample-resume.pdf');
   if(!r.ok)throw new Error('sample unavailable');
   const blob=await r.blob();
-  selectFile(new File([blob],'sample-resume.pdf',{type:'application/pdf'}));
+  isSample=true;selectFile(new File([blob],'sample-resume.pdf',{type:'application/pdf'}));
   toast('Sample loaded — generating');
   generate();
  }catch(e){$('err').textContent='Sample resume could not be loaded here. Please upload your own resume.';}};

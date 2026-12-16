@@ -1,0 +1,127 @@
+# Debugging checklist — Portfolio Studio (Work2Hire)
+
+How this build was verified, and how to re-verify it. Everything below
+was run locally against the real server and a headless Chromium;
+nothing here needs the live deployment.
+
+## 1. End-to-end
+
+- [x] `python app.py`, open `/`, upload `sample/sample-resume.pdf`
+      (or **Sample Preview**) → portfolio generates, preview
+      shows, success banner appears, floating toolbar appears only
+      after generation.
+- [x] API: `POST /api/generate-portfolio` (multipart `resume`) → 200
+      with `profile`, `portfolio_html`, `timings_ms`.
+- [x] `GET /health` and `GET /api/health` → `{"status": "ok"}`.
+- [x] Unknown page → styled `404.html` with HTTP 404; unknown
+      `/api/*` → JSON 404.
+- [x] Download = one standalone HTML file; theme/layout switching,
+      GitHub/LinkedIn/Live/mailto/tel links work inside it offline.
+
+## 2. Console / network
+
+- [x] Headless Chromium at 360/390/768/1024/1440 px: no page errors,
+      no failed requests. Only warning: the preview iframe sandbox
+      notice (`allow-scripts` + `allow-same-origin`), which is
+      intentional so theme switching works in the preview.
+- [x] No external requests from the landing page or the downloaded
+      portfolio (no CDN, no webfonts, no tracking).
+
+## 3. Edge-case files (all covered by tests)
+
+| Case | Result |
+|---|---|
+| Empty file | 400 "The uploaded file is empty" |
+| Missing resume field | 400 "Please choose a PDF resume" |
+| `.txt` / renamed non-PDF | 415 |
+| Corrupt PDF | 422 "Could not read this PDF…" |
+| Scanned/image PDF (no text) | 422 with "upload a text-based PDF" guidance (no OCR) |
+| Password-protected PDF | 422 |
+| > 20 pages | 422 |
+| Resume > 4 MB | 413 |
+| Resume + photo > 4.3 MB | 413 |
+| Photo wrong type / > 1.5 MB | 415 / 413 |
+| DOCX zip-bomb guard | rejected |
+| 20 synthetic resumes (missing sections, long text) | all generate; missing sections hidden, never invented |
+
+## 4. Stale data
+
+- [x] Generating a second resume replaces the first completely:
+      previous summary/sections/warnings are cleared before the
+      request, and the API is stateless (in-memory only, nothing
+      stored). Regression test:
+      `test_second_generation_has_no_stale_data`.
+
+## 5. Responsive / overflow
+
+- [x] `scrollWidth == innerWidth` at 320, 360, 390, 768, 1024 and
+      1440 px (headless Chromium measurement).
+- [x] Mobile hamburger menu opens/closes with `aria-expanded`;
+      nav collapses below 1180 px so links never overflow.
+- [x] Long names (120 chars) and 40-skill lists render without
+      horizontal scrolling (`overflow-wrap:anywhere` guards).
+
+## 6. Security
+
+- [x] All resume text is HTML-escaped (XSS tests, incl. attribute
+      injection); unsafe links (`javascript:`, `data:`, `vbscript:`,
+      `file:`, credentials-in-URL) are rejected by `_safe_url`.
+- [x] Bare domains (`github.com/user`, `www.…`) and `http://` links
+      are normalized to clickable `https://` links; project
+      GitHub/Live Demo buttons are built only from sanitized URLs.
+- [x] API errors never leak stack traces, file paths or internals;
+      unexpected failures return a generic 500 message.
+- [x] No secrets in the repo: `.env*` is git-ignored (only
+      `.env.example` with an optional `PORT`), no API keys anywhere.
+- [x] Uploads are processed in memory and never stored; no account,
+      no database.
+
+## 7. Fresh install
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt   # only pypdf
+python app.py                     # http://localhost:8000
+python -m unittest discover -s tests -v
+```
+
+- [x] Verified in a clean virtualenv: install, server start,
+      `/api/health`, sample generation and the full test suite.
+
+## 8. Bugs found by this checklist and fixed
+
+| Bug | Fix |
+|---|---|
+| Hero decoration (`right:-30px`) caused +30 px horizontal overflow at every width | `right:0`; scrollWidth now equals viewport |
+| `.nav-in` padding overrode `.wrap`, logo touched the screen edge on mobile | horizontal padding restored on `.nav-in` |
+| Nav links overflowed between 981–1180 px (and CTA at 1440 px) | hamburger breakpoint raised to 1180 px; compact nav ≤1520 px |
+| Mode button overflowed at 360 px | compact nav ≤420 px |
+| Long "Shortcuts:" trust line overflowed at ≤390 px | flex-wrap + min-width guards |
+| Floating toolbar was off-screen but still keyboard-focusable before generation | `visibility:hidden` + `aria-hidden` until a preview exists |
+| Bare-domain links (`github.com/user`) were not clickable; `http://` stayed insecure | URL normalization to `https://` in parser + portfolio, with sanitization |
+| Project GitHub/Live buttons only appeared with GitHub enrichment | buttons now also built from sanitized URLs in the resume text |
+| Spec endpoints missing | `POST /api/generate-portfolio` alias + `GET /api/health` (+ `/health` rewrite) |
+| No styled 404 | `404.html` (Cream/Midnight aware) served locally and on Vercel |
+| Previous result could linger while regenerating | result state cleared at generation start |
+
+## Final QA audit (17 Dec 2026, local)
+- Confirmed/fixed (major-visual): headings one weight lighter everywhere
+  (landing/generated 600->500, modal 800->700, charcoal 900->800,
+  default-bold h3 700->600; body/buttons unchanged, computed h1=500,
+  .btn=800 in Chromium). Root cause: mixed explicit/default weights.
+- Confirmed/fixed (major-visual): profile photo frame +15% taller
+  (148x170, mobile 112x129, theme frames +12.5% height), about photo
+  aspect 4/3->32/27; object-fit cover->contain so nothing is cropped.
+- Retest: 148/148 pytest in fresh venv (pip install -r requirements.txt);
+  Chromium 320/360/390/768/1024/1440 scrollWidth==innerWidth, zero
+  console errors; /health + /api/health ok; landing 200, unknown 404;
+  bad/empty PDF -> 400 honest error; sample generate 200 in ~138ms,
+  portfolio_html has 0 external src, mailto/tel present (offline-safe).
+- Potential (not reproduced): parser misgrouping on exotic layouts;
+  GitHub enrichment depends on public network. Mitigated by Review edit.
+- Missing/known limits: no OCR (scanned PDF -> clear 422), recommended
+  React/Flask/PyMuPDF stack not used (honest README note), 240 theme/
+  layout combos verified programmatically not screenshot-by-screenshot.
+- Visual: contain may letterbox wide photos inside arch frames (by
+  design, no crop); deep-purple headings stay 300 (200 would fail
+  readability/contrast).

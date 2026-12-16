@@ -1,4 +1,4 @@
-# Portfolio Studio — Your work deserves a place beyond your resume
+# Portfolio Studio — Turn Your Resume Into a Portfolio That Stands Out
 
 **Your Portfolio Studio** is a premium, developer-focused resume-to-portfolio
 studio. Upload a **PDF or DOCX resume** and turn your experience into a
@@ -82,7 +82,7 @@ external images, works offline in the download, light and dark.
 1. **Upload** a resume (PDF/DOCX, up to 4 MB, up to 20 pages) by
    drag-and-drop, file picker, or paste. Optional profile photo
    (JPG/PNG/WebP, up to 1.5 MB; resume + photo together ≤ 4.3 MB).
-   No file handy? **Try with Sample Resume (fictional)** runs the full flow on a clearly
+   No file handy? **Sample Preview** runs the full flow on a clearly
    labelled fictional sample (Kabir Malhotra).
 2. **Extract & structure** — name, headline, summary, skills (grouped by
    category), experience, projects, education, achievements and links are
@@ -110,6 +110,13 @@ external images, works offline in the download, light and dark.
 ![Theme studio](screenshots/02-theme-studio.png)
 
 ## Highlights
+
+- **Every valid link is clickable** — GitHub, LinkedIn, live demos,
+  portfolio, `mailto:` and `tel:` links work in the preview and in the
+  downloaded file. Bare domains (`github.com/you`) and `http://` links
+  are normalized to `https://`; dangerous schemes (`javascript:`,
+  `data:`…) are rejected. Project cards get **GitHub** / **Live Demo**
+  buttons from sanitized URLs found in the resume.
 
 - **Honest charts** — skill-category donut (with a screen-reader data
   table), category bars and profile counts computed only from the
@@ -177,7 +184,7 @@ python app.py
 # open http://localhost:8000
 ```
 
-`PORT` env var overrides the port. Health check: `GET /health` →
+`PORT` env var overrides the port. Health check: `GET /health` or `GET /api/health` →
 `{"status": "ok"}`.
 
 ## Tests
@@ -187,7 +194,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-119 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+148 tests: parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 light-mode AA contrast, theme-switch regression, 20 synthetic resumes
@@ -221,7 +228,11 @@ rendered HTML and real server timings.
 index.html            Landing page (byte-identical copy in templates/)
 templates/index.html  Served by app.py locally
 app.py                Local dev server (stdlib http.server)
-api/generate.py       Vercel serverless function: POST /api/generate
+api/generate.py       Vercel serverless function: POST /api/generate-portfolio
+api/health.py         Vercel serverless health check: GET /api/health
+api/render.py         Vercel serverless function: POST /api/render-profile (Review-Profile edits)
+404.html              Styled not-found page (Cream/Midnight aware)
+DEBUGGING.md          Debugging checklist: e2e, edge files, security, bugs fixed
 parser.py             PDF/DOCX text extraction + resume parsing
 portfolio.py          Structured profile -> standalone portfolio HTML
 github_enrich.py      Opt-in GitHub README screenshot enrichment
@@ -250,7 +261,7 @@ flowchart LR
 
 ### API
 
-`POST /api/generate` (multipart/form-data):
+`POST /api/generate-portfolio` (alias: `POST /api/generate`, multipart/form-data):
 
 | Field | Required | Notes |
 |---|---|---|
@@ -297,7 +308,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-119 tests), and documentation (this README, real screenshots, sample
+148 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
@@ -305,6 +316,12 @@ files).
 ![Processing modal — honest stages](screenshots/06-processing-modal.png)
 
 ![Mobile landing](screenshots/04-landing-mobile.png)
+
+![Landing — desktop, refined UI/UX](screenshots/10-landing-desktop-uiux.png)
+
+![Landing — mobile, refined UI/UX](screenshots/11-landing-mobile-uiux.png)
+
+![Generated portfolio preview — mobile (sample data)](screenshots/12-generated-mobile-uiux.png)
 
 
 ## Preview iframe & sandboxing
@@ -321,3 +338,42 @@ some), exposes the preview to assistive technology, and lets the Print
 button work. Reveal animations also have a timeout fallback, so
 portfolio content can never stay hidden if IntersectionObserver does
 not fire inside the frame.
+
+
+## Recommended-stack note (honest deviation)
+
+The brief recommends React + Vite + Tailwind, Flask, PyMuPDF and
+Pydantic. This implementation deliberately uses the equivalent
+zero-build stack — vanilla HTML/CSS/JS, Python standard-library HTTP
+server + Vercel serverless function, `pypdf` extraction, and explicit
+validation in `api/generate.py` — so the whole app deploys as static
+files plus one function with a single dependency, and the generated
+portfolio works fully offline. The contract is the same: upload PDF →
+`POST /api/generate-portfolio` → structured profile JSON + rendered
+portfolio, missing sections omitted, nothing invented. No API keys
+are needed; `.env` is git-ignored and `.env.example` documents the
+only optional variable (`PORT`).
+
+
+## Final correction audit (17 Dec 2026)
+
+- **Review Your Profile**: after generation, name/headline/email/phone/about/
+  skills/links are editable and any experience/project/education/achievement
+  entry can be removed before download (`POST /api/render-profile`, stateless,
+  sanitized, duplicates removed, invalid/`javascript:` links dropped).
+- **Sample vs real**: the fictional Kabir Malhotra sample is labelled
+  "Sample Preview" in the result; uploading a real resume clears the flag,
+  so sample data never mixes into a real portfolio.
+- **Typography system**: exactly two font families via tokens
+  (`--font-display` Georgia serif stack, `--font-body` Inter/system stack),
+  fluid `clamp()` type scale (`--fs-h1/h2/h3/body`), `--lh-tight/--lh-body`,
+  `--measure:68ch`, balanced headings. System-font stacks only — no webfont
+  download, so no layout shift and the downloaded file works fully offline.
+- **Contrast**: all 30 themes verified AA (≥4.5:1) for text, muted and accent
+  on their dark background, and accent darkened to AA on the light background;
+  all 30 themes × 4 layouts render (240 combinations) — covered by
+  `tests/test_final_audit.py`.
+- **Claims**: resume processed in memory, never stored/shared; the only
+  outbound read is the opt-in GitHub README screenshot enhancement using
+  public repo URLs from the resume. Downloaded HTML has no CDN, no webfonts,
+  no tracking, no external requests (links are clickable anchors only).

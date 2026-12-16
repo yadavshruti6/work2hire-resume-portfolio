@@ -169,3 +169,90 @@ class handler(BaseHTTPRequestHandler):
             self._send(exc.status, {"error": str(exc)})
         except Exception:  # never leak stack traces / internals
             self._send(500, {"error": "Something went wrong while generating your portfolio. Please try again."})
+
+
+def _clean_str(v, cap=2000):
+    return v.strip()[:cap] if isinstance(v, str) else ""
+
+def _clean_list(v, cap=60, item_cap=600):
+    out, seen = [], set()
+    if not isinstance(v, list):
+        return out
+    for item in v[:cap]:
+        if isinstance(item, dict):
+            item = {k: _clean_str(val, item_cap) for k, val in item.items()
+                    if k in ("title", "subtitle", "name", "description", "tech", "url", "repo", "live")
+                    and isinstance(val, str)}
+            if isinstance(item.get("details"), list):
+                pass
+            key = json.dumps(item, sort_keys=True).lower()
+            if item and key not in seen:
+                seen.add(key); out.append(item)
+        elif isinstance(item, str) and item.strip():
+            key = item.strip().lower()
+            if key not in seen:
+                seen.add(key); out.append(item.strip()[:item_cap])
+    return out
+
+def render_profile(body):
+    """Re-render after Review-Profile edits. Stateless, sanitized, deduped."""
+    if len(body) > 512 * 1024:
+        raise UploadError("Edited profile is too large", 413)
+    try:
+        data = json.loads(body or b"{}")
+    except Exception:
+        raise UploadError("Invalid profile data", 400)
+    src = data.get("profile") if isinstance(data, dict) else None
+    if not isinstance(src, dict) or not _clean_str(src.get("name"), 120):
+        raise UploadError("A name is required", 400)
+    from portfolio import _safe_url
+    links = []
+    for u in _clean_list(src.get("links"), 20, 300):
+        safe = _safe_url(u if isinstance(u, str) else "")
+        if safe and safe not in links:
+            links.append(safe)
+    profile = {
+        "name": _clean_str(src.get("name"), 120),
+        "headline": _clean_str(src.get("headline"), 200),
+        "about": _clean_str(src.get("about"), 3000),
+        "email": _clean_str(src.get("email"), 200),
+        "phone": _clean_str(src.get("phone"), 40),
+        "location": _clean_str(src.get("location"), 120),
+        "skills": _clean_list(src.get("skills"), 120, 80),
+        "experience": _clean_list(src.get("experience"), 30, 2000),
+        "projects": _clean_list(src.get("projects"), 30, 2000),
+        "education": _clean_list(src.get("education"), 20, 1000),
+        "certifications": _clean_list(src.get("certifications"), 30, 1000),
+        "links": links,
+    }
+    # preserve structured entry details from original parse when present
+    for key in ("experience", "projects", "education", "certifications"):
+        orig = src.get(key)
+        if isinstance(orig, list):
+            kept = []
+            for item in orig[:30]:
+                if isinstance(item, dict):
+                    d = {k: _clean_str(v, 2000) for k, v in item.items()
+                         if isinstance(v, str) and k in ("title","subtitle","name","description","tech","url","repo","live")}
+                    det = item.get("details")
+                    if isinstance(det, list):
+                        d["details"] = _clean_list(det, 20, 1000)
+                    if d:
+                        kept.append(d)
+                elif isinstance(item, str) and item.strip():
+                    kept.append(item.strip()[:2000])
+            # dedupe preserving order
+            seen, ded = set(), []
+            for it in kept:
+                k = json.dumps(it, sort_keys=True).lower() if isinstance(it, dict) else it.lower()
+                if k not in seen:
+                    seen.add(k); ded.append(it)
+            profile[key] = ded
+    if isinstance(src.get("skill_groups"), dict):
+        profile["skill_groups"] = { _clean_str(k, 60): _clean_list(v, 60, 80)
+            for k, v in list(src["skill_groups"].items())[:12] if _clean_str(k, 60)}
+        # keep flat skills in sync with edited groups if skills not edited
+    theme = _clean_str(data.get("theme"), 40) or "cream-gold"
+    layout = _clean_str(data.get("layout"), 20) or "modern"
+    html = render_portfolio(profile, theme=theme, layout=layout)
+    return {"profile": profile, "portfolio_html": html}
