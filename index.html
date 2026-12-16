@@ -113,18 +113,28 @@ async function upload(f){
  const t0=performance.now();
  try{
   stage(1);
-  const r=await fetch('/api/generate',{method:'POST',body});
-  stage(2);
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(data.error||(r.status===413?'File too large (max 4 MB). Please upload a smaller file.':'Upload failed ('+r.status+'). Please try again.'));
+  let data=null,lastErr=null;
+  for(let attempt=0;attempt<2&&!data;attempt++){
+   try{
+    const r=await fetch('/api/generate',{method:'POST',body});
+    stage(2);
+    const parsed=await r.json().catch(()=>null);
+    if(!r.ok)throw new Error((parsed&&parsed.error)||(r.status===413?'File too large (max 4 MB). Please upload a smaller file.':'Upload failed ('+r.status+'). Please try again.'));
+    if(!parsed||!parsed.profile||typeof parsed.portfolio_html!=='string'||!parsed.portfolio_html)
+      throw new Error('The connection was interrupted while receiving your portfolio. Please try again.');
+    data=parsed;
+   }catch(e){lastErr=e;if(attempt===0&&/interrupted|Failed to fetch|NetworkError|Load failed/i.test(e.message||''))continue;throw e;}
+  }
+  if(!data)throw lastErr||new Error('Upload failed. Please try again.');
   portfolio=data.portfolio_html;
+  const profile=data.profile||{};
   $('preview').srcdoc=portfolio;$('result').style.display='block';
-  $('label').textContent='Portfolio generated for '+data.profile.name;
+  $('label').textContent='Portfolio generated for '+(profile.name||'your resume');
   const t=data.timings_ms||{};
-  $('meta').textContent='Generated in '+Math.round(performance.now()-t0)+' ms total · server extract '+(t.extract??'–')+' ms · parse '+(t.parse??'–')+' ms · '+data.profile.skills.length+' skills · '+data.profile.projects.length+' projects · '+data.profile.experience.length+' experience entries';
+  $('meta').textContent='Generated in '+Math.round(performance.now()-t0)+' ms total · server extract '+(t.extract??'–')+' ms · parse '+(t.parse??'–')+' ms · '+(profile.skills||[]).length+' skills · '+(profile.projects||[]).length+' projects · '+(profile.experience||[]).length+' experience entries';
   stage(3);setTimeout(()=>$('stages').style.display='none',1200);
   $('result').scrollIntoView({behavior:'smooth'});
- }catch(e){$('err').textContent=e.message;$('label').textContent='Drag and drop your resume here, or';$('stages').style.display='none';}
+ }catch(e){$('err').textContent=(e&&e.message&&!/Cannot read|undefined/.test(e.message))?e.message:'Something went wrong while generating your portfolio. Please try again.';$('label').textContent='Drag and drop your resume here, or';$('stages').style.display='none';}
  finally{busy=false;pick.style.opacity='';pick.style.pointerEvents='';pick.textContent='Choose Resume (PDF / DOCX)';$('file').value='';}
 }
 $('photo').onchange=e=>{const f=e.target.files[0],prev=$('photoprev');
