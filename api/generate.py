@@ -19,6 +19,7 @@ from github_enrich import enrich as github_enrich
 import base64
 
 MAX_BYTES = 4 * 1024 * 1024  # Vercel serverless body limit is ~4.5 MB
+COMBINED_MAX = int(4.3 * 1024 * 1024)  # resume + photo together
 
 class UploadError(ValueError):
     """Client error with an HTTP status (400/413/415/422)."""
@@ -81,8 +82,10 @@ def _photo_data_uri(filename, data):
 
 
 def generate(content_type, body):
-    if len(body) > MAX_BYTES + PHOTO_MAX + 65536:
-        raise UploadError("File too large (max 4 MB)", 413)
+    if len(body) > COMBINED_MAX + 65536:
+        raise UploadError(
+            "Resume and photo together are too large (max 4.3 MB combined). "
+            "Please use a smaller photo or resume.", 413)
     fields = read_fields(content_type, body)
     if "resume" not in fields or not fields["resume"][0]:
         raise UploadError("Please choose a PDF resume", 400)
@@ -95,6 +98,11 @@ def generate(content_type, body):
         raise UploadError("The uploaded file is empty", 400)
     if len(data) > MAX_BYTES:
         raise UploadError("File too large (max 4 MB)", 413)
+    photo_bytes = fields.get("photo", ("", b""))[1]
+    if len(data) + len(photo_bytes) > COMBINED_MAX:
+        raise UploadError(
+            "Resume and photo together are too large (max 4.3 MB combined). "
+            "Please use a smaller photo or resume.", 413)
     if is_pdf and not data.startswith(b"%PDF"):
         raise UploadError("That file is not a valid PDF", 415)
     if is_docx and not data.startswith(b"PK"):
@@ -151,8 +159,10 @@ class handler(BaseHTTPRequestHandler):
                 raise UploadError("Invalid upload request", 400)
             if length <= 0:
                 raise UploadError("Please choose a PDF resume", 400)
-            if length > MAX_BYTES + PHOTO_MAX + 65536:  # resume + optional photo
-                raise UploadError("File too large (max 4 MB)", 413)
+            if length > COMBINED_MAX + 65536:  # resume + optional photo
+                raise UploadError(
+                    "Resume and photo together are too large "
+                    "(max 4.3 MB combined).", 413)
             body = self.rfile.read(length)
             self._send(200, generate(self.headers.get("Content-Type", ""), body))
         except UploadError as exc:

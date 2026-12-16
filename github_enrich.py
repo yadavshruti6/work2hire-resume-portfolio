@@ -18,6 +18,9 @@ IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
 ALLOWED_IMG_HOSTS = ("raw.githubusercontent.com", "user-images.githubusercontent.com",
                      "github.com", "camo.githubusercontent.com", "private-user-images.githubusercontent.com")
 MAX_REPOS, MAX_SHOTS, MAX_IMG = 6, 2, 1500 * 1024  # full image, never truncated
+# Total budget for embedded (base64) screenshots across all repos, so the
+# standalone HTML stays a sane size. First screenshot per repo wins.
+TOTAL_EMBED_BUDGET = int(2.5 * 1024 * 1024)
 
 
 def repo_urls(links, extra=""):
@@ -94,10 +97,11 @@ def enrich(links, extra="", fetcher=_fetch):
             if nxt.startswith("http") and not re.search(
                     r"github|linkedin|drive\.google|leetcode", nxt, re.I):
                 paired_live[link.rstrip("/")] = nxt
-    projects = []
+    projects, pending = [], []
     for url in repo_urls(links, extra):
         owner, repo = REPO_RE.search(url).groups()
         item = {"repo": url, "name": repo, "screenshots": [], "live": ""}
+        images = []
         for branch in ("main", "master"):
             try:
                 md = fetcher(
@@ -108,19 +112,31 @@ def enrich(links, extra="", fetcher=_fetch):
             if not md:
                 continue
             item["live"] = live_demo(md)
-            for img in readme_images(md, owner, repo, branch):
-                try:
-                    data = fetcher(img, MAX_IMG)
-                except Exception:
-                    continue
-                mime = ("image/png" if data[:8] == b"\x89PNG\r\n\x1a\n" else
-                        "image/jpeg" if data[:3] == b"\xff\xd8\xff" else
-                        "image/webp" if data[:4] == b"RIFF" else "")
-                if mime and len(data) > 3000:  # skip tiny icons/spacers
-                    item["screenshots"].append(
-                        f"data:{mime};base64," + base64.b64encode(data).decode())
+            images = readme_images(md, owner, repo, branch)
             break
         if not item["live"]:
             item["live"] = paired_live.get(url, "")
         projects.append(item)
+        pending.append((item, images))
+    # Embed within a total budget; round 0 gives every repo its first
+    # screenshot before any repo gets a second.
+    used = 0
+    for round_no in range(MAX_SHOTS):
+        for item, images in pending:
+            if round_no >= len(images) or used >= TOTAL_EMBED_BUDGET:
+                continue
+            try:
+                data = fetcher(images[round_no], MAX_IMG)
+            except Exception:
+                continue
+            mime = ("image/png" if data[:8] == b"\x89PNG\r\n\x1a\n" else
+                    "image/jpeg" if data[:3] == b"\xff\xd8\xff" else
+                    "image/webp" if data[:4] == b"RIFF" else "")
+            if not mime or len(data) <= 3000:  # skip tiny icons/spacers
+                continue
+            uri = f"data:{mime};base64," + base64.b64encode(data).decode()
+            if used + len(uri) > TOTAL_EMBED_BUDGET:
+                continue  # a later, smaller image may still fit
+            item["screenshots"].append(uri)
+            used += len(uri)
     return projects

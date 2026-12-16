@@ -3,6 +3,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alex Sharma — Full Stack Developer</title>
 <meta name="description" content="Full Stack Developer portfolio of Alex Sharma">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Alex Sharma — Full Stack Developer">
+<meta property="og:description" content="Full Stack Developer portfolio of Alex Sharma">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b16'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%232dd4bf' text-anchor='middle'%3EAS%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.className+=' js';</script>
 <style>
 body[data-theme="rodic"]{--bg:#070b16;--panel:#0e1526;--text:#eef2ff;--muted:#a7b0cc;--a1:#2dd4bf;--a2:#38bdf8;--a3:#a78bfa}
 body[data-theme="orange"]{--bg:#160d07;--panel:#241209;--text:#fff4ec;--muted:#cbb3a3;--a1:#F97316;--a2:#fb923c;--a3:#FFB36B}
@@ -28,6 +33,30 @@ body[data-theme="ivory-champagne"]{--bg:#292929;--panel:#38332a;--text:#FAF7F0;-
 body[data-theme="emerald-cream"]{--bg:#0b3a2e;--panel:#145B48;--text:#F7F3E8;--muted:#cfe3d4;--a1:#D7A95B;--a2:#34d399;--a3:#F7F3E8}
 body[data-theme="deep-purple-lavender"]{--bg:#35205D;--panel:#422a70;--text:#FFFFFF;--muted:#E8DFFF;--a1:#a78bfa;--a2:#E8DFFF;--a3:#c4b5fd}
 body[data-theme="midnight-cyan"]{--bg:#101D35;--panel:#16283f;--text:#F5F8FC;--muted:#a8c4d8;--a1:#35D5E8;--a2:#38bdf8;--a3:#F5F8FC}
+body.light[data-theme="rodic"]{--a1:#197e73;--a2:#1f7194;--a3:#7561b2}
+body.light[data-theme="orange"]{--a1:#b1500e;--a2:#a35e26;--a3:#8b6039}
+body.light[data-theme="blue"]{--a1:#2563eb;--a2:#316dcf;--a3:#4373b2}
+body.light[data-theme="purple"]{--a1:#9333ea;--a2:#8d47d0;--a3:#c73c80}
+body.light[data-theme="arctic-blue"]{--a1:#316dcf;--a2:#172554;--a3:#577496}
+body.light[data-theme="royal-purple"]{--a1:#7c3aed;--a2:#4373b2;--a3:#7561b2}
+body.light[data-theme="charcoal-ember"]{--a1:#b1500e;--a2:#8b6039;--a3:#c5490a}
+body.light[data-theme="midnight-mint"]{--a1:#0b776a;--a2:#197e73;--a3:#1f7194}
+body.light[data-theme="cosmic-violet"]{--a1:#9333ea;--a2:#c73c80;--a3:#ad5080}
+body.light[data-theme="ocean-breeze"]{--a1:#1d4ed8;--a2:#01758a;--a3:#32737e}
+body.light[data-theme="obsidian-gold"]{--a1:#a85c03;--a2:#7e6a4a;--a3:#935e05}
+body.light[data-theme="sunset-luxe"]{--a1:#c5490a;--a2:#b1500e;--a3:#7c2d12}
+body.light[data-theme="rose-amethyst"]{--a1:#be185d;--a2:#7c3aed;--a3:#ad5080}
+body.light[data-theme="emerald-forest"]{--a1:#107e39;--a2:#507318;--a3:#1d7e5a}
+body.light[data-theme="emerald-teal"]{--a1:#0a7d73;--a2:#0b776a;--a3:#2e7469}
+body.light[data-theme="crimson"]{--a1:#be123c;--a2:#cf1a42;--a3:#b24f5e}
+body.light[data-theme="indigo"]{--a1:#4f46e5;--a2:#5b5ddd;--a3:#5b62b0}
+body.light[data-theme="slate"]{--a1:#5c6a7f;--a2:#697382;--a3:#666972}
+body.light[data-theme="royal-blue-white"]{--a1:#2b67c5;--a2:#5073a6;--a3:#6a6a6a}
+body.light[data-theme="charcoal-orange"]{--a1:#a65821;--a2:#8b6039;--a3:#727272}
+body.light[data-theme="ivory-champagne"]{--a1:#806939;--a2:#7e6a4a;--a3:#696965}
+body.light[data-theme="emerald-cream"]{--a1:#8b6d39;--a2:#1d7e5a;--a3:#737069}
+body.light[data-theme="deep-purple-lavender"]{--a1:#7561b2;--a2:#73707f;--a3:#736a96}
+body.light[data-theme="midnight-cyan"]{--a1:#1b737e;--a2:#1f7194;--a3:#686969}
 body{--card:#ffffff0a;--line:#ffffff22;background:var(--bg);color:var(--text)}
 body.light{--bg:#f6f8fc;--panel:#fff;--card:#0f172a08;--line:#0f172a22;--text:#0f172a;--muted:#475569}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -134,18 +163,45 @@ body{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,va
 @media(prefers-reduced-motion:reduce){.bar-fill{animation:none}}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.reveal{opacity:1;transform:none}}
+/* production polish: a11y, hero split, print */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:14px;top:-60px;z-index:60;background:var(--panel);color:var(--text);padding:10px 18px;border-radius:999px;border:1px solid var(--a1);font-weight:700;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--a1);outline-offset:3px;border-radius:6px}
+html:not(.js) .reveal{opacity:1;transform:none}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:center}
+.hero h1{font-family:Georgia,'Times New Roman',serif;font-weight:600}
+.eyebrow{letter-spacing:.28em}
+.kicker{text-transform:uppercase;letter-spacing:.22em;font-size:12px;font-weight:700}
+.date-badge{flex:none;font-size:12px;font-weight:700;color:var(--a1);border:1px solid var(--a1);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.tech-chips{margin:10px 0 4px}.small-chip{padding:4px 11px;font-size:12.5px}
+.proj-cover{aspect-ratio:16/10;min-height:0}
+.proj-cover.img-cover img{height:100%;aspect-ratio:16/10}
+.contact-card{padding:28px}.contact-card .cta{margin-top:0}
+.chart-note{font-size:13px;margin:-8px 0 6px}
+nav .links a.active{color:var(--a1)}
+#topBtn{opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}
+#topBtn.show{opacity:1;pointer-events:auto;transform:none}
+@media(max-width:760px){.hero-grid{grid-template-columns:1fr}.photo-card{order:-1}.avatar{width:112px;height:112px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marquee-track{animation:none}.bar-fill{animation:none}}
+.skill-tools{display:flex;gap:14px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+#skillSearch{padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;min-width:min(300px,100%)}
+.img-kind{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#000a;color:#fff;padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+.proj-cover{position:relative}
+button.btn{cursor:pointer;font:inherit}
+@media print{nav,#topBtn,#progress,.marquee,.skill-tools{display:none!important}body{background:#fff!important;color:#111!important}.hero{padding:24px 0}main{padding:0}section{padding:18px 0}.card,.chart-card,.stat{box-shadow:none;border-color:#ccc;break-inside:avoid}.reveal{opacity:1!important;transform:none!important}a{color:#111}}
 </style></head>
-<body data-theme="rodic" data-layout="modern"><div id="progress"></div>
+<body data-theme="rodic" data-layout="modern"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>
 <nav><a class="logo" href="#top">Alex<b>.dev</b></a>
 <button id="menuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
 <div class="links" id="navLinks"><a href="#about">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#education">Education</a><a href="#certifications">Achievements</a><a href="#contact">Contact</a></div>
 <select id="themeSel" aria-label="Colour theme"><option value="rodic" selected>Rodic Navy (default)</option><option value="orange">Orange</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="arctic-blue">Arctic Blue</option><option value="royal-purple">Royal Purple</option><option value="charcoal-ember">Charcoal Ember</option><option value="midnight-mint">Midnight Mint</option><option value="cosmic-violet">Cosmic Violet</option><option value="ocean-breeze">Ocean Breeze</option><option value="obsidian-gold">Obsidian Gold</option><option value="sunset-luxe">Sunset Luxe</option><option value="rose-amethyst">Rose Amethyst</option><option value="emerald-forest">Emerald Forest</option><option value="emerald-teal">Emerald Teal</option><option value="crimson">Crimson</option><option value="indigo">Indigo</option><option value="slate">Slate</option><option value="royal-blue-white">Royal Blue White</option><option value="charcoal-orange">Charcoal Orange</option><option value="ivory-champagne">Ivory Champagne</option><option value="emerald-cream">Emerald Cream</option><option value="deep-purple-lavender">Deep Purple Lavender</option><option value="midnight-cyan">Midnight Cyan</option></select>
 <select id="layoutSel" aria-label="Layout"><option value="modern" selected>Modern</option><option value="minimal">Minimal</option><option value="bento">Bento</option><option value="editorial">Editorial</option></select>
 <button id="mode" type="button" aria-label="Toggle light or dark mode">Light</button></nav>
-<header class="hero" id="top"><div class="photo-card"><div class="photo-ring"><div class="avatar initials" aria-hidden="true">AS</div></div><div class="photo-meta"><b>Alex Sharma</b><span>Full Stack Developer</span></div></div><div class="eyebrow">Hello, I'm</div>
+<header class="hero" id="top"><div class="hero-grid"><div><div class="eyebrow">Hello, I&rsquo;m</div>
 <h1>Alex Sharma<br><span class="grad">Full Stack Developer</span></h1>
-<p class="intro">Full stack developer who builds web apps with React and Python.</p><div class="cta"><a class="btn" href="mailto:alex@example.com">Email me</a><a class="btn ghost" href="#contact">Contact</a></div></header>
-<div class="marquee" aria-hidden="true"><div class="marquee-track"><span>React</span><span>Python</span><span>Node.js</span><span>SQL</span><span>Flask</span><span>Git</span><span>Docker</span><span>React</span><span>Python</span><span>Node.js</span><span>SQL</span><span>Flask</span><span>Git</span><span>Docker</span></div></div><main><section id="about" class="reveal"><div class="sec-head"><span class="kicker">01 &middot; About Me</span><h2>Engineer first, problem-solver always</h2></div><p class="lead">Full stack developer who builds web apps with React and Python.</p><div class="stats"><div class="stat"><strong data-count="7">7</strong><span>Technical skills</span></div><div class="stat"><strong data-count="2">2</strong><span>Projects</span></div><div class="stat"><strong data-count="1">1</strong><span>Experience entries</span></div><div class="stat"><strong data-count="1">1</strong><span>Achievements</span></div></div></section><section id="skills" class="reveal"><div class="sec-head"><span class="kicker">02 &middot; Technical Skills</span><h2>A stack I have actually shipped with</h2></div><div class="charts"><div class="chart-card"><h3>Skills by category</h3><div class="donut-wrap"><svg viewBox="0 0 180 180" class="donut" role="img" aria-label="Skill category chart"><circle cx="90" cy="90" r="70" fill="none" stroke="var(--a1)" stroke-width="26" stroke-dasharray="439.8 439.8" stroke-dashoffset="0.0" transform="rotate(-90 90 90)"><title>Skills: 7 skills (100%)</title></circle><text x="90" y="86" text-anchor="middle" class="donut-num">7</text><text x="90" y="106" text-anchor="middle" class="donut-lab">skills</text></svg><ul class="legend"><li><span class="dotc" style="background:var(--a1)"></span>Skills <b>7</b> <span class="muted">(100%)</span></li></ul></div></div><div class="chart-card"><h3>Category strength</h3><div class="bar-row"><span class="bar-lab">Skills</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--a1)"></span></span><b>7</b></div><h3 style="margin-top:22px">Profile at a glance</h3><div class="bar-row"><span class="bar-lab">Skills</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><b>7</b></div><div class="bar-row"><span class="bar-lab">Projects</span><span class="bar-track"><span class="bar-fill" style="width:29%"></span></span><b>2</b></div><div class="bar-row"><span class="bar-lab">Experience</span><span class="bar-track"><span class="bar-fill" style="width:14%"></span></span><b>1</b></div><div class="bar-row"><span class="bar-lab">Achievements</span><span class="bar-track"><span class="bar-fill" style="width:14%"></span></span><b>1</b></div></div></div><div class="grid"><div class="card skill-card"><div class="card-top"><h3>Skills</h3><span class="count-badge">7</span></div><div class="meter" aria-hidden="true"><span style="width:100%"></span></div><div class="chips"><span class="chip">React</span><span class="chip">Python</span><span class="chip">Node.js</span><span class="chip">SQL</span><span class="chip">Flask</span><span class="chip">Git</span><span class="chip">Docker</span></div></div></div></section><section id="experience" class="reveal"><div class="sec-head"><span class="kicker">03 &middot; Experience</span><h2>Professional experience</h2></div><div class="timeline"><article class="t-item"><span class="dot"></span><div class="card"><h3>Software Intern at Acme (2025) - built analytics dashboards</h3><p class="sub">Frontend Intern at Beta (2024) - React UI screens</p></div></article></div></section><section id="projects" class="reveal"><div class="sec-head"><span class="kicker">04 &middot; Featured Projects</span><h2>Built end-to-end, deployed for real</h2></div><div class="grid"><article class="card proj"><div class="proj-cover" aria-hidden="true"><span>AD</span><small>Featured project</small></div><h3>Analytics Dashboard</h3></article><article class="card proj"><div class="proj-cover" aria-hidden="true"><span>CP</span><small>Featured project</small></div><h3>Career Platform</h3></article></div></section><section id="education" class="reveal"><div class="sec-head"><span class="kicker">05 &middot; Education</span><h2>Education</h2></div><div class="grid"><div class="card"><h3>B.Tech Computer Science, ABC Institute, 2027</h3></div></div></section><section id="certifications" class="reveal"><div class="sec-head"><span class="kicker">06 &middot; Achievements</span><h2>Proof, not promises</h2></div><div class="grid"><div class="card"><h3>AWS Cloud Practitioner</h3></div></div></section><section id="contact" class="reveal"><div class="sec-head"><span class="kicker">07 &middot; Contact</span><h2>Let&#x27;s build something</h2></div><div class="cta"><a class="btn" href="mailto:alex@example.com">Email me</a><a class="btn ghost" href="https://github.com/alexsharma" target="_blank" rel="noopener">GitHub &#8599;</a></div><p class="muted">alex@example.com &middot; +91 98765 43210</p></section></main>
+<p class="intro">Full stack developer who builds web apps with React and Python.</p><div class="cta"><a class="btn" href="mailto:alex@example.com">Email me</a><a class="btn ghost" href="#contact">Contact</a></div></div><div class="photo-card"><div class="photo-ring"><div class="avatar initials" aria-hidden="true">AS</div></div></div></div></header>
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><span>React</span><span>Python</span><span>Node.js</span><span>SQL</span><span>Flask</span><span>Git</span><span>Docker</span><span>React</span><span>Python</span><span>Node.js</span><span>SQL</span><span>Flask</span><span>Git</span><span>Docker</span></div></div><main id="main"><section id="about" class="reveal"><div class="sec-head"><span class="kicker">01 &middot; About</span><h2>About me</h2></div><p class="lead">Full stack developer who builds web apps with React and Python.</p><div class="stats"><div class="stat"><strong data-count="7">7</strong><span>Technical skills</span></div><div class="stat"><strong data-count="2">2</strong><span>Projects</span></div><div class="stat"><strong data-count="1">1</strong><span>Experience entries</span></div><div class="stat"><strong data-count="1">1</strong><span>Achievements</span></div></div></section><section id="skills" class="reveal"><div class="sec-head"><span class="kicker">02 &middot; Skills</span><h2>Technical skills</h2></div><div class="skill-tools"><label class="sr-only" for="skillSearch">Filter skills</label><input id="skillSearch" type="search" placeholder="Filter skills…" autocomplete="off"><span class="muted" id="skillCount" aria-live="polite"></span></div><div class="charts"><div class="chart-card"><h3>Skills by category</h3><table class="sr-only"><caption>Skills by category</caption><thead><tr><th scope="col">Category</th><th scope="col">Skills</th><th scope="col">Share</th></tr></thead><tbody><tr><th scope="row">Skills</th><td>7</td><td>100%</td></tr></tbody></table><div class="donut-wrap"><svg viewBox="0 0 180 180" class="donut" role="img" aria-label="Skill category chart"><circle cx="90" cy="90" r="70" fill="none" stroke="var(--a1)" stroke-width="26" stroke-dasharray="439.8 439.8" stroke-dashoffset="0.0" transform="rotate(-90 90 90)"><title>Skills: 7 skills (100%)</title></circle><text x="90" y="86" text-anchor="middle" class="donut-num">7</text><text x="90" y="106" text-anchor="middle" class="donut-lab">skills</text></svg><ul class="legend"><li><span class="dotc" style="background:var(--a1)"></span>Skills <b>7</b> <span class="muted">(100%)</span></li></ul></div></div><div class="chart-card"><h3>Category strength</h3><div class="bar-row"><span class="bar-lab">Skills</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--a1)"></span></span><b>7</b></div><h3 style="margin-top:22px">Profile at a glance</h3><p class="muted chart-note">Counts of entries in each resume section.</p><div class="bar-row"><span class="bar-lab">Skills</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><b>7</b></div><div class="bar-row"><span class="bar-lab">Projects</span><span class="bar-track"><span class="bar-fill" style="width:29%"></span></span><b>2</b></div><div class="bar-row"><span class="bar-lab">Experience</span><span class="bar-track"><span class="bar-fill" style="width:14%"></span></span><b>1</b></div><div class="bar-row"><span class="bar-lab">Achievements</span><span class="bar-track"><span class="bar-fill" style="width:14%"></span></span><b>1</b></div></div></div><div class="grid" id="skillGrid"><div class="card skill-card"><div class="card-top"><h3>Skills</h3><span class="count-badge">7</span></div><div class="meter" aria-hidden="true"><span style="width:100%"></span></div><div class="chips"><span class="chip">React</span><span class="chip">Python</span><span class="chip">Node.js</span><span class="chip">SQL</span><span class="chip">Flask</span><span class="chip">Git</span><span class="chip">Docker</span></div></div></div></section><section id="experience" class="reveal"><div class="sec-head"><span class="kicker">03 &middot; Experience</span><h2>Professional experience</h2></div><div class="timeline"><article class="t-item"><span class="dot"></span><div class="card"><div class="card-top"><h3>Software Intern at Acme (2025) - built analytics dashboards</h3></div><p class="sub">Frontend Intern at Beta (2024) - React UI screens</p></div></article></div></section><section id="projects" class="reveal"><div class="sec-head"><span class="kicker">04 &middot; Projects</span><h2>Selected projects</h2></div><div class="grid"><article class="card proj"><div class="proj-cover"><span aria-hidden="true">AD</span><span class="img-kind illo">Illustration</span><small>Featured project</small></div><h3>Analytics Dashboard</h3></article><article class="card proj"><div class="proj-cover"><span aria-hidden="true">CP</span><span class="img-kind illo">Illustration</span><small>Featured project</small></div><h3>Career Platform</h3></article></div></section><section id="education" class="reveal"><div class="sec-head"><span class="kicker">05 &middot; Education</span><h2>Education</h2></div><div class="grid"><div class="card"><h3>B.Tech Computer Science, ABC Institute, 2027</h3></div></div></section><section id="certifications" class="reveal"><div class="sec-head"><span class="kicker">06 &middot; Achievements</span><h2>Achievements &amp; certifications</h2></div><div class="grid"><div class="card"><h3>AWS Cloud Practitioner</h3></div></div></section><section id="contact" class="reveal"><div class="sec-head"><span class="kicker">07 &middot; Contact</span><h2>Get in touch</h2></div><div class="card contact-card"><div class="cta"><a class="btn" href="mailto:alex@example.com">Email me</a><button class="btn ghost" type="button" id="copyEmail" data-email="alex@example.com">Copy email</button><a class="btn ghost" href="https://github.com/alexsharma" target="_blank" rel="noopener">GitHub &#8599;</a></div></div><p class="muted">alex@example.com &middot; +91 98765 43210</p></section></main>
 <button id="topBtn" type="button" aria-label="Back to top">↑</button><footer>Generated from a resume with Resume &rarr; Portfolio</footer>
 <script>
 var b=document.body;
@@ -158,7 +214,24 @@ function label(){mode.textContent=b.classList.contains('light')?'Dark':'Light'}l
 mode.onclick=function(){b.classList.toggle('light');label()};
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.08});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
-document.querySelectorAll('[data-count]').forEach(function(el){var end=parseInt(el.dataset.count,10);if(!isFinite(end))return;var start=null;function tick(ts){if(!start)start=ts;var p=Math.min((ts-start)/900,1);el.textContent=Math.round(end*p);if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)});
-var progress=document.getElementById('progress');function onScroll(){var h=document.documentElement;progress.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'}addEventListener('scroll',onScroll,{passive:true});onScroll();
-document.getElementById('topBtn').onclick=function(){scrollTo({top:0,behavior:'smooth'})};
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('[data-count]').forEach(function(el){var end=parseInt(el.dataset.count,10);if(!isFinite(end)||reduced)return;var start=null;function tick(ts){if(!start)start=ts;var p=Math.min((ts-start)/900,1);el.textContent=Math.round(end*p);if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)});
+var progress=document.getElementById('progress'),topBtn=document.getElementById('topBtn');
+function onScroll(){var h=document.documentElement,d=h.scrollHeight-h.clientHeight;progress.style.width=(d>0?h.scrollTop/d*100:0)+'%';topBtn.classList.toggle('show',h.scrollTop>600)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+topBtn.onclick=function(){scrollTo({top:0,behavior:reduced?'auto':'smooth'})};
+var navA={};document.querySelectorAll('nav .links a').forEach(function(a){navA[a.getAttribute('href').slice(1)]=a});
+var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){Object.values(navA).forEach(function(a){a.classList.remove('active')});if(navA[e.target.id])navA[e.target.id].classList.add('active')}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(function(el){spy.observe(el)});
+var ce=document.getElementById('copyEmail');
+if(ce)ce.onclick=function(){var done=function(){ce.textContent='Copied!';setTimeout(function(){ce.textContent='Copy email'},1800)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ce.dataset.email).then(done).catch(function(){ce.textContent=ce.dataset.email});
+ else ce.textContent=ce.dataset.email;};
+var ss=document.getElementById('skillSearch');
+if(ss){var chips=[].slice.call(document.querySelectorAll('#skillGrid .chip'));
+ var cards=[].slice.call(document.querySelectorAll('#skillGrid .skill-card'));
+ ss.oninput=function(){var q=ss.value.trim().toLowerCase(),shown=0;
+  chips.forEach(function(c){var hit=!q||c.textContent.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';if(hit)shown++});
+  cards.forEach(function(card){var any=[].some.call(card.querySelectorAll('.chip'),function(c){return c.style.display!=='none'});card.style.display=any?'':'none'});
+  document.getElementById('skillCount').textContent=q?shown+' matching skill'+(shown===1?'':'s'):'';};}
 </script></body></html>

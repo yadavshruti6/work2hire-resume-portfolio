@@ -41,6 +41,36 @@ THEMES = {
 THEME_LABELS = {k: k.replace("-", " ").title() for k in THEMES}
 THEME_LABELS["rodic"] = "Rodic Navy (default)"
 LAYOUTS = ["modern", "minimal", "bento", "editorial"]
+LIGHT_BG = "#f6f8fc"
+
+
+def _lum(hex_color):
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def contrast_ratio(fg, bg):
+    l1, l2 = sorted((_lum(fg), _lum(bg)), reverse=True)
+    return (l1 + 0.05) / (l2 + 0.05)
+
+
+def _aa_on_light(hex_color, target=4.5):
+    """Darken an accent until it meets WCAG AA text contrast on LIGHT_BG."""
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    for _ in range(60):
+        cand = f"#{r:02x}{g:02x}{b:02x}"
+        if contrast_ratio(cand, LIGHT_BG) >= target:
+            return cand
+        r, g, b = int(r * 0.92), int(g * 0.92), int(b * 0.92)
+    return "#111827"
+
+
+# Per-theme light-mode accents (a1, a2, a3), each >= 4.5:1 on LIGHT_BG.
+LIGHT_ACCENTS = {k: tuple(_aa_on_light(v[i]) for i in (4, 5, 6))
+                 for k, v in THEMES.items()}
 URL_RE = re.compile(r"https?://[^\s)]+")
 
 
@@ -99,10 +129,15 @@ def _charts(p, groups):
     C=2*math.pi*70; off=0; segs=""; legend=""
     for i,(k,c) in enumerate(cats):
         frac=c/total; col=CHART_COLORS[i%len(CHART_COLORS)]
-        segs+=f'<circle cx="90" cy="90" r="70" fill="none" stroke="{col}" stroke-width="26" stroke-dasharray="{frac*C:.1f} {C:.1f}" stroke-dashoffset="{-off*C:.1f}" transform="rotate(-90 90 90)"><title>{escape(k)}: {c} skills ({round(frac*100)}%)</title></circle>'
+        gap=2.5 if len(cats)>1 else 0
+        segs+=f'<circle cx="90" cy="90" r="70" fill="none" stroke="{col}" stroke-width="26" stroke-dasharray="{max(frac*C-gap,0.5):.1f} {C:.1f}" stroke-dashoffset="{-off*C:.1f}" transform="rotate(-90 90 90)"><title>{escape(k)}: {c} skills ({round(frac*100)}%)</title></circle>'
         off+=frac
         legend+=f'<li><span class="dotc" style="background:{col}"></span>{escape(k)} <b>{c}</b> <span class="muted">({round(frac*100)}%)</span></li>'
-    donut=(f'<div class="chart-card"><h3>Skills by category</h3><div class="donut-wrap">'
+    sr_rows="".join(f"<tr><th scope=\"row\">{escape(k)}</th><td>{c}</td><td>{round(c/total*100)}%</td></tr>" for k,c in cats)
+    sr_table=(f'<table class="sr-only"><caption>Skills by category</caption>'
+              f'<thead><tr><th scope="col">Category</th><th scope="col">Skills</th><th scope="col">Share</th></tr></thead>'
+              f'<tbody>{sr_rows}</tbody></table>')
+    donut=(f'<div class="chart-card"><h3>Skills by category</h3>{sr_table}<div class="donut-wrap">' 
            f'<svg viewBox="0 0 180 180" class="donut" role="img" aria-label="Skill category chart">{segs}'
            f'<text x="90" y="86" text-anchor="middle" class="donut-num">{total}</text>'
            f'<text x="90" y="106" text-anchor="middle" class="donut-lab">skills</text></svg>'
@@ -110,7 +145,7 @@ def _charts(p, groups):
     mx=max(c for _,c in cats)
     bars="".join(
         f'<div class="bar-row"><span class="bar-lab">{escape(k)}</span>'
-        f'<span class="bar-track"><span class="bar-fill" style="width:{max(8,round(c/mx*100))}%;background:{CHART_COLORS[i%len(CHART_COLORS)]}"></span></span>'
+        f'<span class="bar-track"><span class="bar-fill" style="width:{round(c/mx*100)}%;background:{CHART_COLORS[i%len(CHART_COLORS)]}"></span></span>'
         f'<b>{c}</b></div>' for i,(k,c) in enumerate(cats))
     comp=[("Skills",len(p.get("skills",[]))),("Projects",len(p.get("projects",[]))),
           ("Experience",len(p.get("experience",[]))),("Achievements",len(p.get("certifications",[])))]
@@ -118,11 +153,12 @@ def _charts(p, groups):
     cmx=max((c for _,c in comp),default=1)
     cbars="".join(
         f'<div class="bar-row"><span class="bar-lab">{escape(k)}</span>'
-        f'<span class="bar-track"><span class="bar-fill" style="width:{max(8,round(c/cmx*100))}%"></span></span><b>{c}</b></div>'
+        f'<span class="bar-track"><span class="bar-fill" style="width:{round(c/cmx*100)}%"></span></span><b>{c}</b></div>'
         for k,c in comp)
     return (f'<div class="charts">{donut}'
             f'<div class="chart-card"><h3>Category strength</h3>{bars}'
-            f'<h3 style="margin-top:22px">Profile at a glance</h3>{cbars}</div></div>')
+            f'<h3 style="margin-top:22px">Profile at a glance</h3>'
+            f'<p class="muted chart-note">Counts of entries in each resume section.</p>{cbars}</div></div>')
 
 
 def render_portfolio(p, theme="rodic", layout="modern"):
@@ -157,7 +193,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
         about_inner += '<div class="stats">' + "".join(
             f'<div class="stat"><strong data-count="{escape(v)}">{escape(v)}</strong><span>{escape(k)}</span></div>'
             for v, k in stats) + "</div>"
-    add("about", "About", "About Me", "Engineer first, problem-solver always", about_inner)
+    add("about", "About", "About", "About me", about_inner)
 
     groups = p.get("skill_groups") or {}
     if not groups and p.get("skills"):
@@ -167,19 +203,25 @@ def render_portfolio(p, theme="rodic", layout="modern"):
         cards = "".join(
             f'<div class="card skill-card"><div class="card-top"><h3>{escape(cat)}</h3>'
             f'<span class="count-badge">{len(vals)}</span></div>'
-            f'<div class="meter" aria-hidden="true"><span style="width:{max(12, round(len(vals) / max_count * 100))}%"></span></div>'
+            f'<div class="meter" aria-hidden="true"><span style="width:{round(len(vals) / max_count * 100)}%"></span></div>'
             '<div class="chips">'
             + "".join(f'<span class="chip">{escape(s)}</span>' for s in vals) + "</div></div>"
             for cat, vals in groups.items() if vals)
-        add("skills", "Skills", "Technical Skills", "A stack I have actually shipped with",
-            _charts(p, groups) + f'<div class="grid">{cards}</div>')
+        add("skills", "Skills", "Skills", "Technical skills",
+            '<div class="skill-tools"><label class="sr-only" for="skillSearch">Filter skills</label>'
+            '<input id="skillSearch" type="search" placeholder="Filter skills…" autocomplete="off">'
+            '<span class="muted" id="skillCount" aria-live="polite"></span></div>'
+            + _charts(p, groups) + f'<div class="grid" id="skillGrid">{cards}</div>')
 
     if p.get("experience"):
         items = ""
         for e in p["experience"]:
             t, sub, det = _entry(e)
+            dm = re.search(r"((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+)?(20\d\d)\s*[-\u2013\u2014to]+\s*((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+)?(20\d\d|Present|Current)",
+                           " ".join([t, sub] + det), re.I)
+            badge = f'<span class="date-badge">{escape(dm.group(0))}</span>' if dm else ""
             items += (f'<article class="t-item"><span class="dot"></span><div class="card">'
-                      f'<h3>{_linkify(t)}</h3>'
+                      f'<div class="card-top"><h3>{_linkify(t)}</h3>{badge}</div>'
                       + (f'<p class="sub">{escape(sub)}</p>' if sub else "")
                       + _details(det) + "</div></article>")
         add("experience", "Experience", "Experience", "Professional experience",
@@ -214,24 +256,31 @@ def render_portfolio(p, theme="rodic", layout="modern"):
                 shot0=_im[0] if _im else ""
             if shot0:
                 cover = (f'<div class="proj-cover img-cover"><img src="{shot0}" alt="{escape(title)} screenshot" loading="lazy">'
+                         f'<span class="img-kind">Real GitHub screenshot</span>'
                          f'<span class="cover-badge">{escape(initials)}</span>'
                          f'<small>{escape(tech or "Featured project")}</small></div>')
             else:
-                cover = (f'<div class="proj-cover" aria-hidden="true"><span>{escape(initials)}</span>'
+                cover = (f'<div class="proj-cover"><span aria-hidden="true">{escape(initials)}</span>'
+                         f'<span class="img-kind illo">Illustration</span>'
                          f'<small>{escape(tech or "Featured project")}</small></div>')
+            tech_chips = ""
+            if tech:
+                parts = [x.strip() for x in re.split(r"[,/]", tech) if x.strip()][:8]
+                tech_chips = '<div class="chips tech-chips">' + "".join(
+                    f'<span class="chip small-chip">{escape(x)}</span>' for x in parts) + "</div>"
             cards.append(f'<article class="card proj">{cover}<h3>{escape(title)}</h3>'
-                         + (f'<p class="tech">{escape(tech)}</p>' if tech else "")
+                         + tech_chips
                          + extra + _details(det) + "</article>")
         for e in p.get("github_projects", []):
             if e["repo"] not in shown:
                 initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", e["name"])[:2]).upper() or "P"
                 cards.append(f'<article class="card proj"><div class="proj-cover" aria-hidden="true"><span>{escape(initials)}</span><small>GitHub project</small></div><h3>{escape(e["name"])}</h3>{_shots(e)}</article>')
-        add("projects", "Projects", "Featured Projects", "Built end-to-end, deployed for real",
+        add("projects", "Projects", "Projects", "Selected projects",
             f'<div class="grid">{"".join(cards)}</div>')
 
     for key, sid, label, title in [
             ("education", "education", "Education", "Education"),
-            ("certifications", "certifications", "Achievements", "Proof, not promises")]:
+            ("certifications", "certifications", "Achievements", "Achievements & certifications")]:
         if p.get(key):
             cards = ""
             for e in p[key]:
@@ -245,6 +294,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     contact, seen_label = [], set()
     if p.get("email"):
         contact.append(f'<a class="btn" href="mailto:{escape(p["email"])}">Email me</a>')
+        contact.append(f'<button class="btn ghost" type="button" id="copyEmail" data-email="{escape(p["email"])}">Copy email</button>')
         seen_label.add("Email")
     for link in p.get("links", []):
         u = _safe_url(link)
@@ -264,23 +314,20 @@ def render_portfolio(p, theme="rodic", layout="modern"):
             continue
         seen_label.add(label)
         contact.append(f'<a class="btn ghost" href="{escape(u)}" target="_blank" rel="noopener">{label} &#8599;</a>')
-    contact_inner = f'<div class="cta">{"".join(contact)}</div>' if contact else ""
+    contact_inner = f'<div class="card contact-card"><div class="cta">{"".join(contact)}</div></div>' if contact else ""
     bits = [b for b in [p.get("email", ""), p.get("phone", "")] if b]
     if bits:
         contact_inner += '<p class="muted">' + " &middot; ".join(escape(b) for b in bits) + "</p>"
-    add("contact", "Contact", "Contact", "Let's build something", contact_inner)
+    add("contact", "Contact", "Contact", "Get in touch", contact_inner)
 
     photo = p.get("photo", "")
     initials_all = "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)[:2]).upper() or "P"
     if isinstance(photo, str) and _DATA_URI.match(photo):
         photo_html = (f'<div class="photo-card"><div class="photo-ring">'
-                      f'<img class="avatar" src="{photo}" alt="{escape(name)}"></div>'
-                      f'<div class="photo-meta"><b>{escape(name)}</b>'
-                      + (f'<span>{escape(headline)}</span>' if headline else "") + "</div></div>")
+                      f'<img class="avatar" src="{photo}" alt="Portrait of {escape(name)}"></div></div>')
     else:
-        photo_html = (f'<div class="photo-card"><div class="photo-ring"><div class="avatar initials" aria-hidden="true">{escape(initials_all)}</div></div>'
-                      f'<div class="photo-meta"><b>{escape(name)}</b>'
-                      + (f'<span>{escape(headline)}</span>' if headline else "") + "</div></div>")
+        photo_html = (f'<div class="photo-card"><div class="photo-ring">'
+                      f'<div class="avatar initials" aria-hidden="true">{escape(initials_all)}</div></div></div>')
     nav_html = "".join(f'<a href="#{sid}">{escape(label)}</a>' for sid, label in nav)
     intro = escape(p["about"][:220]) if p.get("about") else ""
     theme_opts = "".join(
@@ -294,12 +341,20 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     theme_css = "\n".join(
         f'body[data-theme="{k}"]{{--bg:{v[0]};--panel:{v[1]};--text:{v[2]};--muted:{v[3]};--a1:{v[4]};--a2:{v[5]};--a3:{v[6]}}}'
         for k, v in THEMES.items())
+    theme_css += "\n" + "\n".join(
+        f'body.light[data-theme="{k}"]{{--a1:{a[0]};--a2:{a[1]};--a3:{a[2]}}}'
+        for k, a in LIGHT_ACCENTS.items())
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(name)} — {escape(headline or 'Portfolio')}</title>
 <meta name="description" content="{escape((headline + ' portfolio of ' + name).strip())}">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{escape(name)} — {escape(headline or 'Portfolio')}">
+<meta property="og:description" content="{escape((headline + ' portfolio of ' + name).strip())}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b16'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%232dd4bf' text-anchor='middle'%3E{escape(initials_all)}%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.className+=' js';</script>
 <style>
 {theme_css}
 body{{--card:#ffffff0a;--line:#ffffff22;background:var(--bg);color:var(--text)}}
@@ -408,18 +463,45 @@ body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,v
 @media(prefers-reduced-motion:reduce){{.bar-fill{{animation:none}}}}
 
 @media(prefers-reduced-motion:reduce){{*{{transition:none!important}}.reveal{{opacity:1;transform:none}}}}
+/* production polish: a11y, hero split, print */
+.sr-only{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.skip{{position:absolute;left:14px;top:-60px;z-index:60;background:var(--panel);color:var(--text);padding:10px 18px;border-radius:999px;border:1px solid var(--a1);font-weight:700;text-decoration:none;transition:top .2s}}
+.skip:focus{{top:12px}}
+:focus-visible{{outline:3px solid var(--a1);outline-offset:3px;border-radius:6px}}
+html:not(.js) .reveal{{opacity:1;transform:none}}
+.hero-grid{{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:center}}
+.hero h1{{font-family:Georgia,'Times New Roman',serif;font-weight:600}}
+.eyebrow{{letter-spacing:.28em}}
+.kicker{{text-transform:uppercase;letter-spacing:.22em;font-size:12px;font-weight:700}}
+.date-badge{{flex:none;font-size:12px;font-weight:700;color:var(--a1);border:1px solid var(--a1);border-radius:999px;padding:4px 11px;white-space:nowrap}}
+.tech-chips{{margin:10px 0 4px}}.small-chip{{padding:4px 11px;font-size:12.5px}}
+.proj-cover{{aspect-ratio:16/10;min-height:0}}
+.proj-cover.img-cover img{{height:100%;aspect-ratio:16/10}}
+.contact-card{{padding:28px}}.contact-card .cta{{margin-top:0}}
+.chart-note{{font-size:13px;margin:-8px 0 6px}}
+nav .links a.active{{color:var(--a1)}}
+#topBtn{{opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}}
+#topBtn.show{{opacity:1;pointer-events:auto;transform:none}}
+@media(max-width:760px){{.hero-grid{{grid-template-columns:1fr}}.photo-card{{order:-1}}.avatar{{width:112px;height:112px}}}}
+@media(prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}.marquee-track{{animation:none}}.bar-fill{{animation:none}}}}
+.skill-tools{{display:flex;gap:14px;align-items:center;margin-bottom:18px;flex-wrap:wrap}}
+#skillSearch{{padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;min-width:min(300px,100%)}}
+.img-kind{{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#000a;color:#fff;padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px)}}
+.proj-cover{{position:relative}}
+button.btn{{cursor:pointer;font:inherit}}
+@media print{{nav,#topBtn,#progress,.marquee,.skill-tools{{display:none!important}}body{{background:#fff!important;color:#111!important}}.hero{{padding:24px 0}}main{{padding:0}}section{{padding:18px 0}}.card,.chart-card,.stat{{box-shadow:none;border-color:#ccc;break-inside:avoid}}.reveal{{opacity:1!important;transform:none!important}}a{{color:#111}}}}
 </style></head>
-<body data-theme="{theme}" data-layout="{layout}"><div id="progress"></div>
+<body data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
 <button id="menuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
 <div class="links" id="navLinks">{nav_html}</div>
 <select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
 <select id="layoutSel" aria-label="Layout">{layout_opts}</select>
 <button id="mode" type="button" aria-label="Toggle light or dark mode">Light</button></nav>
-<header class="hero" id="top">{photo_html}<div class="eyebrow">Hello, I'm</div>
-<h1>{escape(name)}<br><span class="grad">{escape(headline)}</span></h1>
-{f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></header>
-{marquee}<main>{''.join(sections)}</main>
+<header class="hero" id="top"><div class="hero-grid"><div><div class="eyebrow">Hello, I&rsquo;m</div>
+<h1>{escape(name)}{f'<br><span class="grad">{escape(headline)}</span>' if headline else ''}</h1>
+{f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></div>{photo_html}</div></header>
+{marquee}<main id="main">{''.join(sections)}</main>
 <button id="topBtn" type="button" aria-label="Back to top">↑</button><footer>Generated from a resume with Resume &rarr; Portfolio</footer>
 <script>
 var b=document.body;
@@ -432,7 +514,24 @@ function label(){{mode.textContent=b.classList.contains('light')?'Dark':'Light'}
 mode.onclick=function(){{b.classList.toggle('light');label()}};
 var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting)e.target.classList.add('in')}})}},{{threshold:.08}});
 document.querySelectorAll('.reveal').forEach(function(el){{io.observe(el)}});
-document.querySelectorAll('[data-count]').forEach(function(el){{var end=parseInt(el.dataset.count,10);if(!isFinite(end))return;var start=null;function tick(ts){{if(!start)start=ts;var p=Math.min((ts-start)/900,1);el.textContent=Math.round(end*p);if(p<1)requestAnimationFrame(tick)}}requestAnimationFrame(tick)}});
-var progress=document.getElementById('progress');function onScroll(){{var h=document.documentElement;progress.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'}}addEventListener('scroll',onScroll,{{passive:true}});onScroll();
-document.getElementById('topBtn').onclick=function(){{scrollTo({{top:0,behavior:'smooth'}})}};
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('[data-count]').forEach(function(el){{var end=parseInt(el.dataset.count,10);if(!isFinite(end)||reduced)return;var start=null;function tick(ts){{if(!start)start=ts;var p=Math.min((ts-start)/900,1);el.textContent=Math.round(end*p);if(p<1)requestAnimationFrame(tick)}}requestAnimationFrame(tick)}});
+var progress=document.getElementById('progress'),topBtn=document.getElementById('topBtn');
+function onScroll(){{var h=document.documentElement,d=h.scrollHeight-h.clientHeight;progress.style.width=(d>0?h.scrollTop/d*100:0)+'%';topBtn.classList.toggle('show',h.scrollTop>600)}}
+addEventListener('scroll',onScroll,{{passive:true}});onScroll();
+topBtn.onclick=function(){{scrollTo({{top:0,behavior:reduced?'auto':'smooth'}})}};
+var navA={{}};document.querySelectorAll('nav .links a').forEach(function(a){{navA[a.getAttribute('href').slice(1)]=a}});
+var spy=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting){{Object.values(navA).forEach(function(a){{a.classList.remove('active')}});if(navA[e.target.id])navA[e.target.id].classList.add('active')}}}})}},{{rootMargin:'-40% 0px -55% 0px'}});
+document.querySelectorAll('main section[id]').forEach(function(el){{spy.observe(el)}});
+var ce=document.getElementById('copyEmail');
+if(ce)ce.onclick=function(){{var done=function(){{ce.textContent='Copied!';setTimeout(function(){{ce.textContent='Copy email'}},1800)}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ce.dataset.email).then(done).catch(function(){{ce.textContent=ce.dataset.email}});
+ else ce.textContent=ce.dataset.email;}};
+var ss=document.getElementById('skillSearch');
+if(ss){{var chips=[].slice.call(document.querySelectorAll('#skillGrid .chip'));
+ var cards=[].slice.call(document.querySelectorAll('#skillGrid .skill-card'));
+ ss.oninput=function(){{var q=ss.value.trim().toLowerCase(),shown=0;
+  chips.forEach(function(c){{var hit=!q||c.textContent.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';if(hit)shown++}});
+  cards.forEach(function(card){{var any=[].some.call(card.querySelectorAll('.chip'),function(c){{return c.style.display!=='none'}});card.style.display=any?'':'none'}});
+  document.getElementById('skillCount').textContent=q?shown+' matching skill'+(shown===1?'':'s'):'';}};}}
 </script></body></html>"""
