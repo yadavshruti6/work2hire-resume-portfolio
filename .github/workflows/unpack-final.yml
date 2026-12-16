@@ -1,0 +1,85 @@
+name: unpack-final
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unpack-final.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: "!contains(github.event.head_commit.message, '[skip unpack]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unpack final zip over repository
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -f work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          find /tmp/unpacked -maxdepth 2 -type f | sort | head -100
+          SRC=/tmp/unpacked
+          if [ ! -f "$SRC/api/index.py" ]; then
+            FOUND=$(find /tmp/unpacked -maxdepth 3 -path '*/api/index.py' | head -1)
+            test -n "$FOUND"
+            SRC=$(dirname "$(dirname "$FOUND")")
+          fi
+          echo "SRC=$SRC"
+          rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude 'work2hire-resume-portfolio.zip' "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack-final.yml
+          ls -la
+      - name: Install and test
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest
+          python -m compileall -q api
+          if [ -d tests ]; then python -m pytest -q tests; fi
+      - name: Smoke checks
+        shell: bash
+        run: |
+          set -euxo pipefail
+          grep -RinE "Less resume|More presence|20 featured|Explore|30 themes|contact-icon|contact|Sample Preview|Download|health" index.html README.md api 2>/dev/null | head -140 || true
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, os.getcwd())
+          from api.index import app
+          c = app.test_client()
+          for path in ['/', '/api/health', '/health']:
+              r = c.get(path)
+              print(path, r.status_code, r.content_type, len(r.data))
+              print(r.get_data(as_text=True)[:600])
+          text = c.get('/').get_data(as_text=True)
+          for marker in ['Less resume', 'More presence', '20 featured', 'Explore', '30 themes', 'Sample Preview']:
+              print('MARKER', marker, marker.lower() in text.lower())
+          for payload in [{"theme": "cream-gold", "layout": "modern"}, {"theme": "royal-burgundy", "layout": "modern"}]:
+              try:
+                  rr = c.post('/api/sample/generate', json=payload)
+                  print('SAMPLE', payload, rr.status_code, rr.content_type, len(rr.data))
+                  print(rr.get_data(as_text=True)[:400])
+              except Exception as e:
+                  print('SAMPLE_ERROR', payload, repr(e))
+          assert c.get('/').status_code == 200
+          assert c.get('/api/health').status_code == 200
+          PY
+      - name: Commit unpacked final build
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Deploy final Work2Hire zip unpacked [skip unpack]"
+          git push
