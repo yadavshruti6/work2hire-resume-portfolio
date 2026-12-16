@@ -314,14 +314,14 @@ class TestIconImageRichAndSignatureThemes(unittest.TestCase):
         self.assertIn("midnight-mocha", THEMES)
         from portfolio import THEME_LABELS
         self.assertEqual(THEME_LABELS["midnight-mocha"], "Midnight Mocha – Ice Cream Edition")
-        self.assertEqual(THEME_LABELS["charcoal-orange"], "Charcoal × Orange")
-        self.assertEqual(THEME_LABELS["royal-blue-white"], "White × Navy Blue")
+        self.assertEqual(THEME_LABELS["charcoal-orange"], "Black × Orange")
+        self.assertEqual(THEME_LABELS["royal-blue-white"], "Blue × White")
         self.assertEqual(THEME_LABELS["deep-purple-lavender"], "Lavender × Purple")
         self.assertEqual(THEME_LABELS["cream-gold"], "Cream Gold")
         self.assertEqual(THEME_LABELS["midnight-gold"], "Midnight Gold")
         for marker in ("midnight-mocha", "Midnight Mocha – Ice Cream Edition",
                        "Thirty carefully crafted themes", "of 30 themes", "30 × 4 × 2",
-                       "Charcoal × Orange", "White × Navy Blue",
+                       "Black × Orange", "Blue × White",
                        "Lavender × Purple", "Cream Gold", "Midnight Gold",
                        "cream-gold", "midnight-gold"):
             self.assertIn(marker, self.index, marker)
@@ -402,7 +402,7 @@ class TestIconImageRichAndSignatureThemes(unittest.TestCase):
                     "ivory-champagne": ("Warm Editorial", "sandstone"),
                     "emerald-forest": ("Forest Green × Mint", "leaves"),
                     "blue": ("Cobalt Glass", "glass"),
-                    "charcoal-orange": ("Charcoal × Orange", "solar"),
+                    "charcoal-orange": ("Black × Orange", "solar"),
                     "cosmic-violet": ("Iridescent Glow", "bubbles")}
         self.assertEqual(len(THEMES), 30)
         for key, (label, motif) in expected.items():

@@ -15,35 +15,35 @@ from html import escape
 
 # name -> (bg, panel, text, muted, accent, accent2, accent3, light_bg, light_text)
 THEMES = {
+    "charcoal-orange": ("#171717", "#242424", "#FFF3E0", "#d8c4ae", "#F97316", "#FDBA74", "#FED7AA"),
+    "royal-blue-white": ("#0B1F3A", "#122c52", "#DCE6F2", "#a9c0da", "#55B7E8", "#7db1ff", "#DCE6F2"),
+    "deep-purple-lavender": ("#2c2145", "#3a2d5c", "#FFFFFF", "#DCD3F0", "#B8A9E0", "#DCD3F0", "#9B8BC5"),
+    "emerald-forest": ("#082B22", "#0d3d30", "#F4EFE2", "#c8d8c8", "#D6C18A", "#3fae8a", "#F4EFE2"),
     "cream-gold": ("#1d150e", "#2a2016", "#faf3e3", "#d8c9a8", "#e0bd85", "#d9c9a3", "#c6a15b"),
     "midnight-gold": ("#0B0B0B", "#171410", "#F5E6C8", "#d8c9a8", "#D4AF37", "#F5E6C8", "#B08A45"),
-    "ivory-champagne": ("#171411", "#241e18", "#FFF7EA", "#d8c9b4", "#C6A477", "#F3E7D3", "#e0c9a3"),
-    "royal-burgundy": ("#3B101C", "#4d1826", "#F7E8E0", "#e0c0b4", "#D5A66F", "#e8a9b4", "#E8CFC4"),
-    "emerald-forest": ("#082B22", "#0d3d30", "#F4EFE2", "#c8d8c8", "#D6C18A", "#3fae8a", "#F4EFE2"),
-    "midnight-silver": ("#101820", "#1a242f", "#E5E9EF", "#b8c4d0", "#AAB7C4", "#E5E9EF", "#7d93a8"),
-    "bronze": ("#211711", "#2f2018", "#F4E8D8", "#d8bfa4", "#d99a68", "#E6C7A8", "#c98a5a"),
-    "dusty-rose": ("#2e1f24", "#3f2a30", "#FAF3F1", "#dcc0c4", "#D2919C", "#E8C9C5", "#d8a7ab"),
-    "deep-purple-lavender": ("#2c2145", "#3a2d5c", "#FFFFFF", "#DCD3F0", "#B8A9E0", "#DCD3F0", "#9B8BC5"),
-    "midnight-mocha": ("#121110", "#1e1a17", "#F5EDE4", "#D5BBA5", "#D5BBA5", "#b08a6a", "#F5EDE4"),
-    "powder-blue": ("#122a3a", "#1a3a4f", "#F1F7FA", "#b8d4e2", "#8BB8D0", "#C7DFEA", "#a8cfe0"),
-    "olive": ("#23281a", "#30371f", "#F6F0DF", "#cfc9a8", "#D7C69A", "#a8b07a", "#9aa06a"),
-    "royal-blue-white": ("#0B1F3A", "#122c52", "#DCE6F2", "#a9c0da", "#55B7E8", "#7db1ff", "#DCE6F2"),
-    "slate-cyan": ("#17212B", "#22303d", "#D9E3EA", "#aebfcc", "#25C6DA", "#8fd8e8", "#D9E3EA"),
-    "graphite": ("#20272A", "#2b3438", "#D5E2D5", "#b4c4b4", "#A6D17B", "#8fb598", "#D5E2D5"),
     "blue": ("#142B62", "#1d3a7d", "#E9EEFF", "#b9c8f0", "#77A7FF", "#a9c4ff", "#E9EEFF"),
     "indigo": ("#20213D", "#2c2d52", "#DADCF0", "#b4b8d8", "#A9B8D8", "#9a9bd0", "#DADCF0"),
-    "teal-navy": ("#082D35", "#0d3f4a", "#C8E6E8", "#9fc8cc", "#44D6C5", "#7fe0d4", "#C8E6E8"),
-    "neon-purple": ("#160B2B", "#221243", "#F3E8FF", "#cdb8e8", "#C084FC", "#D8B4FE", "#F472B6"),
-    "cyberpunk": ("#100C24", "#1a1538", "#F0FDFA", "#a8c8d8", "#00F5D4", "#FF2E93", "#F9F871"),
-    "terracotta": ("#2e1a12", "#40241a", "#F7E9DD", "#e0bfa8", "#D9A58D", "#e08a6a", "#F0C8ae"),
-    "charcoal-orange": ("#171717", "#242424", "#FFF3E0", "#d8c4ae", "#F97316", "#FDBA74", "#FED7AA"),
-    "mustard": ("#17291F", "#21382a", "#F7F0D8", "#c8d0ae", "#D4A72C", "#E8D9A9", "#9ab87f"),
-    "coral": ("#0d2b30", "#143a40", "#F8F4EF", "#bcd8d4", "#FF766B", "#2fb3c0", "#F3C7AE"),
     "midnight-cyan": ("#031824", "#082a3a", "#E0FFFA", "#9fd8d4", "#00D6C9", "#7CFFCB", "#5eead4"),
     "deep-space": ("#080B20", "#12163a", "#EEF0FF", "#aab4e0", "#00C8FF", "#8b7cff", "#B8B0FF"),
+    "cosmic-violet": ("#170F2E", "#241845", "#F3EFFF", "#c4b8e8", "#00F5D4", "#B78BFF", "#D8B4FE"),
+    "royal-burgundy": ("#3B101C", "#4d1826", "#F7E8E0", "#e0c0b4", "#D5A66F", "#e8a9b4", "#E8CFC4"),
+    "dusty-rose": ("#2e1f24", "#3f2a30", "#FAF3F1", "#dcc0c4", "#D2919C", "#E8C9C5", "#d8a7ab"),
+    "olive": ("#23281a", "#30371f", "#F6F0DF", "#cfc9a8", "#D7C69A", "#a8b07a", "#9aa06a"),
+    "ivory-champagne": ("#171411", "#241e18", "#FFF7EA", "#d8c9b4", "#C6A477", "#F3E7D3", "#e0c9a3"),
+    "midnight-mocha": ("#121110", "#1e1a17", "#F5EDE4", "#D5BBA5", "#D5BBA5", "#b08a6a", "#F5EDE4"),
+    "terracotta": ("#2e1a12", "#40241a", "#F7E9DD", "#e0bfa8", "#D9A58D", "#e08a6a", "#F0C8ae"),
+    "teal-navy": ("#082D35", "#0d3f4a", "#C8E6E8", "#9fc8cc", "#44D6C5", "#7fe0d4", "#C8E6E8"),
+    "neon-purple": ("#160B2B", "#221243", "#F3E8FF", "#cdb8e8", "#C084FC", "#D8B4FE", "#F472B6"),
+    "coral": ("#0d2b30", "#143a40", "#F8F4EF", "#bcd8d4", "#FF766B", "#2fb3c0", "#F3C7AE"),
+    "midnight-silver": ("#101820", "#1a242f", "#E5E9EF", "#b8c4d0", "#AAB7C4", "#E5E9EF", "#7d93a8"),
+    "bronze": ("#211711", "#2f2018", "#F4E8D8", "#d8bfa4", "#d99a68", "#E6C7A8", "#c98a5a"),
+    "powder-blue": ("#122a3a", "#1a3a4f", "#F1F7FA", "#b8d4e2", "#8BB8D0", "#C7DFEA", "#a8cfe0"),
+    "slate-cyan": ("#17212B", "#22303d", "#D9E3EA", "#aebfcc", "#25C6DA", "#8fd8e8", "#D9E3EA"),
+    "graphite": ("#20272A", "#2b3438", "#D5E2D5", "#b4c4b4", "#A6D17B", "#8fb598", "#D5E2D5"),
+    "cyberpunk": ("#100C24", "#1a1538", "#F0FDFA", "#a8c8d8", "#00F5D4", "#FF2E93", "#F9F871"),
+    "mustard": ("#17291F", "#21382a", "#F7F0D8", "#c8d0ae", "#D4A72C", "#E8D9A9", "#9ab87f"),
     "arctic": ("#102a3d", "#173D59", "#EAF5FA", "#b8d4e2", "#B8DFEF", "#5aa7c9", "#EAF5FA"),
     "neon-lime": ("#101810", "#1a2618", "#F2FFE0", "#b8d8a8", "#A3FF12", "#E3FF9B", "#7ee83a"),
-    "cosmic-violet": ("#170F2E", "#241845", "#F3EFFF", "#c4b8e8", "#00F5D4", "#B78BFF", "#D8B4FE"),
     "digital-red": ("#15151B", "#22222c", "#FFF0EC", "#d8b8b0", "#FF8A7A", "#FFB4A2", "#ff6b78"),
 }
 THEME_LABELS = {
@@ -59,7 +59,7 @@ THEME_LABELS = {
     "midnight-mocha": "Midnight Mocha – Ice Cream Edition",
     "powder-blue": "Powder Blue",
     "olive": "Olive",
-    "royal-blue-white": "White × Navy Blue",
+    "royal-blue-white": "Blue × White",
     "slate-cyan": "Slate Cyan",
     "graphite": "Graphite",
     "blue": "Cobalt Glass",
@@ -68,7 +68,7 @@ THEME_LABELS = {
     "neon-purple": "Neon Purple",
     "cyberpunk": "Cyberpunk",
     "terracotta": "Terracotta",
-    "charcoal-orange": "Charcoal × Orange",
+    "charcoal-orange": "Black × Orange",
     "mustard": "Mustard",
     "coral": "Coral",
     "midnight-cyan": "Cyber Tech",
@@ -1739,6 +1739,18 @@ section[id],header[id],main[id]{{scroll-margin-top:118px}}
  .card,.chart-card{{padding:18px}}
  .eyebrow,.hello-chip{{letter-spacing:.1em}}
 }}
+
+/* Top reference-style hero (ideas only, original): bold name, accent
+   underline, glowing backdrop blob behind strictly circular photo. */
+.hero{{max-width:1180px}}
+.hero h1{{font-size:clamp(46px,7vw,82px);font-weight:600;line-height:1.02;max-width:12ch}}
+.hero h1:after{{content:"";display:block;width:min(220px,55%);height:6px;margin-top:14px;border-radius:999px;background:linear-gradient(90deg,var(--a1),var(--a3))}}
+.hero .hello-chip{{text-transform:none;letter-spacing:.04em;font-size:15px}}
+.photo-card:before{{content:"";position:absolute;inset:6% 2%;border-radius:46% 54% 52% 48%/58% 46% 54% 42%;background:linear-gradient(150deg,color-mix(in srgb,var(--a1) 72%,transparent),color-mix(in srgb,var(--a3) 55%,transparent));opacity:.85;z-index:-1;filter:saturate(1.15)}}
+.photo-ring{{border-radius:50%!important;aspect-ratio:1/1;overflow:hidden;box-shadow:0 30px 70px #0007,0 0 0 6px color-mix(in srgb,var(--a1) 35%,transparent)}}
+.avatar,.avatar.initials{{border-radius:50%!important;aspect-ratio:1/1!important;object-fit:cover!important}}
+.hero .cta .btn{{padding:14px 26px;font-size:16px}}
+@media(max-width:760px){{.hero h1{{font-size:clamp(38px,11vw,52px)}}.photo-card:before{{inset:10% 8%}}}}
 </style></head>
 <body{" class=\"light\"" if theme=="cream-gold" else ""} data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>

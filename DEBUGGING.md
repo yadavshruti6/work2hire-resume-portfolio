@@ -269,4 +269,4 @@ python -m unittest discover -s tests -v
   casing preserved (parser categories, skill groups, charts), role
   cycling no longer splits "AI/ML Engineer" on the slash. Cream gold
   preserved. Tests: tests/test_live_glitches_20261217.py (6 tests).
-  Full suite 5079 tests passing.
+  Full suite 5082 tests passing.

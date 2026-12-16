@@ -5,11 +5,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from portfolio import THEMES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIRST5 = ["blue", "indigo", "midnight-cyan", "deep-space", "cosmic-violet"]
-FEATURED20 = FIRST5 + ["cream-gold", "midnight-gold", "emerald-forest",
-    "deep-purple-lavender", "royal-burgundy", "dusty-rose",
-    "royal-blue-white", "olive", "charcoal-orange", "ivory-champagne",
-    "midnight-mocha", "terracotta", "teal-navy", "neon-purple", "coral"]
+FIRST5 = ["charcoal-orange", "royal-blue-white", "deep-purple-lavender", "emerald-forest", "cream-gold"]
+FEATURED20 = FIRST5 + ["midnight-gold", "blue", "indigo", "midnight-cyan",
+    "deep-space", "cosmic-violet", "royal-burgundy", "dusty-rose", "olive",
+    "ivory-champagne", "midnight-mocha", "terracotta", "teal-navy",
+    "neon-purple", "coral"]
 EXPLORE10 = ["midnight-silver", "bronze", "powder-blue", "slate-cyan",
     "graphite", "cyberpunk", "mustard", "arctic", "neon-lime", "digital-red"]
 
@@ -26,8 +26,8 @@ class FeaturedThemes(unittest.TestCase):
         self.assertEqual(self.js_order, FEATURED20 + EXPLORE10)
         self.assertEqual(self.js_order[:5], FIRST5)
         self.assertEqual(set(self.js_order), set(THEMES))
-        for label in ("Cobalt Glass", "Indigo", "Cyber Tech", "Deep Space",
-                      "Iridescent Glow"):
+        for label in ("Black × Orange", "Blue × White", "Lavender × Purple",
+                      "Forest Green × Mint", "Cream Gold"):
             self.assertIn(label, self.index)
 
     def test_explore_more_reveals_remaining_10(self):

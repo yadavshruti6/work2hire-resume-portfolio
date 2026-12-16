@@ -1,7 +1,7 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5079%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5082%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5079 tests) | Stdlib, runs anywhere with no setup |
+| Tests | `unittest` (5082 tests) | Stdlib, runs anywhere with no setup |
 
 The assessment brief recommends React + Vite + Tailwind, Flask, PyMuPDF
 and Pydantic; see the honest-deviation note at the end of this README for
@@ -68,7 +68,7 @@ serif, arch motif, warm dark-brown variant), Black Gold = **Midnight Gold** (bla
 serif, arch photo frame, gold buttons, ivory light variant), Champagne =
 Warm Editorial, Emerald = Forest Green × Mint, Lavender = Lavender ×
 Purple, Mocha = Midnight Mocha – Ice Cream Edition, Navy = White × Navy
-Blue, Orange = Charcoal × Orange (Solar Energy merged in), Cobalt =
+Blue, Orange = Black × Orange (Solar Energy merged in), Cobalt =
 Cobalt Glass, Cyber Teal = Cyber Tech (Emerald AI merged in), Cosmic
 Violet = Iridescent Glow. Every theme carries an original pure-SVG hero
 motif (arch-cream, arch-gold, rings, arch, blob, leaves, circle,
@@ -91,7 +91,7 @@ external images, works offline in the download, light and dark.
 | Midnight Mocha (`midnight-mocha`) | Mocha | `#F5EDE4` | `#98745C` | `#D5BBA5` | `#493329` |
 | Powder Blue (`powder-blue`) | Powder Blue | `#F1F7FA` | `#8BB8D0` | `#C7DFEA` | `#31566E` |
 | Olive (`olive`) | Olive | `#F6F0DF` | `#73784C` | `#D7C69A` | `#39402A` |
-| White × Navy Blue (`royal-blue-white`) | Navy | `#0B1F3A` | `#2457A6` | `#DCE6F2` | `#55B7E8` |
+| Blue × White (`royal-blue-white`) | Navy | `#0B1F3A` | `#2457A6` | `#DCE6F2` | `#55B7E8` |
 | Slate Cyan (`slate-cyan`) | Slate Cyan | `#17212B` | `#526779` | `#D9E3EA` | `#25C6DA` |
 | Graphite (`graphite`) | Graphite | `#20272A` | `#63866B` | `#D5E2D5` | `#A6D17B` |
 | Cobalt Glass (`blue`) | Cobalt | `#142B62` | `#315DCE` | `#E9EEFF` | `#77A7FF` |
@@ -100,7 +100,7 @@ external images, works offline in the download, light and dark.
 | Neon Purple (`neon-purple`) | Neon Purple | `#160B2B` | `#7C3AED` | `#D8B4FE` | `#F472B6` |
 | Cyberpunk (`cyberpunk`) | Cyberpunk | `#100C24` | `#00F5D4` | `#FF2E93` | `#F9F871` |
 | Terracotta (`terracotta`) | Terracotta | `#F7E9DD` | `#B65F46` | `#D9A58D` | `#63392D` |
-| Charcoal × Orange (`charcoal-orange`) | Orange | `#171717` | `#F97316` | `#FED7AA` | `#FDBA74` |
+| Black × Orange (`charcoal-orange`) | Orange | `#171717` | `#F97316` | `#FED7AA` | `#FDBA74` |
 | Mustard (`mustard`) | Mustard | `#17291F` | `#D4A72C` | `#E8D9A9` | `#78966A` |
 | Coral (`coral`) | Coral | `#F8F4EF` | `#087E8B` | `#FF766B` | `#F3C7AE` |
 | Cyber Tech (`midnight-cyan`) | Cyber Teal | `#031824` | `#00D6C9` | `#0B5365` | `#7CFFCB` |
@@ -243,7 +243,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5079 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5082 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -442,7 +442,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5079 tests), and documentation (this README, real screenshots, sample
+5082 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)

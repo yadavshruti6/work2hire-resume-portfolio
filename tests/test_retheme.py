@@ -93,9 +93,9 @@ class LandingRetheme(unittest.TestCase):
 
 
 class SignatureThemes(unittest.TestCase):
-    def test_30_themes_signature_pair_first(self):
+    def test_30_themes_top_reference_first(self):
         self.assertEqual(len(THEMES), 30)
-        self.assertEqual(list(THEMES)[:2], ["cream-gold", "midnight-gold"])
+        self.assertEqual(list(THEMES)[:4], ["charcoal-orange", "royal-blue-white", "deep-purple-lavender", "emerald-forest"])
         self.assertEqual(THEME_LABELS["cream-gold"], "Cream Gold")
         self.assertEqual(THEME_LABELS["midnight-gold"], "Midnight Gold")
         self.assertEqual(THEME_MOTIFS["cream-gold"], "archcream")
@@ -106,11 +106,11 @@ class SignatureThemes(unittest.TestCase):
         # signature themes are palette entries renamed/merged
         self.assertEqual(THEME_LABELS["ivory-champagne"], "Warm Editorial")
         self.assertEqual(THEME_LABELS["emerald-forest"], "Forest Green × Mint")
-        self.assertEqual(THEME_LABELS["charcoal-orange"], "Charcoal × Orange")
+        self.assertEqual(THEME_LABELS["charcoal-orange"], "Black × Orange")
         self.assertEqual(THEME_LABELS["blue"], "Cobalt Glass")
         self.assertEqual(THEME_LABELS["cosmic-violet"], "Iridescent Glow")
         self.assertEqual(THEME_LABELS["midnight-cyan"], "Cyber Tech")
-        self.assertEqual(THEME_LABELS["royal-blue-white"], "White × Navy Blue")
+        self.assertEqual(THEME_LABELS["royal-blue-white"], "Blue × White")
         index = read("index.html")
         for marker in ('["cream-gold","Cream Gold"', '["midnight-gold","Midnight Gold"',
                        '"cream-gold":{c:["Minimal", "Professional", "Creative"]',
