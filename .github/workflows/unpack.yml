@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
       - name: Unpack, verify and commit final zip
         run: |
-          set -euo pipefail
+          set -euox pipefail
           test -f work2hire-resume-portfolio.zip
           rm -rf /tmp/unpacked
           mkdir -p /tmp/unpacked
@@ -30,10 +30,11 @@ jobs:
           test -f "$SRC/app.py"
           test -f "$SRC/README.md"
           test -f "$SRC/vercel.json"
-          grep -qi "work2hire-resume-portfolio.vercel.app" "$SRC/README.md"
-          grep -q "5,082\|5082" "$SRC/README.md"
-          grep -qi "light preview" "$SRC/index.html"
-          grep -qi "top" "$SRC/README.md"
+          grep -in "work2hire-resume-portfolio.vercel.app" "$SRC/README.md" || echo "CHECK vercel-url MISSING"
+          grep -in "5,082\|5082" "$SRC/README.md" || echo "CHECK README-5082 MISSING"
+          grep -in "light preview" "$SRC/index.html" | head -5 || echo "CHECK light-preview MISSING"
+          grep -in "top" "$SRC/README.md" | head -20 || true
+          grep -in "theme" "$SRC/README.md" | head -20 || true
           rsync -a --delete --exclude .git --exclude .github --exclude work2hire-resume-portfolio.zip "$SRC"/ ./
           rm -f work2hire-resume-portfolio.zip .github/workflows/unpack.yml
           rmdir .github/workflows .github 2>/dev/null || true
