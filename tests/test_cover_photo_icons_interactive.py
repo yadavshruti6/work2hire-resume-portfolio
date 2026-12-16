@@ -23,7 +23,7 @@ class T(unittest.TestCase):
  def test_one_bigger_photo(self):
   h=render_portfolio(P)
   self.assertEqual(h.count(PHOTO),1)
-  self.assertIn("width:min(300px",h);self.assertNotIn("about-photo",h.split("</style>")[1])
+  self.assertIn("clamp(200px,26vw,280px)",h);self.assertIn("border-radius:50%!important",h);self.assertNotIn("about-photo",h.split("</style>")[1])
  def test_icons_no_view_code(self):
   h=render_portfolio(P)
   self.assertNotIn("View code",h);self.assertIn("brand-ic",h)

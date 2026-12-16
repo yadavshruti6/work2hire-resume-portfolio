@@ -140,7 +140,7 @@ class SignatureThemes(unittest.TestCase):
                     f'body.light[data-theme="{theme}"] .stats-band{{',
                     f'body.light[data-theme="{theme}"] .cta-band{{',
                     f'body[data-theme="{theme}"] .cta-band{{',
-                    "border-radius:999px 999px 24px 24px",  # arch photo
+                    "border-radius:50%!important",  # circular photo (global rule)
                     # rich structures actually rendered from real data
                     '<div class="floating-badges"', "skill-tile",
                     "proj-cover", '<div class="stats-band"',

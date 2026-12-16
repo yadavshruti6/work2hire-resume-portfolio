@@ -15,12 +15,11 @@ def test_generated_headings_one_weight_lighter():
     assert "font-weight:800;text-transform:uppercase" in PF  # charcoal 900->800
     assert ".btn{{display:inline-block" in PF  # buttons untouched
 
-def test_photo_taller_no_crop():
-    assert ".avatar{{width:148px;height:170px" in PF  # +15% height
-    assert "object-fit:contain;background:var(--panel)" in PF
-    assert "aspect-ratio:32/27" in PF  # about photo +12.5% height
+def test_photo_strictly_circular():
+    assert "aspect-ratio:1/1!important;border-radius:50%!important" in PF
+    assert "object-fit:cover!important;object-position:center!important" in PF
+    assert "aspect-ratio:32/27" in PF  # about illustration
     assert ".about-photo{{width:100%;height:100%;display:block;object-fit:contain}}" in PF
-    assert ".avatar{{width:112px;height:129px}}" in PF  # mobile +15%
 
 
 # Allow `python -m unittest discover` to run these pytest-style functions.

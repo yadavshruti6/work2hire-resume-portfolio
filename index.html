@@ -172,7 +172,7 @@ details.enhance summary{cursor:pointer;font-weight:750;padding:13px 0}
 .check small{display:block;color:var(--muted);font-weight:500}
 #githubWrap{display:none;margin-top:12px}
 #photoprev{margin-top:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-#photoprev img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--a1)}
+#photoprev img{width:76px;height:76px;aspect-ratio:1/1;border-radius:50%;object-fit:cover;object-position:center;overflow:hidden;flex-shrink:0;border:3px solid var(--a1)}
 /* dark features band */
 .dark-band{background:linear-gradient(160deg,#171208,#0a0908);color:#f7ecd7;border-block:1px solid #e7c58b33}
 html[data-mode="light"] .dark-band{background:linear-gradient(160deg,#7a4f22,#241a10);color:#faf3e3;border-block:1px solid #241a10}
@@ -895,7 +895,7 @@ const THEME_META={
  "deep-space":{c:["Developer", "Creative", "Dark"],d:"Deep Space palette: near-black indigo, violet nebula and cyan starlight."},
  "cosmic-violet":{c:["Creative", "Dark"],d:"Cosmic Violet palette: iridescent violet bubbles with cyan glow."},
  "cream-gold":{c:["Minimal", "Professional", "Creative"],d:"Signature light look: bright warm cream and ivory with beige, taupe and soft gold-brown, serif headings and arch shapes, plus a warm dark-brown variant."},
- "midnight-gold":{c:["Professional", "Creative", "Dark"],d:"Black Gold palette as the signature dark look: black with champagne gold, serif headings, an arch photo frame and gold buttons, plus an ivory light variant."},
+ "midnight-gold":{c:["Professional", "Creative", "Dark"],d:"Black Gold palette as the signature dark look: black with champagne gold, serif headings, a circular photo frame and gold buttons, plus an ivory light variant."},
  "emerald-forest":{c:["Professional", "Creative", "Dark"],d:"Emerald palette: deep emerald green with champagne gold and mint light."},
  "deep-purple-lavender":{c:["Creative", "Minimal"],d:"Lavender palette: pearl lavender wash, white glass cards and deep violet type."},
  "royal-burgundy":{c:["Professional", "Creative", "Dark"],d:"Royal Burgundy palette: deep wine, blush cream and antique gold."},

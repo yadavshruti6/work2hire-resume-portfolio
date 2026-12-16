@@ -1522,7 +1522,7 @@ body.light[data-theme="arctic"]{{--bg:#EAF5FA;--panel:#ffffff;--card:#ffffff;--l
 @media(max-width:760px){{body[data-theme="cream-gold"] .avatar,body[data-theme="midnight-gold"] .avatar{{width:176px;height:243px}}body[data-theme="cream-gold"] .float-badge,body[data-theme="midnight-gold"] .float-badge{{width:48px;height:54px}}body[data-theme="cream-gold"] .float-badge-icon,body[data-theme="midnight-gold"] .float-badge-icon{{width:32px;height:36px}}}}
 
 /* Classy portfolio layer (original, reference-inspired ideas only):
-   floating pill nav, hello chip, arch photo, serif name, CTA footer.
+   floating pill nav, hello chip, circular photo, serif name, CTA footer.
    Colours come from theme vars so cream/dark-gold/lavender all adapt. */
 nav{{inset:14px clamp(12px,4vw,40px) auto;border:1px solid var(--line);border-radius:999px;box-shadow:0 18px 44px #0000002b;padding:10px 18px}}
 nav .links a{{padding:7px 13px;border-radius:999px}}
@@ -1531,16 +1531,19 @@ nav .links a:hover,nav .links a.active{{background:color-mix(in srgb,var(--a1) 1
 .hello-chip{{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);letter-spacing:.14em}}
 .hello-dot{{width:8px;height:8px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 4px color-mix(in srgb,var(--a1) 22%,transparent)}}
 .hero h1{{font-family:var(--font-display);font-weight:500}}
-.photo-ring{{border-radius:999px 999px 28px 28px}}
-.avatar{{border-radius:999px 999px 22px 22px}}
+.photo-ring{{border-radius:50%}}
+.avatar{{border-radius:50%}}
 .card,.chart-card{{border-radius:26px}}
 .cta-band{{border-radius:32px}}
 footer{{letter-spacing:.02em}}
 @media(max-width:820px){{nav{{border-radius:26px}}nav .links{{top:calc(100% + 8px);border-radius:22px;border:1px solid var(--line)}}}}
 @media(max-width:700px){{.hero{{padding-top:150px}}}}
 
-.avatar{{width:min(300px,72vw)!important;height:min(380px,92vw)!important;object-fit:cover!important}}
-@media(max-width:760px){{.avatar{{width:min(250px,68vw)!important;height:min(320px,86vw)!important}}}}
+/* GLOBAL: profile photo/initials strictly circular 1:1 in every theme/layout/mode */
+.photo-ring{{border-radius:50%!important;overflow:hidden;flex-shrink:0;aspect-ratio:1/1}}
+.avatar,.avatar.initials{{width:clamp(200px,26vw,280px)!important;height:clamp(200px,26vw,280px)!important;aspect-ratio:1/1!important;border-radius:50%!important;object-fit:cover!important;object-position:center!important;overflow:hidden;flex-shrink:0}}
+.avatar-sm,.initials-sm{{width:58px!important;height:58px!important;aspect-ratio:1/1!important;border-radius:50%!important;object-fit:cover!important;object-position:center!important;overflow:hidden;flex-shrink:0}}
+@media(max-width:760px){{.avatar,.avatar.initials{{width:clamp(168px,58vw,220px)!important;height:clamp(168px,58vw,220px)!important}}}}
 h1,h2,h3,.logo{{font-family:var(--font-display);letter-spacing:-.015em}}
 .hero h1{{font-weight:500}}
 body{{font-feature-settings:'kern' 1,'liga' 1;text-rendering:optimizeLegibility}}
