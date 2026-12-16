@@ -1,0 +1,33 @@
+name: Unpack project
+on:
+  push:
+    paths:
+      - ".github/workflows/unpack.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and replace project files
+        run: |
+          set -e
+          rm -rf /tmp/unpack && mkdir -p /tmp/unpack
+          unzip -o work2hire-resume-portfolio.zip -d /tmp/unpack
+          SRC=/tmp/unpack
+          if [ -d /tmp/unpack/work2hire-resume-portfolio ]; then SRC=/tmp/unpack/work2hire-resume-portfolio; fi
+          if [ ! -f "$SRC/app.py" ]; then for d in /tmp/unpack/*/; do if [ -f "${d}app.py" ]; then SRC="${d%/}"; break; fi; done; fi
+          echo "Source: $SRC"
+          find "$SRC" -maxdepth 2 -print | sort
+          test -f "$SRC/app.py"
+          test -f "$SRC/vercel.json"
+          rsync -a --delete --exclude=.git/ --exclude=__MACOSX/ --exclude=.DS_Store --exclude=work2hire-resume-portfolio.zip --exclude=.github/workflows/unpack.yml "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Replace project files with fixed upload" || echo "No changes to commit"
+          git push
