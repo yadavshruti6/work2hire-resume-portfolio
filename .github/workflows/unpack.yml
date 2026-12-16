@@ -13,14 +13,14 @@ jobs:
       - name: Unpack 24 themes zip into repo root
         run: |
           set -euo pipefail
-          test -f work2hire-resume-portfolio.zip
+          ls -lh work2hire-resume-portfolio.zip
           rm -rf /tmp/unpack && mkdir -p /tmp/unpack
-          unzip -q -o work2hire-resume-portfolio.zip -d /tmp/unpack
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpack
+          find /tmp/unpack -maxdepth 2 | head -50
           SRC=/tmp/unpack
-          if [ ! -f "$SRC/package.json" ]; then
-            FOUND=$(find /tmp/unpack -maxdepth 3 -name package.json -print -quit)
-            test -n "$FOUND"
-            SRC=$(dirname "$FOUND")
+          if [ ! -f "$SRC/README.md" ] && [ ! -f "$SRC/index.html" ]; then
+            INNER=$(find /tmp/unpack -mindepth 1 -maxdepth 1 -type d | head -1)
+            if [ -n "$INNER" ]; then SRC="$INNER"; fi
           fi
           echo "Source: $SRC"
           ls -la "$SRC"
