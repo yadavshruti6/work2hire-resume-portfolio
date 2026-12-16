@@ -71,13 +71,16 @@ def _details(details):
     return "<ul>" + "".join(f"<li>{_linkify(d)}</li>" for d in details) + "</ul>"
 
 
+_DATA_URI = re.compile(r"data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$")
+
 def _shots(e):
     out = ""
-    imgs = [s for s in e.get("screenshots", []) if s.startswith("data:image/")][:2]
+    imgs = [s for s in e.get("screenshots", []) if isinstance(s, str) and _DATA_URI.match(s)][:2]
     if imgs:
         out += '<div class="shots">' + "".join(
             f'<img class="shot" src="{s}" alt="{escape(e["name"])} screenshot" loading="lazy">' for s in imgs) + "</div>"
-    btns = [f'<a class="btn ghost small" href="{escape(e["repo"])}" target="_blank" rel="noopener">GitHub &#8599;</a>']
+    repo = _safe_url(e.get("repo", ""))
+    btns = [f'<a class="btn ghost small" href="{escape(repo)}" target="_blank" rel="noopener">GitHub &#8599;</a>'] if repo else []
     if _safe_url(e.get("live", "")):
         btns.append(f'<a class="btn small" href="{escape(e["live"])}" target="_blank" rel="noopener">Live Demo &#8599;</a>')
     return out + f'<div class="cta">{"".join(btns)}</div>'
@@ -207,7 +210,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
             initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", title)[:2]).upper() or "P"
             shot0 = ""
             if match:
-                _im=[x for x in match.get("screenshots",[]) if x.startswith("data:image/")]
+                _im=[x for x in match.get("screenshots",[]) if isinstance(x,str) and _DATA_URI.match(x)]
                 shot0=_im[0] if _im else ""
             if shot0:
                 cover = (f'<div class="proj-cover img-cover"><img src="{shot0}" alt="{escape(title)} screenshot" loading="lazy">'
@@ -269,7 +272,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
 
     photo = p.get("photo", "")
     initials_all = "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)[:2]).upper() or "P"
-    if isinstance(photo, str) and photo.startswith("data:image/"):
+    if isinstance(photo, str) and _DATA_URI.match(photo):
         photo_html = (f'<div class="photo-card"><div class="photo-ring">'
                       f'<img class="avatar" src="{photo}" alt="{escape(name)}"></div>'
                       f'<div class="photo-meta"><b>{escape(name)}</b>'
@@ -330,7 +333,7 @@ h2{{font-size:clamp(27px,4.5vw,40px);margin:8px 0 24px}}
 .stat{{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}}
 .stat strong{{display:block;font-size:34px;color:var(--a1)}}
 .stat span{{color:var(--muted);font-size:14px}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;transition:transform .25s,border-color .25s}}
 .card:hover{{transform:translateY(-4px);border-color:var(--a1)}}
 .card h3{{margin:0 0 8px;font-size:19px;overflow-wrap:anywhere}}
@@ -357,7 +360,8 @@ body[data-layout="bento"] .card:nth-child(3n+1){{grid-column:span 2}}
 body[data-layout="editorial"] body,body[data-layout="editorial"]{{font-family:Georgia,'Times New Roman',serif}}
 body[data-layout="editorial"] h1,body[data-layout="editorial"] h2{{font-family:Georgia,serif;letter-spacing:-.01em}}
 body[data-layout="editorial"] .card{{border-radius:2px;border-left:4px solid var(--a1)}}
-@media(max-width:820px){{nav .links{{display:none}}nav select{{max-width:112px}}}}
+#menuBtn{{display:none}}
+@media(max-width:820px){{#menuBtn{{display:block}}nav .links{{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line)}}nav .links.open{{display:flex}}nav{{flex-wrap:wrap;gap:8px}}nav select{{max-width:104px}}nav button{{padding:6px 8px}}}}
 @media(max-width:700px){{.hero{{padding-top:118px}}section{{padding-top:40px}}body[data-layout="bento"] .card:nth-child(3n+1){{grid-column:span 1}}}}
 
 body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,var(--a1) 16%,transparent),transparent),radial-gradient(820px 500px at 96% 12%,color-mix(in srgb,var(--a3) 16%,transparent),transparent)}}
@@ -376,7 +380,7 @@ body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,v
 #topBtn{{position:fixed;right:18px;bottom:18px;z-index:20;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;font-size:20px;cursor:pointer;box-shadow:0 14px 35px #0006}}
 @media(prefers-reduced-motion:reduce){{.marquee-track{{animation:none}}}}
 
-.charts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}}
+.charts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-bottom:16px}}
 .chart-card{{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 50px #0003}}
 .chart-card h3{{margin:0 0 16px;font-size:17px}}
 .donut-wrap{{display:flex;gap:20px;align-items:center;flex-wrap:wrap}}
@@ -407,25 +411,25 @@ body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,v
 </style></head>
 <body data-theme="{theme}" data-layout="{layout}"><div id="progress"></div>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
-<div class="links">{nav_html}</div>
+<button id="menuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+<div class="links" id="navLinks">{nav_html}</div>
 <select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
 <select id="layoutSel" aria-label="Layout">{layout_opts}</select>
 <button id="mode" type="button" aria-label="Toggle light or dark mode">Light</button></nav>
 <header class="hero" id="top">{photo_html}<div class="eyebrow">Hello, I'm</div>
 <h1>{escape(name)}<br><span class="grad">{escape(headline)}</span></h1>
-{f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{''.join(contact[:1])}<a class="btn ghost" href="#contact">Contact</a></div></header>
+{f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></header>
 {marquee}<main>{''.join(sections)}</main>
 <button id="topBtn" type="button" aria-label="Back to top">↑</button><footer>Generated from a resume with Resume &rarr; Portfolio</footer>
 <script>
 var b=document.body;
-function save(){{try{{localStorage.setItem('pf',JSON.stringify({{t:b.dataset.theme,l:b.dataset.layout,m:b.className}}))}}catch(e){{}}}}
-try{{var s=JSON.parse(localStorage.getItem('pf')||'null');if(s){{if(s.t)b.dataset.theme=s.t;if(s.l)b.dataset.layout=s.l;if(s.m==='light')b.classList.add('light');
-document.getElementById('themeSel').value=b.dataset.theme;document.getElementById('layoutSel').value=b.dataset.layout;}}}}catch(e){{}}
-document.getElementById('themeSel').onchange=function(){{b.dataset.theme=this.value;save()}};
-document.getElementById('layoutSel').onchange=function(){{b.dataset.layout=this.value;save()}};
+document.getElementById('themeSel').onchange=function(){{b.dataset.theme=this.value}};
+document.getElementById('layoutSel').onchange=function(){{b.dataset.layout=this.value}};
+var menuBtn=document.getElementById('menuBtn');
+menuBtn.onclick=function(){{var l=document.getElementById('navLinks');l.classList.toggle('open');menuBtn.setAttribute('aria-expanded',l.classList.contains('open'))}};
 var mode=document.getElementById('mode');
 function label(){{mode.textContent=b.classList.contains('light')?'Dark':'Light'}}label();
-mode.onclick=function(){{b.classList.toggle('light');label();save()}};
+mode.onclick=function(){{b.classList.toggle('light');label()}};
 var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting)e.target.classList.add('in')}})}},{{threshold:.08}});
 document.querySelectorAll('.reveal').forEach(function(el){{io.observe(el)}});
 document.querySelectorAll('[data-count]').forEach(function(el){{var end=parseInt(el.dataset.count,10);if(!isFinite(end))return;var start=null;function tick(ts){{if(!start)start=ts;var p=Math.min((ts-start)/900,1);el.textContent=Math.round(end*p);if(p<1)requestAnimationFrame(tick)}}requestAnimationFrame(tick)}});

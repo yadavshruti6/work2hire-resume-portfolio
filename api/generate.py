@@ -81,6 +81,8 @@ def _photo_data_uri(filename, data):
 
 
 def generate(content_type, body):
+    if len(body) > MAX_BYTES + PHOTO_MAX + 65536:
+        raise UploadError("File too large (max 4 MB)", 413)
     fields = read_fields(content_type, body)
     if "resume" not in fields or not fields["resume"][0]:
         raise UploadError("Please choose a PDF resume", 400)
@@ -91,12 +93,12 @@ def generate(content_type, body):
         raise UploadError("Only PDF or DOCX resumes are supported", 415)
     if not data:
         raise UploadError("The uploaded file is empty", 400)
+    if len(data) > MAX_BYTES:
+        raise UploadError("File too large (max 4 MB)", 413)
     if is_pdf and not data.startswith(b"%PDF"):
         raise UploadError("That file is not a valid PDF", 415)
     if is_docx and not data.startswith(b"PK"):
         raise UploadError("That file is not a valid DOCX", 415)
-    if len(data) > MAX_BYTES:
-        raise UploadError("File too large (max 4 MB)", 413)
     started = time.perf_counter()
     try:
         text = extract_pdf_text(data) if is_pdf else extract_docx_text(data)

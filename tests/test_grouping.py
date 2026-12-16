@@ -92,3 +92,11 @@ def test_docx_extraction():
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("word/document.xml", xml)
     assert "Jo Ray" in extract_docx_text(buf.getvalue())
+
+import unittest
+def load_tests(loader, tests, pattern):
+    suite = unittest.TestSuite()
+    for name, obj in list(globals().items()):
+        if name.startswith("test_") and callable(obj):
+            suite.addTest(unittest.FunctionTestCase(obj))
+    return suite

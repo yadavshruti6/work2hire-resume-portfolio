@@ -118,14 +118,15 @@ body{background-image:radial-gradient(900px 500px at 12% -5%,color-mix(in srgb,v
 <div id="result">
 <div class="bar"><button id="download" class="btn" type="button">Download Portfolio HTML</button>
 <button id="open" class="btn ghost" type="button">Open in New Tab</button><span id="meta"></span></div>
-<iframe id="preview" title="Generated portfolio preview"></iframe>
+<iframe id="preview" title="Generated portfolio preview" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
 </div>
 <footer>Built for the Work2Hire Full Stack Technical Assessment · Your resume is processed in memory and never stored.</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 let portfolio='',busy=false;
-$('mode').onclick=()=>{document.body.classList.toggle('light');$('mode').textContent=document.body.classList.contains('light')?'Dark mode':'Light mode';};
+(function(){let m=null;try{m=localStorage.getItem('w2h-mode')}catch(e){}if(m==='light'||(!m&&matchMedia('(prefers-color-scheme: light)').matches)){document.body.classList.add('light');$('mode').textContent='Dark mode';}})();
+$('mode').onclick=()=>{document.body.classList.toggle('light');const l=document.body.classList.contains('light');$('mode').textContent=l?'Dark mode':'Light mode';try{localStorage.setItem('w2h-mode',l?'light':'dark')}catch(e){}};
 $('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
 $('file').onchange=()=>$('file').files[0]&&upload($('file').files[0]);
 ['dragover','dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.toggle('drag',ev==='dragover');if(ev==='drop'&&e.dataTransfer.files[0])upload(e.dataTransfer.files[0]);}));
@@ -173,10 +174,14 @@ async function upload(f){
 $('photo').onchange=e=>{const f=e.target.files[0],prev=$('photoprev');
  if(!f){prev.innerHTML='';return;}
  if(f.size>1.5*1024*1024){$('err').textContent='Photo too large (max 1.5 MB).';e.target.value='';return;}
+ if(!/image\/(jpeg|png|webp)/.test(f.type)&&!/\.(jpe?g|png|webp)$/i.test(f.name)){$('err').textContent='Photo must be a JPG, PNG or WebP image.';e.target.value='';return;}
  $('photoname').textContent=f.name;
  prev.innerHTML='<img alt="Profile photo preview" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--a1)"> <button type="button" class="btn ghost" id="photoremove" style="padding:8px 18px;font-size:14px">Remove photo</button>';
  prev.querySelector('img').src=URL.createObjectURL(f);
  $('photoremove').onclick=()=>{e.target.value='';prev.innerHTML='';$('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';};};
-$('open').onclick=()=>{const w=window.open('','_blank');w.document.write(portfolio);w.document.close();};
+$('open').onclick=()=>{const w=window.open('','_blank');if(!w){$('err').textContent='Popup blocked — please allow popups, or use Download instead.';return;}w.document.write(portfolio);w.document.close();};
+// Instant theme/layout switching on the generated preview — no re-upload.
+function applyChoice(){if(!portfolio)return;portfolio=portfolio.replace(/data-theme="[^"]*"/,'data-theme="'+$('theme').value+'"').replace(/data-layout="[^"]*"/,'data-layout="'+$('layout').value+'"');$('preview').srcdoc=portfolio;}
+$('theme').onchange=applyChoice;$('layout').onchange=applyChoice;
 $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([portfolio],{type:'text/html'}));a.download='portfolio.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
 </script></body></html>

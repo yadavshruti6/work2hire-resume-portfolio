@@ -86,7 +86,7 @@ def group_entries(items, kind):
         entries.append(e)
         return e
 
-    for is_bullet, line in items:
+    for idx, (is_bullet, line) in enumerate(items):
         key = re.sub(r"\W+", "", line.lower())
         if not key or key in seen:
             continue
@@ -128,9 +128,14 @@ def group_entries(items, kind):
                 new_entry(line)
             continue
         # projects
+        nxt_bullet = idx + 1 < len(items) and items[idx + 1][0]
         if cur and re.match(r"(live|link|demo|github)\s*:", line, re.I):
             cur["details"].append(line)
-        elif cur and (len(line) >= 75 or (len(line) > 65 and line.endswith("."))):
+        elif cur and not cur["details"] and not cur["subtitle"] and nxt_bullet:
+            # Title / tech-stack-or-subtitle / bullets layout: the middle
+            # line belongs to the current project, it is not a new card.
+            cur["subtitle"] = line
+        elif cur and (len(line) >= 75 or (len(line) > 35 and line.endswith("."))):
             cur["details"].append(line)
         else:
             new_entry(line)
@@ -148,7 +153,8 @@ def parse_skills(items, full_text):
                 flat.extend(vals)
                 continue
         vals = [v.strip(" .") for v in re.split(r"[,|•]", line) if 1 < len(v.strip()) < 45]
-        if len(vals) > 1:
+        if vals:
+            # Includes one-skill-per-bullet layouts (single value per line).
             groups.setdefault(list(groups)[-1] if groups else "Skills", []).extend(vals)
             flat.extend(vals)
     if not flat:
@@ -157,20 +163,22 @@ def parse_skills(items, full_text):
                 if re.search(r"(?<![A-Za-z+#])" + re.escape(s) + r"(?![A-Za-z+#])", hay, re.I)]
         if flat:
             groups = {"Technical Skills": flat}
-    seen, out_flat = set(), []
-    for s in flat:
-        if s.lower() not in seen:
-            seen.add(s.lower())
-            out_flat.append(s)
-    out_groups = {}
+    # Dedupe globally (first category wins) so flat list, category cards
+    # and chart totals always agree with each other.
+    seen, out_flat, out_groups = set(), [], {}
     for cat, vals in groups.items():
         uniq = []
         for v in vals:
-            if v.lower() not in [u.lower() for u in uniq]:
+            if v.lower() not in seen and len(out_flat) < 40:
+                seen.add(v.lower())
                 uniq.append(v)
+                out_flat.append(v)
         if uniq:
             out_groups[cat] = uniq[:20]
-    return out_flat[:40], out_groups
+    if not out_groups and flat:  # known-skills fallback path
+        out_flat = list(dict.fromkeys(flat))[:40]
+        out_groups = {"Technical Skills": out_flat}
+    return out_flat, out_groups
 
 
 def parse_resume_text(text):
@@ -253,10 +261,18 @@ def extract_docx_text(data: bytes) -> str:
     import xml.etree.ElementTree as ET
     try:
         z = zipfile.ZipFile(io.BytesIO(data))
+        info = z.getinfo("word/document.xml")
+        if info.file_size > 5 * 1024 * 1024:  # zip-bomb guard
+            raise ValueError("This DOCX file is too large to process")
         xml = z.read("word/document.xml")
+    except ValueError:
+        raise
     except Exception as exc:
         raise ValueError("Could not read this DOCX file; it may be corrupted") from exc
-    root = ET.fromstring(xml)
+    try:
+        root = ET.fromstring(xml)
+    except Exception as exc:
+        raise ValueError("Could not read this DOCX file; it may be corrupted") from exc
     ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
     lines = []
     for p in root.iter(ns + "p"):

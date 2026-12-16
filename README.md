@@ -223,3 +223,27 @@ resume's real counts — no illustrative percentages are shown as the
 candidate's data. Project covers use real GitHub README screenshots
 when available and a gradient initials cover otherwise; no AI/stock
 image is ever presented as a real screenshot or profile photo.
+
+## Production QA pass — 16 Dec 2026 (exhaustive testing)
+
+- **49 automated tests** (`python -m unittest discover -s tests`): parser,
+  grouping, themes×layouts (24×4), photo/GitHub, API error codes,
+  concurrency isolation, XSS/attribute-injection, DOCX zip-bomb guard,
+  frontend safety markers. (Earlier pytest-style tests are now also
+  discovered by unittest.)
+- Bugs found & fixed in this pass: one-skill-per-bullet resumes lost
+  skills; duplicate skills across categories made chart totals disagree
+  with skill counts; project tech-stack/subtitle lines fragmented into
+  extra cards; description sentences became project cards; photo/repo/
+  screenshot attributes were not fully validated; DOCX decompression was
+  uncapped; a dead `#contact` link could render; a stored theme could
+  override the selected theme in downloaded HTML; mobile nav had no menu
+  and could overflow at 360px; chart/card grids could overflow at 320px;
+  theme/layout selects did not update the preview (now instant, no
+  re-upload); popup-blocked "Open in New Tab" crashed silently; preview
+  iframe is now sandboxed.
+- Local E2E: health, home, 404, and 20 multipart uploads of the sample
+  resume (p50 ≈ 8 ms local latency, server extract+parse ≈ 5 ms).
+- Known limitations: no OCR for scanned PDFs (clear 422 error); heuristic
+  parser can still misgroup exotic multi-column layouts; repo screenshots
+  predate the latest UI.

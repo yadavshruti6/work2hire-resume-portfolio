@@ -40,3 +40,11 @@ def test_render_escapes_html():
 if __name__ == "__main__":
     test_parse(); test_render_hides_empty_sections(); test_render_escapes_html()
     print("3 tests passed")
+
+import unittest
+def load_tests(loader, tests, pattern):
+    suite = unittest.TestSuite()
+    for name, obj in list(globals().items()):
+        if name.startswith("test_") and callable(obj):
+            suite.addTest(unittest.FunctionTestCase(obj))
+    return suite
