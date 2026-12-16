@@ -1,0 +1,59 @@
+name: unpack-final
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/unpack.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: "!contains(github.event.head_commit.message, '[skip unpack]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack final zip, verify, commit
+        run: |
+          set -euxo pipefail
+          test -f work2hire-resume-portfolio.zip
+          ls -lh work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          SRC=/tmp/unpacked
+          if [ ! -f "$SRC/index.html" ]; then
+            INNER=$(find /tmp/unpacked -mindepth 2 -maxdepth 3 -name index.html | head -n1 || true)
+            test -n "$INNER"
+            SRC=$(dirname "$INNER")
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          test -f "$SRC/index.html"
+          test -f "$SRC/README.md"
+          rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude 'work2hire-resume-portfolio.zip' "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip
+          rm -rf .github
+          python3 -m pip install -r requirements.txt
+          python3 -m compileall -q app.py parser.py portfolio.py github_enrich.py api
+          python3 -m unittest discover -s tests 2>&1 | tee /tmp/tests.log
+          tail -n 20 /tmp/tests.log
+          echo "--- markers ---"
+          grep -RInE "20 featured|Featured|Explore all 30|30 themes|royal|contact|Sample Preview|Download|health|gallery" index.html portfolio.py README.md | head -n 120 || true
+          echo "--- counts ---"
+          python3 - <<'PY'
+          import re, pathlib
+          for name in ["index.html", "templates/index.html", "portfolio.py", "README.md"]:
+              p = pathlib.Path(name)
+              if not p.exists():
+                  continue
+              t = p.read_text(errors="ignore")
+              print(name, "chars", len(t), "featured", len(re.findall(r"featured", t, re.I)), "gallery", len(re.findall(r"gallery", t, re.I)), "royal", len(re.findall(r"royal", t, re.I)), "contact-icon", len(re.findall(r"contact[-_ ]?icon", t, re.I)), "form-tags", len(re.findall(r"<form", t, re.I)))
+          PY
+          find . -name __pycache__ -type d -prune -exec rm -rf {} + || true
+          rm -rf .pytest_cache
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Deploy final Work2Hire zip unpacked [skip unpack]"
+          git push
