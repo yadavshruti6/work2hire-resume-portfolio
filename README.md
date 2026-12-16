@@ -190,3 +190,9 @@ flowchart TD
     E --> F[Render themed portfolio]
     F --> G[Preview / Download HTML]
 ```
+
+### Visual update — 16 Dec 2026
+
+- Landing page: aurora/grid backdrop, floating orbs, glass browser-style portfolio preview, visual feature cards and hover-lift steps.
+- Generated portfolio: animated skills marquee, gradient project covers, skill-category count badges and honest count-based meters, animated stat counters, scroll-progress bar and back-to-top button.
+- All visuals are generated from the uploaded resume data; no fake screenshots, photos, skills or metrics are invented.

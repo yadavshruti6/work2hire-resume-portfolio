@@ -106,7 +106,7 @@ def render_portfolio(p, theme="rodic", layout="modern"):
         about_inner += f'<p class="lead">{escape(p["about"])}</p>'
     if stats:
         about_inner += '<div class="stats">' + "".join(
-            f'<div class="stat"><strong>{escape(v)}</strong><span>{escape(k)}</span></div>'
+            f'<div class="stat"><strong data-count="{escape(v)}">{escape(v)}</strong><span>{escape(k)}</span></div>'
             for v, k in stats) + "</div>"
     add("about", "About", "About Me", "Engineer first, problem-solver always", about_inner)
 
@@ -114,8 +114,12 @@ def render_portfolio(p, theme="rodic", layout="modern"):
     if not groups and p.get("skills"):
         groups = {"Technical Skills": p["skills"]}
     if groups:
+        max_count = max((len(vals) for vals in groups.values() if vals), default=1)
         cards = "".join(
-            f'<div class="card"><h3>{escape(cat)}</h3><div class="chips">'
+            f'<div class="card skill-card"><div class="card-top"><h3>{escape(cat)}</h3>'
+            f'<span class="count-badge">{len(vals)}</span></div>'
+            f'<div class="meter" aria-hidden="true"><span style="width:{max(12, round(len(vals) / max_count * 100))}%"></span></div>'
+            '<div class="chips">'
             + "".join(f'<span class="chip">{escape(s)}</span>' for s in vals) + "</div></div>"
             for cat, vals in groups.items() if vals)
         add("skills", "Skills", "Technical Skills", "A stack I have actually shipped with",
@@ -154,12 +158,16 @@ def render_portfolio(p, theme="rodic", layout="modern"):
             if match:
                 shown.add(match["repo"])
                 extra = _shots(match)
-            cards.append(f'<article class="card proj"><h3>{escape(title)}</h3>'
+            initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", title)[:2]).upper() or "P"
+            cover = (f'<div class="proj-cover" aria-hidden="true"><span>{escape(initials)}</span>'
+                     f'<small>{escape(tech or "Featured project")}</small></div>')
+            cards.append(f'<article class="card proj">{cover}<h3>{escape(title)}</h3>'
                          + (f'<p class="tech">{escape(tech)}</p>' if tech else "")
                          + extra + _details(det) + "</article>")
         for e in p.get("github_projects", []):
             if e["repo"] not in shown:
-                cards.append(f'<article class="card proj"><h3>{escape(e["name"])}</h3>{_shots(e)}</article>')
+                initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", e["name"])[:2]).upper() or "P"
+                cards.append(f'<article class="card proj"><div class="proj-cover" aria-hidden="true"><span>{escape(initials)}</span><small>GitHub project</small></div><h3>{escape(e["name"])}</h3>{_shots(e)}</article>')
         add("projects", "Projects", "Featured Projects", "Built end-to-end, deployed for real",
             f'<div class="grid">{"".join(cards)}</div>')
 
@@ -214,6 +222,9 @@ def render_portfolio(p, theme="rodic", layout="modern"):
         for k in THEMES)
     layout_opts = "".join(
         f'<option value="{k}"{" selected" if k == layout else ""}>{k.title()}</option>' for k in LAYOUTS)
+    marquee_items = "".join(f'<span>{escape(s)}</span>' for s in p.get("skills", [])[:24])
+    marquee = (f'<div class="marquee" aria-hidden="true"><div class="marquee-track">{marquee_items}{marquee_items}</div></div>'
+               if marquee_items else "")
     theme_css = "\n".join(
         f'body[data-theme="{k}"]{{--bg:{v[0]};--panel:{v[1]};--text:{v[2]};--muted:{v[3]};--a1:{v[4]};--a2:{v[5]};--a3:{v[6]}}}'
         for k, v in THEMES.items())
@@ -285,9 +296,25 @@ body[data-layout="editorial"] h1,body[data-layout="editorial"] h2{{font-family:G
 body[data-layout="editorial"] .card{{border-radius:2px;border-left:4px solid var(--a1)}}
 @media(max-width:820px){{nav .links{{display:none}}nav select{{max-width:112px}}}}
 @media(max-width:700px){{.hero{{padding-top:118px}}section{{padding-top:40px}}body[data-layout="bento"] .card:nth-child(3n+1){{grid-column:span 1}}}}
+
+body{{background-image:radial-gradient(900px 520px at 8% -5%,color-mix(in srgb,var(--a1) 16%,transparent),transparent),radial-gradient(820px 500px at 96% 12%,color-mix(in srgb,var(--a3) 16%,transparent),transparent)}}
+#progress{{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));z-index:30}}
+.hero:after{{content:"";position:absolute;inset:80px -10% auto;height:420px;background-image:linear-gradient(color-mix(in srgb,var(--text) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--text) 5%,transparent) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent);pointer-events:none}}
+.hero>*{{position:relative;z-index:1}}
+.marquee{{overflow:hidden;border-block:1px solid var(--line);padding:13px 0;mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent)}}
+.marquee-track{{display:flex;gap:12px;width:max-content;animation:marquee 34s linear infinite}}.marquee span{{padding:7px 15px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--card);font-weight:650;white-space:nowrap}}
+@keyframes marquee{{to{{transform:translateX(-50%)}}}}
+.card{{position:relative;overflow:hidden;box-shadow:0 18px 50px #0003}}.card:before{{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));opacity:.85}}
+.card-top{{display:flex;justify-content:space-between;gap:12px;align-items:start}}.count-badge{{min-width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;font-weight:800}}
+.meter{{height:7px;border-radius:99px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;margin:4px 0 16px}}.meter span{{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3))}}
+.proj-cover{{min-height:128px;border-radius:16px;margin:-6px -6px 18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(260px 150px at 85% 10%,color-mix(in srgb,var(--a3) 55%,transparent),transparent),linear-gradient(135deg,color-mix(in srgb,var(--a1) 42%,var(--panel)),color-mix(in srgb,var(--a2) 30%,var(--panel)));border:1px solid var(--line)}}
+.proj-cover span{{font-size:44px;line-height:1;font-weight:900;letter-spacing:-.04em}}.proj-cover small{{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}}
+.stat{{position:relative;overflow:hidden}}.stat:after{{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-38px;top:-38px;background:color-mix(in srgb,var(--a3) 28%,transparent)}}
+#topBtn{{position:fixed;right:18px;bottom:18px;z-index:20;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;font-size:20px;cursor:pointer;box-shadow:0 14px 35px #0006}}
+@media(prefers-reduced-motion:reduce){{.marquee-track{{animation:none}}}}
 @media(prefers-reduced-motion:reduce){{*{{transition:none!important}}.reveal{{opacity:1;transform:none}}}}
 </style></head>
-<body data-theme="{theme}" data-layout="{layout}">
+<body data-theme="{theme}" data-layout="{layout}"><div id="progress"></div>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
 <div class="links">{nav_html}</div>
 <select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
@@ -296,8 +323,8 @@ body[data-layout="editorial"] .card{{border-radius:2px;border-left:4px solid var
 <header class="hero" id="top">{photo_html}<div class="eyebrow">Hello, I'm</div>
 <h1>{escape(name)}<br><span class="grad">{escape(headline)}</span></h1>
 {f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{''.join(contact[:1])}<a class="btn ghost" href="#contact">Contact</a></div></header>
-<main>{''.join(sections)}</main>
-<footer>Generated from a resume with Resume &rarr; Portfolio</footer>
+{marquee}<main>{''.join(sections)}</main>
+<button id="topBtn" type="button" aria-label="Back to top">↑</button><footer>Generated from a resume with Resume &rarr; Portfolio</footer>
 <script>
 var b=document.body;
 function save(){{try{{localStorage.setItem('pf',JSON.stringify({{t:b.dataset.theme,l:b.dataset.layout,m:b.className}}))}}catch(e){{}}}}
@@ -310,4 +337,7 @@ function label(){{mode.textContent=b.classList.contains('light')?'Dark':'Light'}
 mode.onclick=function(){{b.classList.toggle('light');label();save()}};
 var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting)e.target.classList.add('in')}})}},{{threshold:.08}});
 document.querySelectorAll('.reveal').forEach(function(el){{io.observe(el)}});
+document.querySelectorAll('[data-count]').forEach(function(el){{var end=parseInt(el.dataset.count,10);if(!isFinite(end))return;var start=null;function tick(ts){{if(!start)start=ts;var p=Math.min((ts-start)/900,1);el.textContent=Math.round(end*p);if(p<1)requestAnimationFrame(tick)}}requestAnimationFrame(tick)}});
+var progress=document.getElementById('progress');function onScroll(){{var h=document.documentElement;progress.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'}}addEventListener('scroll',onScroll,{{passive:true}});onScroll();
+document.getElementById('topBtn').onclick=function(){{scrollTo({{top:0,behavior:'smooth'}})}};
 </script></body></html>"""

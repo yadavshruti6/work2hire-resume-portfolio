@@ -39,6 +39,24 @@ h1 .grad{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit
 iframe{width:100%;height:740px;border:1px solid var(--line);border-radius:20px;background:#fff}
 footer{color:var(--muted);text-align:center;margin-top:60px;font-size:14px}
 @media(max-width:640px){iframe{height:580px}.row{grid-template-columns:1fr}h1{margin-top:30px}}
+
+/* Rich visual showcase, inspired by a premium portfolio landing page */
+body{background-image:radial-gradient(900px 500px at 12% -5%,color-mix(in srgb,var(--a1) 18%,transparent),transparent),radial-gradient(800px 480px at 92% 8%,color-mix(in srgb,var(--a3) 18%,transparent),transparent)}
+.wrap:before{background-image:linear-gradient(color-mix(in srgb,var(--text) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--text) 5%,transparent) 1px,transparent 1px),radial-gradient(540px 280px at 20% 10%,#2dd4bf2b,transparent),radial-gradient(540px 300px at 85% 0%,#a78bfa2b,transparent);background-size:44px 44px,44px 44px,auto,auto;mask-image:linear-gradient(to bottom,black,transparent)}
+.orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;pointer-events:none;animation:float 9s ease-in-out infinite}
+.orb.one{width:150px;height:150px;right:4%;top:110px;background:radial-gradient(circle at 30% 30%,var(--a2),transparent 68%)}
+.orb.two{width:90px;height:90px;left:-24px;top:360px;background:radial-gradient(circle at 30% 30%,var(--a3),transparent 68%);animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+.showcase{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin:8px 0 34px;position:relative}
+.browser{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 24px 70px #0006;backdrop-filter:blur(16px);transform:perspective(900px) rotateY(-2deg) rotateX(1deg)}
+.browser-bar{display:flex;gap:7px;align-items:center;margin-bottom:14px}.browser-bar i{width:10px;height:10px;border-radius:50%;background:var(--a1)}.browser-bar i:nth-child(2){background:var(--a2)}.browser-bar i:nth-child(3){background:var(--a3)}.browser-bar span{margin-left:8px;color:var(--muted);font-size:12px}
+.mock-hero{border-radius:18px;padding:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 28%,var(--panel)),color-mix(in srgb,var(--a3) 30%,var(--panel)))}
+.mock-hero strong{font-size:28px;display:block;line-height:1.1}.mock-line{height:9px;border-radius:99px;background:color-mix(in srgb,var(--text) 28%,transparent);margin-top:12px}.mock-line.short{width:58%}.mock-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.mock-chips span{padding:5px 11px;border:1px solid var(--line);border-radius:99px;font-size:12px;background:#ffffff12}
+.mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mock-card{height:78px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(145deg,color-mix(in srgb,var(--a2) 20%,transparent),transparent);padding:12px}.mock-card b{display:block;font-size:20px;color:var(--a1)}.mock-card span{font-size:11px;color:var(--muted)}
+.visual-list{display:grid;gap:12px}.visual-item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:13px;align-items:flex-start;transition:transform .25s,border-color .25s}.visual-item:hover{transform:translateY(-3px);border-color:var(--a1)}.visual-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,var(--a1),var(--a3));font-size:20px}.visual-item strong{display:block}.visual-item span{color:var(--muted);font-size:14px}
+.step{transition:transform .25s,border-color .25s}.step:hover{transform:translateY(-4px);border-color:var(--a1)}
+@media(max-width:760px){.showcase{grid-template-columns:1fr}.browser{transform:none}.mock-grid{grid-template-columns:1fr 1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.orb{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <nav><span class="logo">Resume<b>→Portfolio</b></span><button id="mode" type="button">Light mode</button></nav>
@@ -50,6 +68,17 @@ footer{color:var(--muted);text-align:center;margin-top:60px;font-size:14px}
 <div class="step"><strong>3 · Choose a theme</strong><span>18 colour themes, 4 layouts, light &amp; dark — switch anytime.</span></div>
 <div class="step"><strong>4 · Preview &amp; download</strong><span>One standalone HTML file that works offline.</span></div>
 </div>
+
+<div class="orb one" aria-hidden="true"></div><div class="orb two" aria-hidden="true"></div>
+<section class="showcase" aria-label="Portfolio visual preview">
+<div class="browser" aria-hidden="true"><div class="browser-bar"><i></i><i></i><i></i><span>your-portfolio.html</span></div>
+<div class="mock-hero"><strong>Your name.<br><span class="grad">Your story, beautifully shown.</span></strong><div class="mock-line"></div><div class="mock-line short"></div><div class="mock-chips"><span>Skills</span><span>Projects</span><span>Experience</span><span>Education</span></div></div>
+<div class="mock-grid"><div class="mock-card"><b>01</b><span>About</span></div><div class="mock-card"><b>02</b><span>Skills</span></div><div class="mock-card"><b>03</b><span>Projects</span></div></div></div>
+<div class="visual-list">
+<div class="visual-item"><div class="visual-icon">✦</div><div><strong>Premium visual sections</strong><span>Gradient hero, glass cards, numbered sections and smooth reveal animations.</span></div></div>
+<div class="visual-item"><div class="visual-icon">◈</div><div><strong>Projects that look alive</strong><span>Visual project covers, technology labels, GitHub screenshots and live-demo buttons when available.</span></div></div>
+<div class="visual-item"><div class="visual-icon">◎</div><div><strong>Your data, visualised honestly</strong><span>Skill groups, timelines and counts come only from the uploaded resume.</span></div></div>
+</div></section>
 <div class="drop" id="drop">
 <p id="label" style="font-size:18px;font-weight:700;margin-top:0">Drag and drop your resume here, or</p>
 <input type="file" id="file" accept="application/pdf,.pdf,.docx" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
