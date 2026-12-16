@@ -1,0 +1,126 @@
+"""Dynamic GitHub project enrichment.
+
+Only repositories linked in the uploaded resume (or explicitly given by
+the user) are read. README screenshots are embedded as data URIs so the
+downloaded standalone HTML keeps them. Nothing is hardcoded per user;
+any failure degrades gracefully to the plain portfolio.
+"""
+import base64
+import re
+import urllib.request
+from urllib.parse import urljoin, urlparse
+
+REPO_RE = re.compile(r"github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)", re.I)
+IMG_MD = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)[^)]*\)")
+IMG_HTML = re.compile(r'<img[^>]+src=["\']([^"\']+)["\'][^>]*>', re.I)
+BADGE = re.compile(r"badge|shield|shields\.io|img\.shields|codecov|travis|circleci|actions/workflows|/workflows/|logo|icon|avatar|contrib", re.I)
+IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
+ALLOWED_IMG_HOSTS = ("raw.githubusercontent.com", "user-images.githubusercontent.com",
+                     "github.com", "camo.githubusercontent.com", "private-user-images.githubusercontent.com")
+MAX_REPOS, MAX_SHOTS, MAX_IMG = 6, 2, 1500 * 1024  # full image, never truncated
+
+
+def repo_urls(links, extra=""):
+    """Repo URLs from resume links (+ optional user-supplied URL).
+
+    A bare profile URL (github.com/user) is not a repo and is skipped:
+    we never guess which of a person's repos belong in the portfolio.
+    """
+    out = []
+    for link in list(links or []) + ([extra] if extra else []):
+        m = REPO_RE.search(link or "")
+        if not m:
+            continue
+        owner, repo = m.group(1), m.group(2).removesuffix(".git").rstrip(".")
+        if owner.lower() in ("orgs", "topics", "features", "sponsors") or not repo:
+            continue
+        url = f"https://github.com/{owner}/{repo}"
+        if url not in out:
+            out.append(url)
+    return out[:MAX_REPOS]
+
+
+def _fetch(url, limit, timeout=6):
+    req = urllib.request.Request(url, headers={"User-Agent": "Resume2Portfolio/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read(limit + 1)[:limit]
+
+
+def readme_images(markdown, owner, repo, branch="main"):
+    """Screenshot URLs from README markdown (badges/icons filtered)."""
+    base = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/"
+    found = []
+    for alt, src in IMG_MD.findall(markdown):
+        found.append((alt, src))
+    for src in IMG_HTML.findall(markdown):
+        found.append(("", src))
+    urls = []
+    for alt, src in found:
+        src = src.strip().strip("<>")
+        if BADGE.search(src) or BADGE.search(alt or ""):
+            continue
+        if src.startswith("github.com") or src.startswith("www.github.com"):
+            src = "https://" + src
+        # github.com/.../blob/... image links -> raw content
+        src = re.sub(r"https://github\.com/([^/]+/[^/]+)/blob/",
+                     r"https://raw.githubusercontent.com/\1/", src)
+        url = urljoin(base, src)
+        host = urlparse(url).hostname or ""
+        if host not in ALLOWED_IMG_HOSTS:  # SSRF guard: GitHub hosts only
+            continue
+        if not urlparse(url).path.lower().endswith(IMG_EXT):
+            continue
+        if url not in urls:
+            urls.append(url)
+    return urls[:MAX_SHOTS]
+
+
+def live_demo(markdown):
+    m = re.search(r"\[(?:[^\]]*(?:live|demo|deployed|try it)[^\]]*)\]\((https?://[^)\s]+)\)",
+                  markdown, re.I)
+    if m and "github.com" not in m.group(1):
+        return m.group(1).rstrip(".,")
+    return ""
+
+
+def enrich(links, extra="", fetcher=_fetch):
+    """Return [{repo, name, screenshots:[data-uri], live}] for resume repos."""
+    # A live-demo link often sits right after its repo link in the resume.
+    paired_live = {}
+    seq = list(links or [])
+    for i, link in enumerate(seq[:-1]):
+        if REPO_RE.search(link or ""):
+            nxt = seq[i + 1] or ""
+            if nxt.startswith("http") and not re.search(
+                    r"github|linkedin|drive\.google|leetcode", nxt, re.I):
+                paired_live[link.rstrip("/")] = nxt
+    projects = []
+    for url in repo_urls(links, extra):
+        owner, repo = REPO_RE.search(url).groups()
+        item = {"repo": url, "name": repo, "screenshots": [], "live": ""}
+        for branch in ("main", "master"):
+            try:
+                md = fetcher(
+                    f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/README.md",
+                    512 * 1024).decode("utf-8", "ignore")
+            except Exception:
+                continue
+            if not md:
+                continue
+            item["live"] = live_demo(md)
+            for img in readme_images(md, owner, repo, branch):
+                try:
+                    data = fetcher(img, MAX_IMG)
+                except Exception:
+                    continue
+                mime = ("image/png" if data[:8] == b"\x89PNG\r\n\x1a\n" else
+                        "image/jpeg" if data[:3] == b"\xff\xd8\xff" else
+                        "image/webp" if data[:4] == b"RIFF" else "")
+                if mime and len(data) > 3000:  # skip tiny icons/spacers
+                    item["screenshots"].append(
+                        f"data:{mime};base64," + base64.b64encode(data).decode())
+            break
+        if not item["live"]:
+            item["live"] = paired_live.get(url, "")
+        projects.append(item)
+    return projects

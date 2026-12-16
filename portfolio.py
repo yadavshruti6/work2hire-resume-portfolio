@@ -35,6 +35,20 @@ def _linkify(text):
     return "".join(parts)
 
 
+def _shots(e):
+    """Embedded README screenshots + repo/live buttons for one project."""
+    out = ""
+    if e.get("screenshots"):
+        imgs = "".join(
+            f'<img class="shot" src="{src}" alt="{escape(e["name"])} screenshot" loading="lazy">'
+            for src in e["screenshots"] if src.startswith("data:image/"))
+        out += f'<div class="shots">{imgs}</div>'
+    btns = [f'<a class="btn ghost small" href="{escape(e["repo"])}" target="_blank" rel="noopener">GitHub &#8599;</a>']
+    if e.get("live") and _safe_url(e["live"]):
+        btns.append(f'<a class="btn small" href="{escape(e["live"])}" target="_blank" rel="noopener">Live Demo &#8599;</a>')
+    return out + f'<div class="cta">{"".join(btns)}</div>'
+
+
 def _section(num, sid, kicker, title, inner):
     return (f'<section id="{sid}" class="reveal"><div class="sec-head">'
             f'<span class="kicker">{num:02d} &middot; {escape(kicker)}</span>'
@@ -95,13 +109,31 @@ def render_portfolio(p):
         add("experience", "Experience", "Experience", "Professional experience",
             f'<div class="timeline">{items}</div>')
 
-    # Project cards
-    if p.get("projects"):
-        cards = []
-        for proj in p["projects"]:
+    # Project cards (+ optional GitHub README screenshots, embedded)
+    enriched = {re.sub(r"[^a-z0-9]", "", e.get("name", "").lower()): e
+                for e in p.get("github_projects", [])}
+    if p.get("projects") or enriched:
+        cards, shown = [], set()
+        for proj in p.get("projects", []):
             title = re.split(r"\s+[-–—|:]\s+", proj, maxsplit=1)[0][:80]
+            core = re.sub(r"[^a-z0-9]", "", title.split("(")[0].lower())
+            match = next((e for k, e in enriched.items()
+                          if k and core and (k.startswith(core) or core.startswith(k)
+                                             or k in core or core in k
+                                             or len(__import__('os').path.commonprefix([k, core])) >= 10)), None)
+            extra = ""
+            if match and match["repo"] in shown:
+                match = None  # one enriched card per repository
+            if match:
+                shown.add(match["repo"])
+                extra = _shots(match)
             cards.append(f'<article class="card proj"><span class="tag">Project</span>'
-                         f'<h3>{escape(title)}</h3><p>{_linkify(proj)}</p></article>')
+                         f'<h3>{escape(title)}</h3>{extra}<p>{_linkify(proj)}</p></article>')
+        for e in p.get("github_projects", []):
+            if e["repo"] not in shown:  # repo linked in resume, no text card
+                cards.append(f'<article class="card proj"><span class="tag">Project</span>'
+                             f'<h3>{escape(e["name"])}</h3>{_shots(e)}'
+                             f'<p><a href="{escape(e["repo"])}" target="_blank" rel="noopener">GitHub repository &#8599;</a></p></article>')
         add("projects", "Projects", "Featured Projects", "Built end-to-end, deployed for real",
             f'<div class="grid">{"".join(cards)}</div>')
 
@@ -134,6 +166,9 @@ def render_portfolio(p):
         contact_inner += '<p class="muted">' + " &middot; ".join(escape(b) for b in bits) + "</p>"
     add("contact", "Contact", "Contact", "Let's build something", contact_inner)
 
+    photo = p.get("photo", "")
+    photo_html = (f'<img class="avatar" src="{photo}" alt="{escape(name)}">'
+                  if photo.startswith("data:image/") else "")
     nav_html = "".join(f'<a href="#{sid}">{escape(label)}</a>' for sid, label in nav)
     hero_cta = "".join(contact[:3])
     intro = escape(p["about"][:220]) if p.get("about") else escape(headline)
@@ -186,6 +221,9 @@ h2{{font-size:clamp(27px,4.5vw,40px);margin:8px 0 24px;letter-spacing:-.01em}}
 .timeline{{position:relative;margin-left:10px;padding-left:30px;border-left:2px solid var(--line);display:grid;gap:16px}}
 .t-item{{position:relative}}.dot{{position:absolute;left:-39px;top:26px;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--violet));box-shadow:0 0 0 5px #2dd4bf22}}
 .muted{{color:var(--muted);overflow-wrap:anywhere}}
+.avatar{{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,var(--teal),var(--violet)) border-box;margin-bottom:22px}}
+.shots{{display:grid;gap:10px;margin:12px 0}}.shot{{width:100%;border-radius:14px;border:1px solid var(--line);display:block}}
+.btn.small{{padding:8px 18px;font-size:14px}}
 footer{{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px solid var(--line)}}
 .reveal{{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}}
 .reveal.in{{opacity:1;transform:none}}
@@ -194,7 +232,7 @@ footer{{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px so
 </style></head><body>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
 <div class="links">{nav_html}</div><button id="theme" type="button" aria-label="Toggle theme">Theme</button></nav>
-<header class="hero" id="top"><div class="eyebrow">Hello, I'm</div>
+<header class="hero" id="top">{photo_html}<div class="eyebrow">Hello, I'm</div>
 <h1>{escape(name)}<br><span class="grad">{escape(headline)}</span></h1>
 <p class="intro">{intro}</p><div class="cta">{hero_cta}</div></header>
 <main>{''.join(sections)}</main>

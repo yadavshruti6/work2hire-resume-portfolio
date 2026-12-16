@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/generate.py":{"includeFiles":"{parser.py,portfolio.py}"}}}
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/generate.py":{"includeFiles":"{parser.py,portfolio.py,github_enrich.py}"}}}

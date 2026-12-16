@@ -136,3 +136,17 @@ no environment variables are required.
   processing (excludes network/cold start). API returns `processing_ms` per request.
 - Errors: 400 invalid/empty, 413 >4 MB, 415 non-PDF, 422 unreadable/password/scanned,
   500 generic (no stack traces leaked). Scanned image PDFs get a clear message (no OCR).
+
+## Optional profile photo + GitHub enrichment
+
+- **Profile photo (optional):** JPG/PNG/WebP up to 1.5 MB, validated by file
+  signature on the server, shown as a circular hero image. Skip it and the
+  portfolio simply has no photo — no fake/default image is used.
+- **GitHub project enrichment (optional, on by default):** repository links
+  are read from the uploaded resume itself (including clickable PDF links),
+  each repo's README is fetched, real screenshots (badges/icons filtered)
+  are embedded into the project cards, and Live Demo links are added when
+  present in the README or next to the repo link in the resume. Screenshots
+  and photo are embedded as data URIs, so the downloaded standalone HTML
+  keeps them offline. Fully dynamic per user — nothing is hardcoded; a
+  resume with no GitHub links just generates without enrichment.

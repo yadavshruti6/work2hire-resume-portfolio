@@ -2,7 +2,7 @@
 import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "api"))
-from generate import MAX_BYTES as _MAX, UploadError, generate
+from generate import MAX_BYTES as _MAX, PHOTO_MAX, UploadError, generate
 
 MAX_BYTES = 4 * 1024 * 1024  # Vercel serverless body limit is ~4.5 MB
 INDEX = open(os.path.join(os.path.dirname(__file__), "templates", "index.html"), encoding="utf-8").read()
@@ -35,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise UploadError("Invalid upload request", 400)
             if length <= 0:
                 raise UploadError("Please choose a PDF resume", 400)
-            if length > _MAX + 65536:
+            if length > _MAX + PHOTO_MAX + 65536:
                 raise UploadError("File too large (max 4 MB)", 413)
             result = generate(self.headers.get("Content-Type", ""), self.rfile.read(length))
             self._send(200, json.dumps(result), "application/json")

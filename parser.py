@@ -93,7 +93,7 @@ def parse_resume_text(text):
         "about": about,
         "email": email or "",
         "phone": phones[0] if phones else "",
-        "links": links[:6],
+        "links": links[:12],
         "skills": skills[:24],
         "education": entries("education"),
         "experience": entries("experience"),
@@ -115,6 +115,20 @@ def extract_pdf_text(data: bytes) -> str:
     if len(reader.pages) > 20:
         raise ValueError("PDF has too many pages (max 20); please upload a shorter resume")
     text = "\n".join((p.extract_text() or "") for p in reader.pages)
+    # Clickable links (GitHub/LinkedIn/project repos) often exist only as
+    # PDF annotations, not visible text - collect them too.
+    ann = []
+    for page in reader.pages:
+        for ref in (page.get("/Annots") or []):
+            try:
+                act = ref.get_object().get("/A")
+                uri = act.get("/URI") if act else None
+            except Exception:
+                uri = None
+            if uri and uri.startswith("http") and uri not in ann:
+                ann.append(uri)
+    if ann:
+        text += "\n" + "\n".join(ann)
     if len(text.strip()) < 40:
         raise ValueError("No readable text found. This looks like a scanned/image PDF; please upload a text-based PDF resume")
     return text
