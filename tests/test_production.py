@@ -241,7 +241,7 @@ class PreviewStudioModal(unittest.TestCase):
         h = render_portfolio(p)
         for marker in ('Email<', 'Phone<',
                        'LinkedIn<', "Connect", 'GitHub<',
-                       "View code", 'href="tel:+919876543210"'):
+                       "GitHub", 'href="tel:+919876543210"'):
             self.assertIn(marker, h, marker)
         self.assertEqual(h.count('id="copyEmail"'), 1)
         # absent fields are omitted, never invented

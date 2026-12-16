@@ -61,7 +61,7 @@ def test_no_duplicate_links_or_headline():
     assert html.count('href="https://github.com/aarav"') == 1
     assert html.count('>GitHub<') >= 1
     assert "Full Stack Developer<br>" not in html  # headline once, in hero grad
-    assert html.count('class="card proj"') == 2
+    assert html.count('class="card proj') == 2
 
 
 def test_themes_and_layouts_render():

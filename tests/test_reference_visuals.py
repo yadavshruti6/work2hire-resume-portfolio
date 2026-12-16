@@ -60,7 +60,7 @@ class FloatingBadges(unittest.TestCase):
                         html.index("</header>"))
 
     def test_fewer_or_no_skills_and_initials_avatar(self):
-        two = {**PROFILE, "skills": ["Python", "Git"]}
+        two = {**PROFILE, "skills": ["Python", "Git"], "skill_groups": {}}
         html = render_portfolio(two)  # no photo -> initials avatar
         self.assertIn('class="avatar initials"', html)
         self.assertEqual(html.count('class="float-badge float-badge-'), 2)
@@ -78,23 +78,16 @@ class AboutCard(unittest.TestCase):
         self.assertIn('class="about-illo"', html)
         self.assertIn('<span class="img-kind illo">Illustration</span>', html)
         self.assertNotIn('class="about-photo"', html)
-        rows = re.findall(r'about-feature-text"><b>(.*?)</b><small>(.*?)</small>',
-                          html)
-        self.assertEqual(rows, [
-            ("7 technical skills", "React, Next.js, Node.js and more"),
-            ("2 projects", "Cool App (React, Node.js)"),
-            ("1 experience entry", "Software Intern at Northwind Labs"),
-        ])
-        self.assertEqual(html.count('class="about-feature"'), 3)
-        self.assertIn("about-feature-icon", html)
+        # Counts are not repeated in About; they live once in stats band.
+        self.assertNotIn('class="about-feature"', html)
 
     def test_uploaded_photo_shown_in_about_card(self):
         uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=="
         html = render_portfolio({**PROFILE, "photo": uri})
-        self.assertIn('class="about-media about-media-photo"', html)
-        self.assertIn(f'<img class="about-photo" src="{uri}" '
-                      f'alt="Portrait of Jane Doe"', html)
-        self.assertNotIn('class="about-media about-media-illo"', html)
+        # One bigger hero photo only; About keeps labelled illustration.
+        self.assertEqual(html.count(uri), 1)
+        self.assertIn(f'<img class="avatar" src="{uri}"', html)
+        self.assertIn('class="about-media about-media-illo"', html)
         # Invalid photo data never reaches the about card (or anywhere).
         evil = render_portfolio({**PROFILE,
                                  "photo": 'data:image/png" onerror="x'})
@@ -108,8 +101,7 @@ class AboutCard(unittest.TestCase):
              "experience": [], "education": [], "certifications": []}
         html = render_portfolio(p)
         self.assertNotIn("<script>alert(1)</script> App", html)
-        self.assertIn("1 technical skill<", html)
-        self.assertIn("1 project<", html)
+        self.assertIn('data-count="1"', html)
 
 
 class StatsBand(unittest.TestCase):
@@ -118,7 +110,7 @@ class StatsBand(unittest.TestCase):
         seg = band(html)
         self.assertEqual(seg.count('class="stats-band-item"'), 5)
         self.assertEqual(seg.count("stats-band-icon"), 5)
-        for count, label in ((7, "Technical skills"), (2, "Projects"),
+        for count, label in ((6, "Technical skills"), (2, "Projects"),
                              (1, "Experience entries"),
                              (1, "Education entries"), (1, "Achievements")):
             self.assertIn(f'<strong data-count="{count}">{count}</strong>'

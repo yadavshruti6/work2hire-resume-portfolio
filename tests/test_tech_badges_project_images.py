@@ -186,7 +186,7 @@ class ProjectImagePanel(unittest.TestCase):
                  f'<img src="{uri}" alt="Cool App project image" loading="lazy">'
                  f'<span class="img-kind">Your project image</span>'
                  f'<small>React, Node.js, MongoDB</small></div>')
-        html = re.sub(r'<div class="proj-cover">.*?</small></div>', cover,
+        html = re.sub(r'<div class="proj-cover art-cover">.*?</small></div>', cover,
                       html, count=1, flags=re.S)
         self.assertIn(uri, html)
         out = re.sub(r'<body([^>]*?)data-theme="[^"]*"',

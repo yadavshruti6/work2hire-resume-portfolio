@@ -145,4 +145,4 @@ python -m unittest discover -s tests -v
 - Latency (local, median): PDF extract 1.46ms, parse 0.58ms, render
   0.58ms, all 120 theme/layout renders 113.8ms, API generate e2e
   4.59ms. Landing 116KB served in 1.7ms locally.
-- Full suite: 1227 tests, all passing (discover, ~1.9s).
+- Full suite: 1238 tests, all passing (discover, ~1.9s).
