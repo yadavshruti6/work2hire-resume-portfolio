@@ -60,7 +60,7 @@ class NoProcessingModal(unittest.TestCase):
         gen = gen[:gen.index("document.querySelectorAll('a[href=\"#example\"")]
         self.assertNotIn("setTimeout", gen)
         self.assertIn("$('result').style.display='block'", gen)
-        self.assertIn("$('result').scrollIntoView({behavior:'auto'})", gen)
+        self.assertIn("$('example').scrollIntoView({behavior:'auto'})", gen)  # direct to preview
         # preview iframe is assigned once via applyCustom, not twice
         self.assertNotIn("$('preview').srcdoc=portfolio;\n  $('result')", gen)
 

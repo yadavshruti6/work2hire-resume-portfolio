@@ -208,7 +208,7 @@ python -m unittest discover -s tests -v
   badged Illustration; uploaded/GitHub screenshots override. No
   external AI image service is called or claimed. Landing copy updated
   in both index copies. Tests: tests/test_auto_project_visuals.py
-  (9 tests); sample portfolio regenerated. Full suite 5048 tests
+  (9 tests); sample portfolio regenerated. Full suite 5053 tests
   passing.
 - Original website theme restored (17 Dec, supersedes the elite layer
   above): Shruti rejected the blue website theme ("purana theme wapis
@@ -221,4 +221,4 @@ python -m unittest discover -s tests -v
   all functionality untouched. tests/test_elite_layer.py rewritten as
   OriginalThemeRestored (5 tests); stale blue-default assertions in
   test_retheme.py / test_premium_copy_20261217.py updated. Full suite
-  5048 tests passing.
+  5053 tests passing.

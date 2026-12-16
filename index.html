@@ -85,6 +85,15 @@ html[data-mode="light"] .btn:disabled{color:var(--muted)}
 #generate{min-width:min(248px,100%)}
 .btn-spin{display:inline-block;vertical-align:-3px;margin-right:9px;width:17px;height:17px;flex:none;border-radius:50%;border:2.5px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:btnSpin .7s linear infinite}
 @keyframes btnSpin{to{transform:rotate(360deg)}}
+.creating{display:none;margin-top:18px;padding:20px 22px;border:1px solid color-mix(in srgb,var(--a1) 45%,var(--line));border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 12%,var(--panel)),var(--panel));box-shadow:var(--shadow);text-align:left}
+.creating.show{display:block;animation:createIn .35s ease both}
+@keyframes createIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.creating h3{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(19px,2.6vw,24px);letter-spacing:.01em}
+.creating p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+.creating .shimmer{height:4px;border-radius:99px;margin-top:16px;overflow:hidden;background:color-mix(in srgb,var(--a1) 18%,transparent)}
+.creating .shimmer i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,transparent,var(--a1),var(--a2),transparent);animation:createShimmer 1.15s ease-in-out infinite}
+@keyframes createShimmer{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.creating .shimmer i{animation:none;width:100%}.creating.show{animation:none}}
 .trust{color:var(--muted);font-size:13px;margin:14px 0 0;display:flex;gap:7px;align-items:flex-start}
 .trust svg{flex:none;margin-top:3px;color:var(--a1)}
 .err{color:#fb7185;margin-top:12px;min-height:0;font-weight:650;font-size:14.5px}
@@ -481,6 +490,7 @@ h1,h2{letter-spacing:-.015em}
 <a class="btn ghost" href="#themes">Explore Designs</a>
 <button id="sampleDemo" class="btn ghost" type="button">Try the Demo</button>
 </div>
+<div class="creating" id="creating" role="status" aria-live="polite" aria-hidden="true"><h3>✦ Your resume is converting into your portfolio</h3><p>Reading your story, arranging your work and adding the finishing touches — your portfolio will appear right below.</p><div class="shimmer" aria-hidden="true"><i></i></div></div>
 <div class="err" id="err" role="alert" aria-live="polite"></div>
 <button id="retry" class="btn ghost" type="button" style="display:none;padding:9px 20px;font-size:14px">Retry generation</button>
 <p class="trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
@@ -996,6 +1006,7 @@ setTheme('cream-gold');setLayout('modern');renderStudio();
 
 
 /* ---------- file selection ---------- */
+let apiWarmed=false;function warmApi(){if(apiWarmed)return;apiWarmed=true;try{fetch('/api/health',{cache:'no-store'}).catch(()=>{});}catch(e){}}
 function fmtSize(n){return n>=1024*1024?(n/1024/1024).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
 function selectFile(f){if(!f||f.name!=='sample-resume.pdf')isSample=false;
  $('err').textContent='';
@@ -1003,7 +1014,7 @@ function selectFile(f){if(!f||f.name!=='sample-resume.pdf')isSample=false;
  if(!/\.(pdf|docx)$/i.test(f.name)){$('err').textContent='Only PDF or DOCX resumes are supported.';return;}
  if(f.size>4*1024*1024){$('err').textContent='File too large (max 4 MB). Please upload a smaller resume.';return;}
  if(f.size===0){$('err').textContent='That file is empty.';return;}
- selectedFile=f;
+ selectedFile=f;warmApi();
  $('fileName').textContent=f.name;
  $('fileMeta').textContent='File selected · '+fmtSize(f.size)+' · '+(f.name.toLowerCase().endsWith('.docx')?'DOCX':'PDF')+' resume';
  $('fileChip').classList.add('show');
@@ -1033,12 +1044,15 @@ $('photo').onchange=e=>{const f=e.target.files[0],prev=$('photoprev');
 
 /* ---------- generate: button spinner only, portfolio shown directly ---------- */
 function setCreating(on){const b=$('generate');b.disabled=on||!selectedFile;b.setAttribute('aria-busy',on?'true':'false');
- b.innerHTML=on?'<span class="btn-spin" aria-hidden="true"></span>Creating…':'Build My Portfolio →';}
+ b.innerHTML=on?'<span class="btn-spin" aria-hidden="true"></span>Creating…':'Build My Portfolio →';
+ const c=$('creating');if(c){c.classList.toggle('show',!!on);c.setAttribute('aria-hidden',on?'false':'true');
+  if(on)c.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});}}
 function postForm(body){
  return new Promise((resolve,reject)=>{
   const xhr=new XMLHttpRequest();
   xhr.open('POST','/api/generate-portfolio');
-  xhr.responseType='json';
+  xhr.responseType='json';xhr.timeout=60000;
+  xhr.ontimeout=()=>reject(new Error('Generation is taking longer than usual. Please try again.'));
   xhr.onload=()=>{
    const data=xhr.response;
    if(xhr.status>=200&&xhr.status<300&&data&&data.profile&&typeof data.portfolio_html==='string'&&data.portfolio_html)resolve(data);
@@ -1074,7 +1088,7 @@ async function generate(){
   }
   if(!data)throw lastErr||new Error('Upload failed. Please try again.');
   portfolio=data.portfolio_html;previewLight=false;applyCustom();$('previewMode').textContent='☀ Light';$('previewMode').setAttribute('aria-label','Switch preview to Dark');
-  const p=data.profile||{};profileName=p.name||'';profileData=p;resetProjImgState();renderProjImgPanel();projImgSay('');renderStudio();syncStudioSelection();fillReview(p);
+  const p=data.profile||{};profileName=p.name||'';profileData=p;resetProjImgState();projImgSay('');syncStudioSelection();requestAnimationFrame(()=>{renderProjImgPanel();renderStudio();syncStudioSelection();fillReview(p);});
   setSticky(true);
   $('result').style.display='block';$('example').style.display='block';
   $('resultTitle').textContent='The details are in. Let\'s make sure they\'re right.';
@@ -1100,7 +1114,7 @@ async function generate(){
   const t=data.timings_ms||{};
   $('meta').textContent='Generated in '+Math.round(performance.now()-t0)+' ms total · server extract '
    +(t.extract??'–')+' ms · parse '+(t.parse??'–')+' ms · theme and layout switch instantly above — no re-upload.';
-  $('result').scrollIntoView({behavior:'auto'});
+  $('example').scrollIntoView({behavior:'auto'});
  }catch(e){
   $('err').textContent=(e&&e.message&&!/Cannot read|undefined/.test(e.message))?e.message:'Something went wrong while generating your portfolio. Please try again.';
   if(selectedFile)$('retry').style.display='inline-block';
