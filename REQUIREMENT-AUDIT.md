@@ -35,7 +35,7 @@ README does not claim React/Flask/PyMuPDF/Pydantic anywhere; a test
 | Generated portfolio sections (hero/about/skills/experience/projects/education/achievements/contact) | Done | `render_portfolio` |
 | Themes + layouts + light/dark | Done | 30 themes (20 featured + 10 Explore More), 4 layouts, light/dark/system on landing; light/dark in generated portfolio |
 | Review/edit extracted profile before download | Done | `POST /api/render-profile`, sanitized + deduped |
-| Sample demo clearly labelled fictional | Done | "Fictional demo profile" labelling; sample never mixes into real output |
+| Sample demo clearly labelled fictional | Done | "FICTIONAL SAMPLE PROFILE" labelling; sample never mixes into real output |
 | Profile photo (optional, once, larger) | Done | Magic-byte validation, 1.5 MB cap, embedded once in hero |
 | Project images upload/replace/remove + embedding | Done | Per-project panel; data-URI embedding in preview + download |
 | GitHub screenshot enrichment (opt-in) | Done | Only resume-linked public repos; SSRF host allowlist; embed budget |

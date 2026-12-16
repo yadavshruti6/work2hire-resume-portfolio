@@ -1206,13 +1206,13 @@ class LandingQA(unittest.TestCase):
             cls.template = f.read()
 
 
-for _needle in ["Less resume. More presence.",
-                "Your work speaks.", "Now give it a stage.",
+for _needle in ["YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.",
+                "You've built the experience.", "Now build the impression.",
                 "Create My Portfolio", "Explore Designs", "Try the Demo",
-                "LIVE DEMO", "Fictional demo profile",
+                "LIVE DEMO", "FICTIONAL SAMPLE PROFILE",
                 "From resume to remarkable.", "Surprise Me",
-                "Find your vibe", "Your Favourites",
-                "Everything you need. Nothing you don't.",
+                "Find your aesthetic", "Your Favourites",
+                "Serious functionality. Seriously good design.",
                 "Download Your Portfolio", "Copy Portfolio HTML"]:
     _case(LandingQA, f"copy_{abs(hash(_needle)) % 99999}",
           lambda s, n=_needle: s.assertIn(n, s.html))

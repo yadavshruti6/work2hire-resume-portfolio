@@ -31,9 +31,9 @@ class FeaturedThemes(unittest.TestCase):
             self.assertIn(label, self.index)
 
     def test_explore_more_reveals_remaining_10(self):
-        for marker in ('id="exploreMore"', "Explore More Themes (10 more)",
+        for marker in ('id="exploreMore"', "Explore More Themes — 10 more →",
                        "FEATURED_COUNT=20", "matched.slice(0,FEATURED_COUNT)",
-                       "20 featured of 30 themes", "30 of 30 themes",
+                       "20 Featured Designs · 10 More Worth Discovering", "30 of 30 themes",
                        "showAllThemes=!showAllThemes"):
             self.assertIn(marker, self.index, marker)
 
@@ -41,8 +41,8 @@ class FeaturedThemes(unittest.TestCase):
         self.assertEqual(self.index.count('id="studioGrid"'), 1)
         self.assertEqual(self.index.count('id="themeSearch"'), 1)
         self.assertEqual(self.index.count('id="catPills"'), 1)
-        self.assertEqual(self.index.count("Good design looks good on everyone. Great design feels like you."), 1)
-        self.assertEqual(self.index.count("Fine-tune your look."), 1)
+        self.assertEqual(self.index.count("Your work. Your aesthetic. Your rules."), 1)
+        self.assertEqual(self.index.count("<h3>Fine-tune the details.</h3>"), 1)
         for gone in ('id="swatches"', 'id="studioSearch"', 'id="studioCount"',
                      'id="studio"', "filterThemes"):
             self.assertNotIn(gone, self.index, gone)

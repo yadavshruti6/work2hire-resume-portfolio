@@ -29,10 +29,10 @@ class TestLandingUiux(unittest.TestCase):
         self.assertEqual(INDEX, TEMPLATE)
 
     def test_hero_and_cta(self):
-        self.assertIn("Your work speaks.", INDEX)
-        self.assertIn("Turn your resume into a portfolio that actually gets noticed.", INDEX)
+        self.assertIn("You've built the experience.", INDEX)
+        self.assertIn("One upload. Zero form-filling. A seriously good first impression.", INDEX)
         self.assertIn("Build My Portfolio →", INDEX)
-        self.assertIn("resume into a", INDEX.lower())
+        self.assertIn("now build the impression", INDEX.lower())
 
     def test_upload_drag_drop_file_info_remove_replace(self):
         for marker in ('id="drop"', "dragenter", "dragover", "drop",

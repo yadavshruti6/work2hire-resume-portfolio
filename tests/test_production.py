@@ -121,7 +121,7 @@ class Landing(unittest.TestCase):
         self.assertNotIn('id="enhance" checked', self.index)
         self.assertIn("4.3*1024*1024", self.index)  # combined budget, frontend
         self.assertIn("XMLHttpRequest", self.index)  # direct generate request
-        self.assertIn("Fictional demo profile", self.index)  # labelled synthetic sample
+        self.assertIn("FICTIONAL SAMPLE PROFILE", self.index)  # labelled synthetic sample
         self.assertIn('id="studioGrid"', self.index)  # one merged theme gallery
         self.assertNotIn('id="swatches"', self.index)
         self.assertIn('data-device="390px"', self.index)
@@ -222,13 +222,13 @@ class PreviewStudioModal(unittest.TestCase):
                        'id="studioGrid"', 'id="themeCount"', 'id="favOnly"',
                        'id="exploreMore"', 'id="prevTheme"', 'id="nextTheme"',
                        'id="startOver"', 'id="stickyBar"', 'id="stickyDownload"',
-                       "Good design looks good on everyone. Great design feels like you.", "20 featured of 30 themes",
+                       "Your work. Your aesthetic. Your rules.", "20 Featured Designs · 10 More Worth Discovering",
                        "THEME_META", "renderStudio", "syncStudioSelection",
                        "escHtml(name)", "escHtml(head)"):
             self.assertIn(marker, self.index, marker)
         # duplicate style sections merged into one gallery
         self.assertEqual(self.index.count('id="studioGrid"'), 1)
-        self.assertEqual(self.index.count("Good design looks good on everyone. Great design feels like you."), 1)
+        self.assertEqual(self.index.count("Your work. Your aesthetic. Your rules."), 1)
         self.assertNotIn('id="studioSearch"', self.index)
         self.assertNotIn('id="swatches"', self.index)
         # every theme has categories + an original description
@@ -265,26 +265,26 @@ class TestPortfolioStudioRebrand(unittest.TestCase):
         for marker in (
             "Portfolio<b> Studio</b>",
             "Portfolio Studio",
-            "Less resume. More presence.",
-            "Your work speaks.", "Now give it a stage.",
-            "Turn your resume into a portfolio that actually gets noticed.",
-            "One resume. Zero busywork. A portfolio worth showing off.",
+            "YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.",
+            "You've built the experience.", "Now build the impression.",
+            "One upload. Zero form-filling. A seriously good first impression.",
+            "One upload. Zero form-filling. A seriously good first impression.",
             "Build My Portfolio →", "Explore Designs", "Try the Demo",
-            "Let's turn that resume into something bigger.",
-            "The Process", "The Design Studio", "The Experience",
-            "The Preview", "FAQs", "Create My Portfolio",
-            "THREE STEPS. THAT'S IT.", "From resume to remarkable.",
-            "Drop Your Resume", "We Connect the Dots", "Make It Yours",
-            "Find your vibe...",
-            "MORE THAN A PRETTY PAGE.",
-            "Everything you need. Nothing you don't.",
-            "Your Style, Your Combination", "Your Story, Organised",
-            "Let Your Work Do the Talking", "Looks Sharp Everywhere",
-            "Yours to Take Anywhere", "Real You. No Made-Up Claims.",
+            "Your resume. Our design obsession.",
+            "The Process", "Design Studio", "Your Experience",
+            "Preview", "FAQs", "Create My Portfolio",
+            "THREE STEPS. ZERO NONSENSE.", "From resume to remarkable.",
+            "Drop Your Resume", "Your Story, Thoughtfully Organised.", "Make It Unmistakably Yours.",
+            "Find your aesthetic...",
+            "NOT JUST ANOTHER PRETTY WEBSITE.",
+            "Serious functionality. Seriously good design.",
+            "Your Style, Your Signature.", "Your Story, Without the Clutter.",
+            "Let Your Work Do the Talking.", "Looks Good. Everywhere.",
+            "Yours to Take Anywhere.", "Real Experience. Zero Fiction.",
             "The highlights.",
-            "This is what your next introduction could look like.",
-            "Your next opportunity deserves a better first impression.",
-            "Built with intention. Designed to make an impression.",
+            "Your next introduction, looking considerably better.",
+            "You've done the work. Now make it impossible to overlook.",
+            "Built with intention. Designed with personality. Made to make an impression.",
             "#faf3e3", "#fffaf0", "#8c5a24", "#7a4f22", "#241a10",  # Cream Gold light
             "#0a0908", "#171410", "#e7c58b", "#c6a15b", "#f7ecd7",  # Midnight Gold dark
             "Georgia", "hero-decor", "Cream Gold", "Midnight Gold",
@@ -320,7 +320,7 @@ class TestIconImageRichAndSignatureThemes(unittest.TestCase):
         self.assertEqual(THEME_LABELS["cream-gold"], "Cream Gold")
         self.assertEqual(THEME_LABELS["midnight-gold"], "Midnight Gold")
         for marker in ("midnight-mocha", "Midnight Mocha – Ice Cream Edition",
-                       "30 themes", "of 30 themes", "240 ways",
+                       "Thirty carefully crafted themes", "of 30 themes", "30 × 4 × 2",
                        "Charcoal × Orange", "White × Navy Blue",
                        "Lavender × Purple", "Cream Gold", "Midnight Gold",
                        "cream-gold", "midnight-gold"):

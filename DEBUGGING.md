@@ -145,21 +145,21 @@ python -m unittest discover -s tests -v
 - Latency (local, median): PDF extract 1.46ms, parse 0.58ms, render
   0.58ms, all 120 theme/layout renders 113.8ms, API generate e2e
   4.59ms. Landing 116KB served in 1.7ms locally.
-- Full suite: 5017 tests, all passing (discover, ~4.6s).
+- Full suite: 5025 tests, all passing (discover, ~4.6s).
 
 ## Featured themes + merged gallery (17 Dec 2026, local)
 - All 30 themes preserved. Landing gallery order: top 20 featured first
   (Cobalt Glass, Indigo, Cyber Tech, Deep Space, Iridescent Glow lead),
-  remaining 10 behind "Explore More Themes (10 more)" / "Show Fewer".
+  remaining 10 behind "Explore More Themes — 10 more →" / "Show Fewer".
 - Duplicate style sections merged: removed the simple swatch grid and the
-  post-generation studio theme picker; one Design Studio gallery ("Good design looks good on everyone.
+  post-generation studio theme picker; one Design Studio gallery ("Your work. Your aesthetic. Your rules.
   Great design feels like you.") now holds search, category pills, favourites filter,
   surprise-me, prev/next + description, identity-preview cards (motif
   shape, palette dots, identity line, own name/headline/skills after
   generation), layout chooser, custom accent and personalise controls.
   Search/category/favourites filter across all 30 themes.
 - Tests: tests/test_featured_themes_merged_gallery.py (4 tests); full
-  suite 5017 tests passing.
+  suite 5025 tests passing.
 
 ## Spinner-only generation (17 Dec 2026, local)
 - Removed the processing modal, upload progress bar and generation
@@ -178,4 +178,7 @@ python -m unittest discover -s tests -v
 - Browser check (local Chromium): demo click -> result visible, no
   modal/progress/skeleton in DOM, button restored, 0 console errors.
 - Tests: tests/test_no_processing_modal.py (9 tests); full suite
-  5017 tests passing.
+  5025 tests passing.
+
+- Elite futuristic layer (17 Dec): beyond-your-resume headline, Cobalt Glass + Bento Grid default demo, cobalt glass/grid/bento CSS over the same journey; no new sections, no modal. Suite 5025 tests passing.
+- Premium copy refresh (17 Dec): exact sassy/classy copy applied across nav, hero ("You've built the experience. Now build the impression."), upload, demo, process, profile review, Design Studio, preview/download, project media, features, FAQ, final CTA and footer; no IDs, handlers, themes or layouts changed. Suite 5025 tests passing.

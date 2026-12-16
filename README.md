@@ -1,7 +1,7 @@
-# Portfolio Studio — Less resume. More presence.
+# Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5017%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5025%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5017 tests) | Stdlib, runs anywhere with no setup |
+| Tests | `unittest` (5025 tests) | Stdlib, runs anywhere with no setup |
 
 The assessment brief recommends React + Vite + Tailwind, Flask, PyMuPDF
 and Pydantic; see the honest-deviation note at the end of this README for
@@ -127,7 +127,7 @@ external images, works offline in the download, light and dark.
    (search, favourites, surprise-me, custom accent colour), section
    visibility toggles and density control. Switching is instant, in the
    preview and inside the downloaded file.
-4. **One theme gallery** — a single Design Studio gallery ("Good design looks good on everyone. Great design feels like you.")
+4. **One theme gallery** — a single Design Studio gallery ("Your work. Your aesthetic. Your rules.")
    section (no duplicate style pickers). All 30 themes are preserved:
    the **top 20 are featured first** (Cobalt Glass, Indigo, Cyber Tech,
    Deep Space and Iridescent Glow lead) and the remaining 10 sit behind
@@ -232,7 +232,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5017 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5025 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -431,7 +431,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5017 tests), and documentation (this README, real screenshots, sample
+5025 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
@@ -458,7 +458,7 @@ files).
 *After generation: real counts, sections detected, Review Your Profile, theme studio.*
 
 ![Theme selection and review](screenshots/16-theme-review.png)
-*Fine-tune your look: 30 themes previewed with extracted data.*
+*Fine-tune the details: 30 themes previewed with extracted data.*
 
 ![Landing page, mobile](screenshots/17-landing-mobile-latest.png)
 *Landing (mobile, 390 px): responsive, no horizontal overflow.*
@@ -501,7 +501,7 @@ only optional variable (`PORT`).
   entry can be removed before download (`POST /api/render-profile`, stateless,
   sanitized, duplicates removed, invalid/`javascript:` links dropped).
 - **Sample vs real**: the fictional Kabir Malhotra sample is labelled
-  "Fictional demo profile" in the result; uploading a real resume clears the flag,
+  "FICTIONAL SAMPLE PROFILE" in the result; uploading a real resume clears the flag,
   so sample data never mixes into a real portfolio.
 - **Typography system**: exactly two font families via tokens
   (`--font-display` Georgia serif stack, `--font-body` Inter/system stack),
