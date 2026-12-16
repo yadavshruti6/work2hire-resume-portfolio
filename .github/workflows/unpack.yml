@@ -1,0 +1,48 @@
+name: Unpack uploaded zip
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: ${{ !contains(github.event.head_commit.message, '[skip unpack]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unpack zip over repo
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib
+          z = pathlib.Path('work2hire-resume-portfolio.zip')
+          with zipfile.ZipFile(z) as f:
+              names = f.namelist()
+              print(len(names), 'entries')
+              root = names[0].split('/')[0] + '/' if names and '/' in names[0] else ''
+              for n in names:
+                  rel = n[len(root):] if root and n.startswith(root) else n
+                  if not rel or rel.endswith('/'):
+                      continue
+                  dest = pathlib.Path(rel)
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(f.read(n))
+          PY
+          rm -rf .github
+          rm -f work2hire-resume-portfolio.zip
+          ls -la
+      - name: Smoke test
+        run: |
+          python -m py_compile app.py
+          grep -q "Portfolio Studio" app.py
+          pip install -q -r requirements.txt
+          if [ -d tests ]; then python -m pytest tests -q; fi
+      - name: Commit unpacked files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy final Work2Hire zip unpacked [skip unpack]" || echo "nothing to commit"
+          git push
