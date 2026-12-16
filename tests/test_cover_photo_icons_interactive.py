@@ -18,7 +18,7 @@ class T(unittest.TestCase):
  def test_covers_rich_labelled_offline(self):
   h=render_portfolio(P)
   for k in ("cover-agri","cover-vision","cover-kanban"): self.assertIn(k,h)
-  self.assertEqual(h.count("Illustration"),4) # about + 3 projects
+  self.assertEqual(h.count("Illustration"),3) # 3 project covers; no about illustration
   self.assertNotIn("http://",h.split("cover-agri")[1][:500])
  def test_one_bigger_photo(self):
   h=render_portfolio(P)

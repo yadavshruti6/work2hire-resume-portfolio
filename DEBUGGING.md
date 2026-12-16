@@ -145,7 +145,7 @@ python -m unittest discover -s tests -v
 - Latency (local, median): PDF extract 1.46ms, parse 0.58ms, render
   0.58ms, all 120 theme/layout renders 113.8ms, API generate e2e
   4.59ms. Landing 116KB served in 1.7ms locally.
-- Full suite: 5027 tests, all passing (discover, ~4.6s).
+- Full suite: 5039 tests, all passing (discover, ~4.6s).
 
 ## Featured themes + merged gallery (17 Dec 2026, local)
 - All 30 themes preserved. Landing gallery order: top 20 featured first
@@ -159,7 +159,7 @@ python -m unittest discover -s tests -v
   generation), layout chooser, custom accent and personalise controls.
   Search/category/favourites filter across all 30 themes.
 - Tests: tests/test_featured_themes_merged_gallery.py (4 tests); full
-  suite 5027 tests passing.
+  suite 5039 tests passing.
 
 ## Spinner-only generation (17 Dec 2026, local)
 - Removed the processing modal, upload progress bar and generation
@@ -178,7 +178,24 @@ python -m unittest discover -s tests -v
 - Browser check (local Chromium): demo click -> result visible, no
   modal/progress/skeleton in DOM, button restored, 0 console errors.
 - Tests: tests/test_no_processing_modal.py (9 tests); full suite
-  5027 tests passing.
+  5039 tests passing.
 
-- Elite futuristic layer (17 Dec): beyond-your-resume headline, Cobalt Glass + Bento Grid default demo, cobalt glass/grid/bento CSS over the same journey; no new sections, no modal. Suite 5027 tests passing.
-- Premium copy refresh (17 Dec): exact sassy/classy copy applied across nav, hero ("You've built the experience. Now build the impression."), upload, demo, process, profile review, Design Studio, preview/download, project media, features, FAQ, final CTA and footer; no IDs, handlers, themes or layouts changed. Suite 5027 tests passing.
+- Elite futuristic layer (17 Dec): beyond-your-resume headline, Cobalt Glass + Bento Grid default demo, cobalt glass/grid/bento CSS over the same journey; no new sections, no modal. Suite 5039 tests passing.
+- Premium copy refresh (17 Dec): exact sassy/classy copy applied across nav, hero ("You've built the experience. Now build the impression."), upload, demo, process, profile review, Design Studio, preview/download, project media, features, FAQ, final CTA and footer; no IDs, handlers, themes or layouts changed. Suite 5039 tests passing.
+
+- Generated-portfolio refinement (17 Dec): nav anchors intercepted and
+  smooth-scrolled in-page (raw #anchors inside the preview iframe
+  navigated the frame to the parent page; reveal-hidden sections could
+  also look vanished) with scroll-margin for the sticky pill nav and
+  earlier reveal; mailto/tel no longer open a new tab. About illustration
+  placeholder removed (copy-only, no empty media space; hero intro is an
+  excerpt of long summaries). Contact is icons-only (email/copy/phone/
+  GitHub/LinkedIn/website/location, aria-label + tooltip, copy feedback
+  via class/title). Achievements use trophy icon cards. Skills deduped
+  harder (JS/JavaScript (JS)/TS/C++/cpp, comma lists, canonical casing,
+  cross-group) and listed once — duplicate tile list and marquee removed,
+  leftover flat skills get an Additional Skills group so counts match.
+  Project covers get deterministic per-project variants (hashlib, not
+  randomized hash) and stay labelled Illustration. Sample portfolio
+  regenerated. Tests: tests/test_generated_nav_refinement.py (9 tests) +
+  icons-only contact rewrite; full suite 5039 tests passing.

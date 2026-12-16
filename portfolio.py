@@ -244,8 +244,11 @@ def _linkify(text):
         if not href:
             continue
         parts.append(escape(text[last:m.start()]))
-        parts.append(f'<a class="ext-link" href="{escape(href)}" target="_blank" '
-                     f'rel="noopener noreferrer">{escape(raw)}</a>')
+        if href.startswith("mailto:"):
+            parts.append(f'<a class="ext-link" href="{escape(href)}">{escape(raw)}</a>')
+        else:
+            parts.append(f'<a class="ext-link" href="{escape(href)}" target="_blank" '
+                         f'rel="noopener noreferrer">{escape(raw)}</a>')
         last = m.start() + len(raw)
     parts.append(escape(text[last:]))
     return "".join(parts)
@@ -296,6 +299,9 @@ _ICON_PATHS = {
  "check": '<path d="m4 12.5 5 5L20 6.5"/>',
  "image": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 3-3 3 3"/>',
  "rocket": '<path d="M12 15c5-3.5 7-8.5 7-13-4.5 0-9.5 2-13 7l-3 7 2-1-1 3 3-1 1 2 4-4Z"/><circle cx="14.5" cy="9.5" r="1.8"/><path d="M5 15c-1.5.5-2.5 2-3 5 3-.5 4.5-1.5 5-3"/>',
+ "trophy": '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4a3 3 0 0 0 3 5M17 5h3a3 3 0 0 1-3 5M12 14v4M8.5 21h7M10 18h4l.7 3H9.3L10 18Z"/>',
+ "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/>',
+ "copy": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
  "bulb": '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/>',
 }
 def _icon(name, cls="ic"):
@@ -310,12 +316,6 @@ def _brand_icon(name, cls="ic brand-ic"):
     else:
         return _icon(name,cls)
     return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{body}</svg>'
-
-def _contact_item(icon_html, label, value_html, action_html=""):
-    """One reusable contact item: icon container, label above value, optional action."""
-    return (f'<div class="contact-row contact-item"><span class="cr-icon" aria-hidden="true">{icon_html}</span>'
-            f'<div class="cr-text"><span class="cr-label">{escape(label)}</span>{value_html}</div>'
-            f'{action_html}</div>')
 
 def _cat_icon(cat):
     c = cat.lower()
@@ -555,16 +555,6 @@ def _charts(p, groups):
             f'<p class="muted chart-note">Counts of entries in each resume section.</p>{cbars}</div></div>')
 
 
-def _skill_tiles(p):
-    """Icon tiles for the candidate's actual skills (max 18 shown)."""
-    skills = [s for s in p.get("skills", []) if s][:18]
-    if not skills:
-        return ""
-    return ('<div class="skill-tiles">' + "".join(
-        f'<div class="skill-tile">{_tech_badge(s, "tech-badge tile-badge tile-ic")}<span>{escape(s)}</span></div>'
-        for s in skills) + "</div>")
-
-
 def _valid_photo(p):
     photo = p.get("photo", "")
     return photo if isinstance(photo, str) and _DATA_URI.match(photo) else ""
@@ -604,41 +594,6 @@ def _floating_badges(p):
                 for i, s in enumerate(top, 1))
             + '<span class="float-spark float-spark-1"></span>'
               '<span class="float-spark float-spark-2"></span></div>')
-
-
-def _about_media(p, name):
-    """About image card: the uploaded photo, else an original labelled
-    SVG illustration (laptop / code window / plant / mug)."""
-    # The uploaded photo appears once, larger, in the hero. About keeps
-    # the labelled illustration so the portrait is never duplicated.
-    return (
-        '<figure class="about-media about-media-illo">'
-        '<svg class="about-illo" viewBox="0 0 400 300" '
-        'preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
-        '<rect class="ai-bg" width="400" height="300"/>'
-        '<circle class="ai-a3" cx="338" cy="52" r="58" opacity=".35"/>'
-        '<circle class="ai-a1" cx="46" cy="258" r="46" opacity=".28"/>'
-        '<rect class="ai-panel" x="34" y="36" width="152" height="112" rx="14"/>'
-        '<circle class="ai-a1" cx="54" cy="56" r="5"/>'
-        '<circle class="ai-a2" cx="72" cy="56" r="5"/>'
-        '<circle class="ai-a3" cx="90" cy="56" r="5"/>'
-        '<rect class="ai-a1" x="52" y="78" width="84" height="10" rx="5"/>'
-        '<rect class="ai-a3" x="52" y="98" width="116" height="9" rx="4.5" opacity=".75"/>'
-        '<rect class="ai-a2" x="52" y="116" width="94" height="9" rx="4.5" opacity=".75"/>'
-        '<g class="ai-leaf"><ellipse cx="72" cy="196" rx="13" ry="30" transform="rotate(-24 72 196)"/>'
-        '<ellipse cx="98" cy="190" rx="13" ry="34" transform="rotate(14 98 190)"/>'
-        '<ellipse cx="85" cy="182" rx="12" ry="32"/></g>'
-        '<path class="ai-pot" d="M58 224h56l-7 44H65Z"/>'
-        '<rect class="ai-screen" x="156" y="104" width="176" height="116" rx="13"/>'
-        '<path class="ai-code" d="m216 140-26 22 26 22M272 140l26 22-26 22M254 132l-20 60"/>'
-        '<path class="ai-base" d="M140 220h208l16 22H124Z"/>'
-        '<rect class="ai-mug" x="316" y="222" width="38" height="34" rx="7"/>'
-        '<path class="ai-mug-handle" d="M354 230h8a9 9 0 0 1 0 18h-8"/>'
-        '<path class="ai-code ai-code-sm" d="m330 232-7 7 7 7M342 232l7 7-7 7"/>'
-        '<rect class="ai-desk" x="0" y="268" width="400" height="32"/>'
-        '<path class="ai-spark" d="M356 108l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/>'
-        '<path class="ai-spark" d="M36 168l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>'
-        '</svg><span class="img-kind illo">Illustration</span></figure>')
 
 
 def _short(text, limit=64):
@@ -737,7 +692,10 @@ def _project_cover_art(title, tech="", details=None):
     """Rich original AI-style SVG cover per project type; offline, theme-aware."""
     kind=_project_kind(" ".join([title,tech]+list(details or [])))
     uid=re.sub(r"[^a-z0-9]","",title.lower())[:18] or "project"
-    uid=f"{kind}-{uid}-{abs(hash((title,tech)))%99999}"
+    import hashlib as _hl
+    _digest=_hl.md5((title+"|"+tech).encode()).hexdigest()
+    uid=f"{kind}-{uid}-{_digest[:5]}"
+    variant=int(_digest[:2],16)%4
     scenes={
  "agri":'<circle cx="258" cy="48" r="26" fill="var(--a2)"/><path d="M0 150Q80 112 160 142T320 132v68H0Z" fill="var(--a3)" opacity=".55"/><path d="M0 172q90-34 180-8t140-4v40H0Z" fill="var(--a1)" opacity=".45"/><path d="M160 158c0-42 4-72 0-104" stroke="var(--text)" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M160 92c-34 4-54-16-58-44 34-2 54 16 58 44Zm0-24c30-12 42-34 40-60-30 8-42 30-40 60Z" fill="var(--a2)"/><g stroke="var(--text)" stroke-opacity=".45" stroke-width="3"><path d="M28 188l58-34M92 196l54-38M196 196l48-40M252 190l44-32"/></g><rect x="24" y="28" width="86" height="52" rx="14" fill="var(--panel)" fill-opacity=".82"/><path d="M38 64l18-16 16 10 24-24" fill="none" stroke="var(--a1)" stroke-width="5" stroke-linecap="round"/>',
  "vision":'<rect x="104" y="24" width="112" height="152" rx="28" fill="var(--panel)" fill-opacity=".75"/><circle cx="160" cy="88" r="42" fill="var(--a2)"/><circle cx="144" cy="80" r="6" fill="var(--bg)"/><circle cx="176" cy="80" r="6" fill="var(--bg)"/><path d="M140 108q20 16 40 0" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M84 52V34a10 10 0 0 1 10-10h18M208 24h18a10 10 0 0 1 10 10v18M236 148v18a10 10 0 0 1-10 10h-18M112 176H94a10 10 0 0 1-10-10v-18" fill="none" stroke="var(--a1)" stroke-width="7" stroke-linecap="round"/><path d="M84 104h152" stroke="var(--a3)" stroke-width="4" stroke-dasharray="8 7"/><circle cx="58" cy="150" r="24" fill="var(--a1)"/><path d="m47 150 8 8 15-17" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>',
@@ -752,7 +710,7 @@ def _project_cover_art(title, tech="", details=None):
  "ai":'<circle cx="160" cy="100" r="58" fill="var(--panel)" fill-opacity=".9"/><circle cx="160" cy="100" r="34" fill="var(--a1)"/><g stroke="var(--a2)" stroke-width="5"><path d="M160 42V18M160 182v-24M102 100H72M248 100h-30M119 59 98 38M222 141l21 21M201 59l21-21M98 162l21-21"/></g><g fill="var(--a3)"><circle cx="160" cy="14" r="10"/><circle cx="160" cy="188" r="10"/><circle cx="66" cy="100" r="10"/><circle cx="254" cy="100" r="10"/><circle cx="94" cy="34" r="8"/><circle cx="226" cy="166" r="8"/><circle cx="226" cy="34" r="8"/><circle cx="94" cy="166" r="8"/></g><circle cx="146" cy="92" r="7" fill="var(--bg)"/><circle cx="174" cy="92" r="7" fill="var(--bg)"/><path d="M142 116q18 14 36 0" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>',
  "web":'<rect x="38" y="30" width="244" height="142" rx="20" fill="var(--panel)" fill-opacity=".9"/><path d="M38 64h244" stroke="var(--line)" stroke-width="3"/><g fill="var(--a1)"><circle cx="60" cy="47" r="6"/><circle cx="80" cy="47" r="6" opacity=".7"/><circle cx="100" cy="47" r="6" opacity=".45"/></g><rect x="60" y="84" width="104" height="18" rx="9" fill="var(--a1)"/><path d="M60 120h132M60 140h96" stroke="var(--text)" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/><rect x="214" y="82" width="48" height="62" rx="16" fill="var(--a2)"/><path d="m228 100-12 13 12 13M248 100l12 13-12 13" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/>',
     }
-    return (f'<svg class="cover-svg cover-{kind}" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
+    return (f'<svg class="cover-svg cover-{kind} cover-v{variant}" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
       f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a1)" stop-opacity=".38"/><stop offset=".55" stop-color="var(--a3)" stop-opacity=".22"/><stop offset="1" stop-color="var(--a2)" stop-opacity=".42"/></linearGradient></defs>'
       f'<rect width="320" height="200" fill="url(#{uid})"/>'
       '<circle cx="282" cy="18" r="64" fill="var(--a2)" opacity=".18"/><circle cx="18" cy="188" r="58" fill="var(--a1)" opacity=".16"/>'
@@ -761,26 +719,35 @@ def _project_cover_art(title, tech="", details=None):
 
 
 def _normalize_skills(p):
-    aliases={"react.js":"React","reactjs":"React","node":"Node.js","node.js":"Node.js","nodejs":"Node.js","next":"Next.js","next.js":"Next.js","nextjs":"Next.js","js":"JavaScript","ts":"TypeScript","tailwind css":"Tailwind CSS","tailwindcss":"Tailwind CSS","postgres":"PostgreSQL","mongo":"MongoDB","html5":"HTML","css3":"CSS","rest api":"REST APIs","rest apis":"REST APIs"}
+    aliases={"react.js":"React","reactjs":"React","node":"Node.js","node.js":"Node.js","nodejs":"Node.js","node js":"Node.js","next":"Next.js","next.js":"Next.js","nextjs":"Next.js","js":"JavaScript","es6":"JavaScript","ts":"TypeScript","tailwind css":"Tailwind CSS","tailwindcss":"Tailwind CSS","tailwind":"Tailwind CSS","postgres":"PostgreSQL","postgre sql":"PostgreSQL","mongo":"MongoDB","mongo db":"MongoDB","html5":"HTML","css3":"CSS","rest api":"REST APIs","rest apis":"REST APIs","restful apis":"REST APIs","cpp":"C++","c plus plus":"C++","csharp":"C#","c sharp":"C#","golang":"Go","vue.js":"Vue","vuejs":"Vue","angular.js":"Angular","angularjs":"Angular","express.js":"Express","expressjs":"Express","amazon web services":"AWS","google cloud platform":"Google Cloud","ms excel":"Excel","microsoft excel":"Excel"}
+    def canon(x):
+        x=" ".join(str(x).split()).strip(" ,;")
+        x=re.sub(r"\s*\((?:[A-Za-z+#.]{1,12})\)\s*$","",x).strip()
+        x=aliases.get(x.lower(),x)
+        return {"javascript":"JavaScript","typescript":"TypeScript","python":"Python","java":"Java","react":"React","flask":"Flask","django":"Django","sql":"SQL","html":"HTML","css":"CSS","git":"Git","github":"GitHub","docker":"Docker","kubernetes":"Kubernetes","aws":"AWS","mongodb":"MongoDB","postgresql":"PostgreSQL","mysql":"MySQL","redis":"Redis","linux":"Linux","tensorflow":"TensorFlow","pytorch":"PyTorch","opencv":"OpenCV","next.js":"Next.js","node.js":"Node.js","tailwind css":"Tailwind CSS","rest apis":"REST APIs","vue":"Vue","angular":"Angular","express":"Express","rust":"Rust","swift":"Swift","kotlin":"Kotlin","php":"PHP","ruby":"Ruby"}.get(x.lower(),x)
+    def key(x):
+        return re.sub(r"[^a-z0-9+#]","",x.lower())
     def clean(vals):
         out=[];seen=set()
         for v in vals or []:
-            x=" ".join(str(v).split()).strip(" ,;")
-            if not x: continue
-            x=aliases.get(x.lower(),x)
-            k=re.sub(r"[^a-z0-9+#]","",x.lower())
-            if k and k not in seen: seen.add(k);out.append(x)
+            for piece in re.split(r"[,;\u2022|]",str(v)):
+                x=canon(piece)
+                if not x: continue
+                k=key(x)
+                if k and k not in seen: seen.add(k);out.append(x)
         return out
     p=dict(p);p["skills"]=clean(p.get("skills"))
     if p.get("skill_groups"):
-        groups={}
+        groups={};shown=set()
         for cat,vals in p["skill_groups"].items():
-            vals=clean(vals)
-            # drop skills already shown in an earlier group
-            vals=[v for v in vals if v not in sum(groups.values(),[])]
+            vals=[v for v in clean(vals) if key(v) not in shown]
+            shown.update(key(v) for v in vals)
             if vals: groups[cat]=vals
+        leftovers=[v for v in p["skills"] if key(v) not in shown]
+        if leftovers:
+            groups["Additional Skills"]=leftovers
         p["skill_groups"]=groups
-        if groups: p["skills"]=clean(sum(groups.values(),[])+p["skills"])
+        if groups: p["skills"]=clean(sum(groups.values(),[]))
     return p
 
 def render_portfolio(p, theme="cream-gold", layout="modern"):
@@ -797,30 +764,22 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             nav.append((sid, label))
             _sec_icons = {"about": "user", "skills": "code", "experience": "briefcase",
                           "projects": "folder", "education": "cap",
-                          "certifications": "award", "contact": "mail"}
+                          "certifications": "trophy", "contact": "mail"}
             sections.append(
                 f'<section id="{sid}" class="reveal"><div class="sec-head">'
                 f'<span class="kicker">{_icon(_sec_icons.get(sid, "layers"), "ic kic")}'
                 f'<span class="k-num" aria-hidden="true"></span> &middot; {escape(kicker)}</span>'
                 f'<h2>{escape(title)}</h2></div>{inner}</section>')
 
-    # About: image card (uploaded photo or labelled illustration) + copy +
-    # up to 3 truthful feature rows. Counts live in the stats band above
-    # the CTA band instead of a second stat grid here.
-    about_features = ""  # counts live once, in the stats band
-    if p.get("about") or about_features or _valid_photo(p):
+    # About: copy only. No illustration/photo placeholder reserving empty
+    # space (the real photo, when uploaded, appears once in the hero).
+    if p.get("about"):
         about_copy = ""
         if headline:
             about_copy += f'<p class="about-role">{escape(headline)}</p>'
-        if p.get("about"):
-            about_copy += f'<p class="lead">{_linkify(p["about"])}</p>'
-        about_parts = [_about_media(p, name)]
-        if about_copy:
-            about_parts.append(f'<div class="about-copy">{about_copy}</div>')
-        if about_features:
-            about_parts.append(about_features)
+        about_copy += f'<p class="lead">{_linkify(p["about"])}</p>'
         add("about", "About", "About", "About me",
-            f'<div class="about-grid">{"".join(about_parts)}</div>')
+            f'<div class="about-grid about-no-media"><div class="about-copy">{about_copy}</div></div>')
     stats_band = _stats_band(p)
 
     groups = p.get("skill_groups") or {}
@@ -839,7 +798,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             '<div class="skill-tools"><label class="sr-only" for="skillSearch">Filter skills</label>'
             '<input id="skillSearch" type="search" placeholder="Filter skills…" autocomplete="off">'
             '<span class="muted" id="skillCount" aria-live="polite"></span></div>'
-            + _skill_tiles(p) + _charts(p, groups) + f'<div class="grid" id="skillGrid">{cards}</div>')
+            + _charts(p, groups) + f'<div class="grid" id="skillGrid">{cards}</div>')
 
     if p.get("experience"):
         items = ""
@@ -897,7 +856,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
                          f'<small>{escape(tech or "Featured project")}</small></div>')
             tech_chips = ""
             if tech:
-                parts = [x.strip() for x in re.split(r"[,/]", tech) if x.strip()][:8]
+                parts = _normalize_skills({"skills": [x.strip() for x in re.split(r"[,/]", tech) if x.strip()]})["skills"][:8]
                 tech_chips = '<div class="chips tech-chips">' + "".join(
                     f'<span class="chip small-chip">{_tech_badge(x, "tech-badge chip-badge")}{escape(x)}</span>' for x in parts) + "</div>"
             proj_btns = ""
@@ -932,8 +891,9 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             cards = ""
             for e in p[key]:
                 t, sub, det = _entry(e)
-                _ei = "cap" if key == "education" else "award"
-                cards += (f'<div class="card"><h3>{_icon(_ei, "ic card-ic")} {_linkify(t)}</h3>'
+                _ei = "cap" if key == "education" else "trophy"
+                _cls = "card" if key == "education" else "card achievement-card"
+                cards += (f'<div class="{_cls}"><h3>{_icon(_ei, "ic card-ic trophy-ic")} {_linkify(t)}</h3>'
                           + (f'<p class="sub">{_linkify(sub)}</p>' if sub else "")
                           + _details(det) + "</div>")
             add(sid, label, label, title, f'<div class="grid">{cards}</div>')
@@ -965,50 +925,59 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
         seen_label.add(label)
         _btn_icon = _brand_icon("github", "ic btn-ic brand-ic") if label == "GitHub" else _brand_icon("linkedin", "ic btn-ic brand-ic") if label == "LinkedIn" else _icon("link", "ic btn-ic")
         contact.append(f'<a class="btn ghost" href="{escape(u)}" target="_blank" rel="noopener noreferrer">{_btn_icon}{label} &#8599;</a>')
-    # Contact as clean card rows — only fields actually present in the resume.
-    rows = []
+    # Contact: icons only — a clean social-links bar. Every icon is a real
+    # clickable link (or the copy-email button) with aria-label + tooltip;
+    # no visible URL/label text, nothing rendered for absent fields.
+    icons = []
     if _email_ok:
-        rows.append(_contact_item(
-            _icon("mail", "ic cr-ic"), "Email",
-            f'<a class="cr-value" href="mailto:{escape(p["email"])}">{escape(p["email"])}</a>',
-            f'<button class="btn ghost small copy-email" type="button" id="copyEmail" data-email="{escape(p["email"])}" aria-label="Copy email address">Copy email</button>'
-            '<span class="copy-status sr-only" id="copyEmailStatus" role="status" aria-live="polite"></span>'))
+        icons.append(
+            f'<a class="contact-icon" href="mailto:{escape(p["email"])}" '
+            f'aria-label="Email {escape(p["email"])}" title="Email">'
+            f'{_icon("mail", "ic contact-ic")}</a>')
+        icons.append(
+            f'<button class="contact-icon copy-email" type="button" id="copyEmail" '
+            f'data-email="{escape(p["email"])}" aria-label="Copy email address" '
+            f'title="Copy email">{_icon("copy", "ic contact-ic")}</button>'
+            '<span class="copy-status sr-only" id="copyEmailStatus" role="status" aria-live="polite"></span>')
     if p.get("phone") and len(re.sub(r"\D", "", str(p["phone"]))) >= 7:
         tel = re.sub(r"[^+0-9]", "", str(p["phone"]))
-        rows.append(_contact_item(
-            _icon("phone", "ic cr-ic"), "Phone",
-            f'<a class="cr-value" href="tel:{escape(tel)}">{escape(p["phone"])}</a>'))
-    if p.get("location"):
-        rows.append(_contact_item(
-            _icon("pin", "ic cr-ic"), "Location",
-            f'<span class="cr-value">{escape(p["location"])}</span>'))
+        icons.append(
+            f'<a class="contact-icon" href="tel:{escape(tel)}" '
+            f'aria-label="Call {escape(p["phone"])}" title="Phone">'
+            f'{_icon("phone", "ic contact-ic")}</a>')
+    _seen_icon = set()
     for link in p.get("links", []):
         u = _safe_url(link)
         if not u or "drive.google" in u:
             continue
         if "linkedin.com" in u:
-            label, action = "LinkedIn", "Connect"
+            label, icon_html = "LinkedIn", _brand_icon("linkedin", "ic contact-ic brand-ic")
         elif "github.com" in u:
             if len([x for x in u.split("/") if x]) > 3:
-                continue
-            label, action = "GitHub", "GitHub"
+                continue  # repo link, belongs on the project card
+            label, icon_html = "GitHub", _brand_icon("github", "ic contact-ic brand-ic")
         elif "leetcode.com" in u:
-            label, action = "LeetCode", "View profile"
+            label, icon_html = "LeetCode", _icon("code", "ic contact-ic")
         else:
-            label, action = "Portfolio / Link", "Open"
-        if any(f'cr-label">{label}</span>' in r for r in rows):
+            label, icon_html = "Portfolio / Link", _icon("globe", "ic contact-ic")
+        if label in _seen_icon:
             continue
-        _row_icon = _brand_icon("github", "ic cr-ic brand-ic") if label == "GitHub" else _brand_icon("linkedin", "ic cr-ic brand-ic") if label == "LinkedIn" else _icon("link", "ic cr-ic")
-        _display = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
-        rows.append(_contact_item(
-            _row_icon, label,
-            f'<a class="cr-value" href="{escape(u)}" target="_blank" rel="noopener noreferrer" aria-label="Open {escape(label)} profile">{escape(action)} &middot; {escape(_display)} &#8599;</a>'))
-    if rows:
+        _seen_icon.add(label)
+        icons.append(
+            f'<a class="contact-icon" href="{escape(u)}" target="_blank" '
+            f'rel="noopener noreferrer" aria-label="Open {escape(label)} profile" '
+            f'title="{escape(label)}">{icon_html}</a>')
+    if p.get("location"):
+        icons.append(
+            f'<span class="contact-icon contact-static" role="img" '
+            f'aria-label="Location: {escape(p["location"])}" '
+            f'title="{escape(p["location"])}">{_icon("pin", "ic contact-ic")}</span>')
+    if icons:
         _avatar_small = f'<span class="avatar-sm initials-sm" aria-hidden="true">{escape(_initials_early)}</span>'
         _contact_head = (f'<div class="contact-head">{_avatar_small}<div><b>{escape(name)}</b>'
                          + (f'<span>{escape(headline)}</span>' if headline else "") + "</div></div>")
         contact_inner = ('<div class="card contact-card">' + _contact_head
-                         + '<div class="contact-rows">' + "".join(rows) + "</div></div>")
+                         + '<div class="contact-icons">' + "".join(icons) + "</div></div>")
     else:
         contact_inner = ""
     add("contact", "Contact", "Contact", "Get in touch", contact_inner)
@@ -1024,15 +993,18 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
                       f'<div class="avatar initials" aria-hidden="true">{escape(initials_all)}</div></div>'
                       f'{_floating_badges(p)}</div>')
     nav_html = "".join(f'<a href="#{sid}">{escape(label)}</a>' for sid, label in nav)
-    intro = escape(p["about"]) if p.get("about") else ""
+    _about_txt = " ".join(str(p.get("about") or "").split())
+    if len(_about_txt) > 240:
+        _sent = re.split(r"(?<=[.!?])\s+", _about_txt)
+        intro = escape(" ".join(_sent[:2]) if len(_sent) > 1 else _about_txt[:237].rsplit(" ", 1)[0] + "\u2026")
+    else:
+        intro = escape(_about_txt)
     theme_opts = "".join(
         f'<option value="{k}"{" selected" if k == theme else ""}>{escape(THEME_LABELS[k])}</option>'
         for k in THEMES)
     layout_opts = "".join(
         f'<option value="{k}"{" selected" if k == layout else ""}>{k.title()}</option>' for k in LAYOUTS)
-    marquee_items = "".join(f'<span>{escape(s)}</span>' for s in p.get("skills", [])[:24])
-    marquee = (f'<div class="marquee" aria-hidden="true"><div class="marquee-track">{marquee_items}{marquee_items}</div></div>'
-               if marquee_items else "")
+    marquee = ""  # skills are listed once, in the skills section
     theme_css = "\n".join(
         f'body[data-theme="{k}"]{{--bg:{v[0]};--panel:{v[1]};--text:{v[2]};--muted:{v[3]};--a1:{v[4]};--a2:{v[5]};--a3:{v[6]}}}'
         for k, v in THEMES.items())
@@ -1192,7 +1164,7 @@ html:not(.js) .reveal{{opacity:1;transform:none}}
 .tech-chips{{margin:10px 0 4px}}.small-chip{{padding:4px 11px;font-size:12.5px}}
 .proj-cover{{aspect-ratio:16/10;min-height:0}}
 .proj-cover.img-cover img{{height:100%;aspect-ratio:16/10}}
-.contact-card{{padding:14px 28px}}.contact-card .cta{{margin-top:0}}.contact-rows{{display:grid}}.contact-item{{display:flex;gap:16px;align-items:center;padding:17px 2px;border-top:1px solid var(--line);min-width:0}}.contact-item:first-child{{border-top:0}}.cr-icon{{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--surface,transparent);color:var(--a1)}}.cr-icon .cr-ic{{width:20px;height:20px}}.cr-text{{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}}.cr-label{{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);line-height:1.35}}.cr-value{{display:block;font-weight:700;color:var(--text);text-decoration:none;overflow-wrap:anywhere;line-height:1.45}}a.cr-value:hover{{color:var(--a1);text-decoration:underline;text-underline-offset:3px}}.contact-item .btn{{flex:none;margin-left:auto;white-space:nowrap}}.copy-status{{min-width:0}}@media(max-width:560px){{.contact-item{{align-items:flex-start;gap:12px;padding:15px 0}}.cr-icon{{flex-basis:40px;width:40px;height:40px;border-radius:12px}}.contact-item .btn{{margin-left:0;padding:8px 12px}}}}
+.contact-card{{padding:14px 28px 10px}}
 .chart-note{{font-size:13px;margin:-8px 0 6px}}
 nav .links a.active{{color:var(--a1)}}
 #topBtn{{opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}}
@@ -1553,6 +1525,24 @@ body{{font-feature-settings:'kern' 1,'liga' 1;text-rendering:optimizeLegibility}
 .timeline{{position:relative}}.timeline:before{{content:'';position:absolute;left:19px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--a1),var(--a3),transparent);opacity:.65}}.t-item .dot{{box-shadow:0 0 0 6px color-mix(in srgb,var(--a1) 16%,transparent),0 10px 24px #0005}}
 #progress{{box-shadow:0 0 18px var(--a1)}}
 @media(prefers-reduced-motion:reduce){{.typing-caret{{animation:none}}.tilt{{transition:none}}}}
+/* Nav anchors never hide content: sticky-header offset + reveal safety */
+section[id],header[id],main[id]{{scroll-margin-top:118px}}
+.about-no-media{{grid-template-columns:minmax(0,1fr)}}
+.about-no-media .about-copy{{max-width:72ch}}
+.contact-icons{{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:18px 2px 20px}}
+.contact-icon{{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--a1);cursor:pointer;text-decoration:none;font:inherit;transition:transform .2s,border-color .2s,background .2s}}
+.contact-icon:hover{{transform:translateY(-3px);border-color:var(--a1);background:color-mix(in srgb,var(--a1) 14%,transparent);text-decoration:none}}
+.contact-icon:focus-visible{{outline:3px solid var(--a1);outline-offset:3px}}
+.contact-ic{{width:24px;height:24px}}
+.contact-static{{cursor:default;color:var(--muted)}}
+.contact-static:hover{{transform:none;border-color:var(--line);background:var(--card)}}
+.copy-email.copied{{border-color:var(--a3);color:var(--a3)}}
+.achievement-card{{border-color:color-mix(in srgb,var(--a3) 45%,var(--line))}}
+.achievement-card .trophy-ic{{width:22px;height:22px;color:var(--a3)}}
+.cover-v1{{filter:hue-rotate(16deg)}}.cover-v2{{filter:hue-rotate(-16deg)}}
+.cover-v3{{filter:hue-rotate(32deg) saturate(1.2)}}
+@media(max-width:560px){{.contact-icon{{width:48px;height:48px}}.contact-ic{{width:22px;height:22px}}section[id],header[id],main[id]{{scroll-margin-top:132px}}}}
+@media(prefers-reduced-motion:reduce){{.contact-icon{{transition:none}}.contact-icon:hover{{transform:none}}}}
 </style></head>
 <body data-theme="{theme}" data-layout="{layout}"><a class="skip" href="#main">Skip to content</a><div id="progress"></div>
 <nav><a class="logo" href="#top">{escape(first)}<b>.dev</b></a>
@@ -1564,7 +1554,7 @@ body{{font-feature-settings:'kern' 1,'liga' 1;text-rendering:optimizeLegibility}
 <header class="hero" id="top">{hero_motifs}<div class="hero-grid"><div><div class="eyebrow hello-chip"><span class="hello-dot" aria-hidden="true"></span>Hello, I&rsquo;m</div>
 <h1>{escape(name)}</h1>{typing_html}
 {f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></div>{photo_html}</div></header>
-{marquee}<main id="main">{''.join(sections)}</main>
+{marquee}<main id="main" tabindex="-1">{''.join(sections)}</main>
 {stats_band}
 <div class="cta-band"><div><h2>Let&rsquo;s build something great together.</h2><p>{escape(headline + " — " if headline else "")}{escape(name)}</p></div>{'<a class="btn cta-band-btn" href="#contact">Get in touch</a>' if contact_inner else ''}</div>
 <button id="topBtn" type="button" aria-label="Back to top">↑</button><footer>Generated from a resume with Resume &rarr; Portfolio</footer>
@@ -1580,12 +1570,14 @@ mode.onclick=function(){{b.classList.toggle('light');label()}};
 var reveals=document.querySelectorAll('.reveal');
 function showReveal(el){{el.classList.add('in')}}
 if('IntersectionObserver' in window){{
- var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting){{showReveal(e.target);io.unobserve(e.target)}}}})}},{{threshold:0,rootMargin:'0px 0px -6% 0px'}});
+ var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting){{showReveal(e.target);io.unobserve(e.target)}}}})}},{{threshold:0,rootMargin:'0px 0px 18% 0px'}});
  reveals.forEach(function(el){{io.observe(el)}});
 }}else{{reveals.forEach(showReveal)}}
 /* Fallback: content must never stay hidden if IO never fires (e.g. inside a
    preview iframe). Anything in/near the viewport is revealed after 1.2s. */
 setTimeout(function(){{reveals.forEach(function(el){{var r=el.getBoundingClientRect();if(r.top<innerHeight*1.15)showReveal(el)}})}},1200);
+document.querySelectorAll('a[href^="#"]').forEach(function(a){{a.addEventListener('click',function(ev){{var id=a.getAttribute('href').slice(1);var target=id?document.getElementById(id):null;if(!target)return;ev.preventDefault();target.classList.add('in');var navLinks=document.getElementById('navLinks');if(navLinks)navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');target.scrollIntoView({{behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}});try{{history.replaceState(null,'','#'+id)}}catch(e){{}}if(id==='main')target.focus({{preventScroll:true}});}})}});
+if(location.hash){{var _t=document.getElementById(location.hash.slice(1));if(_t)_t.classList.add('in')}}
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var counted=new WeakSet();function runCount(el){{if(counted.has(el))return;counted.add(el);var end=parseInt(el.dataset.count,10);if(!isFinite(end)||reduced){{el.textContent=end;return}}var start=null;function tick(ts){{if(!start)start=ts;var q=Math.min((ts-start)/900,1);el.textContent=Math.round(end*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(tick)}}requestAnimationFrame(tick)}}
 if('IntersectionObserver' in window){{var cio=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting){{runCount(e.target);cio.unobserve(e.target)}}}})}},{{threshold:.4}});document.querySelectorAll('[data-count]').forEach(function(el){{cio.observe(el)}})}}else document.querySelectorAll('[data-count]').forEach(runCount);
@@ -1598,8 +1590,8 @@ var spy=('IntersectionObserver' in window)?new IntersectionObserver(function(es)
 if('IntersectionObserver' in window)document.querySelectorAll('main section[id]').forEach(function(el){{spy.observe(el)}});
 var ce=document.getElementById('copyEmail');
 if(ce)ce.onclick=function(){{var st=document.getElementById('copyEmailStatus');
- var done=function(){{ce.textContent='Copied!';if(st)st.textContent='Email address copied';setTimeout(function(){{ce.textContent='Copy email';if(st)st.textContent=''}},1800)}};
- var fail=function(){{ce.textContent='Copy failed';if(st)st.textContent='Copy failed. Email address is '+ce.dataset.email;setTimeout(function(){{ce.textContent='Copy email'}},2200)}};
+ var done=function(){{ce.classList.add('copied');ce.setAttribute('title','Copied!');if(st)st.textContent='Email address copied';setTimeout(function(){{ce.classList.remove('copied');ce.setAttribute('title','Copy email');if(st)st.textContent=''}},1800)}};
+ var fail=function(){{ce.setAttribute('title','Copy failed');if(st)st.textContent='Copy failed. Email address is '+ce.dataset.email;setTimeout(function(){{ce.setAttribute('title','Copy email')}},2200)}};
  var fallback=function(){{try{{var ta=document.createElement('textarea');ta.value=ce.dataset.email;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();if(ok)done();else fail()}}catch(e){{fail()}}}};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ce.dataset.email).then(done).catch(fallback);
  else fallback();}};

@@ -71,12 +71,11 @@ class FloatingBadges(unittest.TestCase):
 
 
 class AboutCard(unittest.TestCase):
-    def test_illustration_card_and_truthful_feature_rows(self):
+    def test_no_empty_about_media_space(self):
         html = render_portfolio(PROFILE, theme="deep-purple-lavender")
-        self.assertIn('class="about-grid"', html)
-        self.assertIn('class="about-media about-media-illo"', html)
-        self.assertIn('class="about-illo"', html)
-        self.assertIn('<span class="img-kind illo">Illustration</span>', html)
+        self.assertIn('class="about-grid about-no-media"', html)
+        body = html.split("</style>")[1]
+        self.assertNotIn('about-media', body)  # no empty illustration space
         self.assertNotIn('class="about-photo"', html)
         # Counts are not repeated in About; they live once in stats band.
         self.assertNotIn('class="about-feature"', html)
@@ -84,15 +83,15 @@ class AboutCard(unittest.TestCase):
     def test_uploaded_photo_shown_in_about_card(self):
         uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=="
         html = render_portfolio({**PROFILE, "photo": uri})
-        # One bigger hero photo only; About keeps labelled illustration.
+        # One bigger hero photo only; About has no media placeholder.
         self.assertEqual(html.count(uri), 1)
         self.assertIn(f'<img class="avatar" src="{uri}"', html)
-        self.assertIn('class="about-media about-media-illo"', html)
+        self.assertNotIn('about-media', html.split("</style>")[1])
         # Invalid photo data never reaches the about card (or anywhere).
         evil = render_portfolio({**PROFILE,
                                  "photo": 'data:image/png" onerror="x'})
         self.assertNotIn("onerror", evil)
-        self.assertIn('class="about-media about-media-illo"', evil)
+        self.assertNotIn('about-media', evil.split("</style>")[1])
 
     def test_feature_text_escaped_and_singular_labels(self):
         p = {**PROFILE, "skills": ["Python"], "skill_groups": {},
@@ -153,7 +152,7 @@ class LavenderRichness(unittest.TestCase):
         for theme in THEMES:
             h = render_portfolio(PROFILE, theme=theme)
             self.assertIn('<div class="floating-badges"', h, theme)
-            self.assertIn('class="about-grid"', h, theme)
+            self.assertIn('class="about-grid about-no-media"', h, theme)
             self.assertIn('<div class="stats-band"', h, theme)
 
     def test_float_animation_reduced_motion_and_responsive(self):

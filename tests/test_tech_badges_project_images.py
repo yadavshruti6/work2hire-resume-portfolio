@@ -99,11 +99,12 @@ class TechBadges(unittest.TestCase):
         self.assertNotIn("<script>alert", evil)
         self.assertIn("&lt;script&gt;", evil)
 
-    def test_badges_in_tiles_chips_and_covers_offline(self):
+    def test_badges_in_chips_and_covers_offline(self):
         html = render_portfolio(PROFILE)
-        # Skill tiles (large), category chips + project tech chips (small),
-        # and project cover icons all carry tech badges now.
-        self.assertIn('class="tech-badge tile-badge tile-ic" data-tech="react"', html)
+        # Skills are listed once (category chips); project tech chips and
+        # cover icons carry tech badges too. No duplicate tile list.
+        self.assertNotIn('class="skill-tile"', html)
+        self.assertIn('class="tech-badge chip-badge" data-tech="react"', html)
         self.assertIn('class="tech-badge chip-badge" data-tech="nextjs"', html)
         self.assertIn('class="tech-badge cover-badge-icon" data-tech="mongodb"', html)
         self.assertIn('class="tech-badge cover-badge-icon" data-tech="aws"', html)

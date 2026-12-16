@@ -250,7 +250,8 @@ for _n in [0, 1, 2, 5, 17, 18, 19, 24, 25, 40]:
     def _fn(s, n=_n):
         skills = [f"Skill{i}" for i in range(n)]
         h = render_portfolio({"name": "Skill Person", "skills": skills})
-        s.assertEqual(h.count('class="skill-tile"'), min(n, 18))
+        s.assertEqual(h.count('class="chip"'), n)  # each skill listed once
+        s.assertNotIn('class="skill-tile"', h)
         if n:
             s.assertIn('id="skills"', h)
         else:
@@ -407,7 +408,7 @@ _LINKS = [
 for _i, (_link, _label) in enumerate(_LINKS):
     def _fn(s, link=_link, label=_label):
         h = render_portfolio({"name": "Link Person", "links": [link]})
-        labels = re.findall(r'cr-label">([^<]+)</span>', h)
+        labels = re.findall(r'class="contact-icon"[^>]*title="([^"]+)"', h)
         if label:
             s.assertIn(label, labels)
         else:
@@ -1513,7 +1514,7 @@ _LINK_POOL = ["github.com/kabir", "linkedin.com/in/kabir",
 for _i, _pair in enumerate(itertools.combinations(_LINK_POOL, 2)):
     def _fn(s, pair=_pair):
         h = render_portfolio({"name": "Pair Person", "links": list(pair)})
-        labels = re.findall(r'cr-label">([^<]+)</span>', h)
+        labels = re.findall(r'class="contact-icon"[^>]*title="([^"]+)"', h)
         s.assertEqual(len(labels), len(set(labels)))  # one row per label
         s.assertGreaterEqual(len(labels), 1)
     _case(ChartsStatsQA, f"link_pair_{_i:02d}", _fn)

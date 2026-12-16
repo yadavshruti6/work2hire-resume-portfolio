@@ -422,4 +422,4 @@ class ContactIconRegressionQA(unittest.TestCase):
         self.assertNotIn("{_ICON", h)
         for label in ("Email", "Phone", "Location"):
             self.assertIn(label, h)
-        self.assertIn('class="ic cr-ic"', h)  # real inline SVG icons rendered
+        self.assertIn('class="ic contact-ic"', h)  # real inline SVG icons rendered

@@ -189,7 +189,7 @@ class PreviewStudioModal(unittest.TestCase):
     def test_reveal_never_stays_hidden(self):
         # generated portfolio: IO threshold 0 (tall sections), IO guard,
         # timeout fallback, no-JS visible
-        self.assertIn("{threshold:0,rootMargin:'0px 0px -6% 0px'}", self.html)
+        self.assertIn("{threshold:0,rootMargin:'0px 0px 18% 0px'}", self.html)
         self.assertIn("'IntersectionObserver' in window", self.html)
         self.assertIn("reveals.forEach(function(el)", self.html)
         self.assertIn("html:not(.js) .reveal{opacity:1", self.html)
@@ -238,21 +238,21 @@ class PreviewStudioModal(unittest.TestCase):
         for cat in ("Minimal", "Professional", "Creative", "Developer", "Dark"):
             self.assertIn(f'"{cat}"', self.index)
 
-    def test_contact_card_rows_only_present_fields(self):
+    def test_contact_icons_only_present_fields(self):
         p = parse_resume_text(BASE)
         p["phone"] = "+91 9876543210"
         p["links"] = ["https://linkedin.com/in/jane", "https://github.com/jane"]
         h = render_portfolio(p)
-        for marker in ('Email<', 'Phone<',
-                       'LinkedIn<', "Connect", 'GitHub<',
-                       "GitHub", 'href="tel:+919876543210"'):
+        for marker in ('title="Email"', 'title="Phone"',
+                       'title="LinkedIn"', 'title="GitHub"',
+                       'class="contact-icons"', 'href="tel:+919876543210"'):
             self.assertIn(marker, h, marker)
         self.assertEqual(h.count('id="copyEmail"'), 1)
         # absent fields are omitted, never invented
         bare = render_portfolio(parse_resume_text(BASE))
-        self.assertNotIn('Phone<', bare)
-        self.assertNotIn('cr-label">Location<', bare)
-        self.assertNotIn('LinkedIn<', bare)
+        self.assertNotIn('title="Phone"', bare)
+        self.assertNotIn('aria-label="Location:', bare)
+        self.assertNotIn('title="LinkedIn"', bare)
 
 
 class TestPortfolioStudioRebrand(unittest.TestCase):
