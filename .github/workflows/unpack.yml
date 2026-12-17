@@ -42,3 +42,5 @@ jobs:
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Fix README theme order [skip unpack]"
           git push
+
+# retrigger
