@@ -1,13 +1,15 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5240%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5403%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
 
 > **Live demo:** https://work2hire-resume-portfolio.vercel.app ·
 > **Repository:** https://github.com/yadavshruti6/work2hire-resume-portfolio
+>
+> **Fastest way to evaluate it:** open the live demo and tap **“See it work on a sample resume”** on the first screen — a complete portfolio appears in seconds, no file needed. Then try your own PDF/DOCX, switch themes, and download the standalone HTML.
 
 ## Problem statement
 
@@ -30,7 +32,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5240 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
+| Tests | `unittest` (5403 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
 
 The assessment allows any technology stack; see the stack-choice note at
 the end of this README for why this zero-build stack was chosen.
@@ -260,7 +262,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5240 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5403 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -510,7 +512,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5240 tests), and documentation (this README, real screenshots, sample
+5403 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)

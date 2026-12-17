@@ -35,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
             path = os.path.join(os.path.dirname(__file__), "sample", "sample-resume.pdf")
             with open(path, "rb") as fh:
                 self._send(200, fh.read(), "application/pdf")
-        elif path in ("/health", "/api/health"):
+        elif path in ("/health", "/api/health", "/api/generate", "/api/generate-portfolio"):  # GET = warm-up ping, same as Vercel
             self._send(200, json.dumps({"status": "ok"}, separators=(",", ":")), "application/json")
         elif path.startswith("/api/"):
             self._send(404, json.dumps({"error": "Not found"}, separators=(",", ":")), "application/json")

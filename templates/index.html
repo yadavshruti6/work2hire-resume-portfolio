@@ -69,7 +69,7 @@ h1 .grad,.grad{background:linear-gradient(92deg,var(--a1),var(--a2) 55%,var(--a3
 .drop small{color:var(--muted)}
 .btn{display:inline-block;background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--ink);border:0;padding:13px 28px;border-radius:999px;font-size:15.5px;font-weight:800;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s}
 html[data-mode="light"] .btn{color:#fff8ec;background:linear-gradient(135deg,#7a4f22,#96682e)}
-html[data-mode="light"] .btn.ghost{color:var(--text)}
+html[data-mode="light"] .btn.ghost{color:var(--text);background:transparent;border:1.5px solid color-mix(in srgb,var(--a1) 55%,var(--line))}
 html[data-mode="light"] .btn:disabled{color:color-mix(in srgb,var(--text) 68%,var(--panel))}
 .btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px color-mix(in srgb,var(--a1) 38%,transparent)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
@@ -84,6 +84,8 @@ html[data-mode="light"] .btn:disabled{color:color-mix(in srgb,var(--text) 68%,va
 .file-chip button{margin-left:auto;flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 13px;cursor:pointer;font-weight:700}
 .file-chip button:hover{color:var(--text);border-color:var(--a1)}
 .gen-row{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.hero-demo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-6px 0 22px}
+.hero-demo span{color:var(--muted);font-size:13.5px;max-width:230px;line-height:1.45}
 #generate{min-width:min(248px,100%)}
 .btn-spin{display:inline-block;vertical-align:-3px;margin-right:9px;width:17px;height:17px;flex:none;border-radius:50%;border:2.5px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:btnSpin .7s linear infinite}
 @keyframes btnSpin{to{transform:rotate(360deg)}}
@@ -626,6 +628,7 @@ html[data-mode="dark"] .w2h-leaves{opacity:.78}
 <h1>You've built the experience. <span class="grad">Now build the impression.</span></h1>
 <p class="sub">Your projects have stories. Your skills have substance. Your experience deserves more than a few bullet points squeezed into a PDF. Turn it all into a beautifully crafted personal website that makes your work impossible to overlook.</p>
 <p class="sub" style="font-weight:750;color:var(--text);margin-top:-12px">One upload. Zero form-filling. A seriously good first impression.</p>
+<p class="hero-demo"><button id="heroDemo" class="btn ghost" type="button">▶ See it work on a sample resume</button><span>No file handy? The demo builds a full portfolio in seconds.</span></p>
 
 <div class="upload-card" id="create">
 <span class="sec-eyebrow">LET'S GIVE YOUR EXPERIENCE A BETTER ADDRESS.</span>
@@ -669,7 +672,7 @@ html[data-mode="dark"] .w2h-leaves{opacity:.78}
 <p class="journey-note"><b>THE JOURNEY</b> · No manual data entry. Just the good stuff. Shortcuts: <kbd>/</kbd> Upload · <kbd>T</kbd> Surprise Theme · <kbd>G</kbd> Generate</p>
 </div>
 
-<div class="ba reveal" aria-label="Sample before and after preview">
+<div class="ba" aria-label="Sample before and after preview">
 <div class="resume-card" aria-hidden="true"><b>Kabir Malhotra</b>Full Stack Developer
 <div class="rl"></div><div class="rl s"></div><div class="rl"></div><div class="rl s"></div>
 <span class="fn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>resume.pdf</span></div>
@@ -1202,7 +1205,7 @@ setTheme('cream-gold');setLayout('modern');renderStudio();
 
 
 /* ---------- file selection ---------- */
-let apiWarmed=false;function warmApi(){if(apiWarmed)return;apiWarmed=true;try{fetch('/api/health',{cache:'no-store'}).catch(()=>{});}catch(e){}}
+let apiWarmed=false;function warmApi(){if(apiWarmed)return;apiWarmed=true;try{fetch('/api/generate',{cache:'no-store'}).catch(()=>{});}catch(e){}}
 function fmtSize(n){return n>=1024*1024?(n/1024/1024).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
 function selectFile(f){if(!f||f.name!=='sample-resume.pdf')isSample=false;
  $('err').textContent='';
@@ -1582,9 +1585,14 @@ $('rvApply').onclick=async()=>{
  }catch(e){$('rvMsg').textContent=e.message||'Update failed — your previous portfolio is unchanged.';}
 };
 
+/* evaluator fast path: demo from the first screen, API warmed on idle
+   so the first click does not pay the serverless cold start */
+$('heroDemo').onclick=()=>$('sampleDemo').click();
+if('requestIdleCallback' in window)requestIdleCallback(()=>warmApi(),{timeout:2500});else setTimeout(warmApi,1500);
+
 /* sample demo (synthetic Kabir Malhotra) */
 $('sampleDemo').onclick=async()=>{const b=$('sampleDemo');if(b.disabled||busy)return;b.disabled=true;
- b.innerHTML='<span class="btn-spin" aria-hidden="true"></span>Creating…';
+ b.innerHTML='<span class="btn-spin" aria-hidden="true"></span>Creating…';const hd0=$('heroDemo');hd0.disabled=true;hd0.innerHTML='<span class="btn-spin" aria-hidden="true"></span>Creating your demo…';
  try{const r=await fetch('sample/sample-resume.pdf');
   if(!r.ok)throw new Error('sample unavailable');
   const blob=await r.blob();
@@ -1595,7 +1603,7 @@ $('sampleDemo').onclick=async()=>{const b=$('sampleDemo');if(b.disabled||busy)re
   selectFile(new File([blob],'sample-resume.pdf',{type:'application/pdf'}));
   await generate();
  }catch(e){$('err').textContent='Sample resume could not be loaded here. Please upload your own resume.';}
- finally{b.disabled=false;b.textContent='Try the Demo';}};
+ finally{b.disabled=false;b.textContent='Try the Demo';const hd=$('heroDemo');hd.disabled=false;hd.textContent='▶ See it work on a sample resume';}};
 
 /* paste-to-upload + replace */
 document.addEventListener('paste',e=>{

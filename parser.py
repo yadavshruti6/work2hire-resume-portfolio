@@ -10,14 +10,14 @@ import re
 import unicodedata
 
 SECTION_ALIASES = {
-    "about": ["summary", "profile", "about", "objective", "professional summary", "about me", "career objective", "profile summary"],
-    "education": ["education", "academic background", "qualifications", "academic qualifications", "education and certifications"],
+    "about": ["summary", "profile", "about", "objective", "professional summary", "about me", "career objective", "profile summary", "professional profile", "summary of qualifications", "qualifications summary", "experience summary", "career summary", "personal statement", "introduction"],
+    "education": ["education", "academic background", "qualifications", "academic qualifications", "education and certifications", "education and training", "academic history", "educational background", "education and achievements"],
     "experience": ["experience", "work experience", "internships", "internship experience",
-                   "employment", "professional experience", "work history", "employment history", "internship", "experience and internships"],
-    "skills": ["skills", "technical skills", "technologies", "core competencies", "tech stack", "technical expertise", "core skills", "skill set", "tools and technologies"],
-    "projects": ["projects", "personal projects", "featured projects", "academic projects", "key projects", "selected work"],
+                   "employment", "professional experience", "work history", "employment history", "internship", "experience and internships", "relevant experience", "career history", "professional journey", "work experience and projects", "internships and projects", "experience and projects"],
+    "skills": ["skills", "technical skills", "technologies", "core competencies", "tech stack", "technical expertise", "core skills", "skill set", "tools and technologies", "technical proficiency", "areas of expertise", "key skills", "software skills", "programming skills", "skills and tools", "technical stack", "core technical skills", "development tools", "languages and frameworks", "frameworks", "databases", "tools"],
+    "projects": ["projects", "personal projects", "featured projects", "academic projects", "key projects", "selected work", "project experience", "my projects", "selected projects", "project work"],
     "certifications": ["certifications", "achievements", "certifications and achievements",
-                       "awards", "accomplishments", "honors", "certifications and awards", "achievements and awards"],
+                       "awards", "accomplishments", "honors", "certifications and awards", "achievements and awards", "certifications and licenses", "honors and awards", "honours and awards", "awards and achievements"],
 }
 # Real resume headings that are not portfolio sections. Without this list
 # their lines leak into whatever section came before them: "Languages /
@@ -59,6 +59,17 @@ def clean(line):
     return line.strip(" \t" + BULLETS).strip()
 
 
+def _despace(line):
+    # Letter-spaced templates (Canva and friends) extract as
+    # "S K I L L S" / "A S H A  R A O": single letters separated by
+    # spaces, words by wider gaps. Without this the whole resume
+    # lost its sections and "Python, React" became the location.
+    toks = line.split()
+    if len(toks) < 4 or sum(len(t) == 1 and t.isalpha() for t in toks) < len(toks) * 0.7:
+        return line
+    return " ".join(c.replace(" ", "") for c in re.split(r"\s{2,}", line.strip()) if c.strip())
+
+
 def _heading_key(line):
     key = re.sub(r"[^a-z ]", "", line.strip().lower().replace("&", " and ")).strip()
     return re.sub(r"\s+", " ", key)
@@ -80,7 +91,9 @@ def split_sections(text):
         if not stripped:
             continue
         is_bullet = stripped[0] in BULLETS or not stripped[0].isalnum()
-        line = clean(raw)
+        line = _despace(clean(raw))
+        if re.fullmatch(r"(?:page\s+)?\d{1,3}\s*(?:of|/)\s*\d{1,3}|page\s+\d{1,3}|[-–—]\s*\d{1,3}\s*[-–—]", line, re.I):
+            continue  # "Page 1 of 2" footers became skills and project cards
         if not line or line.lower().startswith(("http://", "https://", "www.")) or URL.fullmatch(line):
             continue  # annotation URLs: links are extracted separately
         head = _heading(line)
@@ -165,6 +178,9 @@ def group_entries(items, kind):
             continue
         if kind == "education":
             is_detail = bool(re.search(r"cgpa|gpa|class (x|xi|xii|\d)|%|b\.?tech|m\.?tech|bachelor|master|degree|diploma|senior secondary", line, re.I))
+            if cur is None and re.fullmatch(r"(?:cgpa|gpa|percentage|score|grade)\b[^,]{0,24}", line, re.I):
+                pending_date = line  # score above the school is not the school
+                continue
             if cur and is_detail:
                 cur["details"].append(line)
             elif cur and not cur["details"] and not cur["subtitle"] and len(line) < 90:
@@ -199,6 +215,12 @@ def group_entries(items, kind):
 
 def _skill_value(v):
     v = re.sub(r"[★☆*]+", "", v).strip()
+    # "Python (Advanced)", "React - Intermediate", "SQL 4/5", "Docker 80%"
+    # are one skill each; keeping the level also defeated dedupe, so
+    # Python appeared twice. Only known level words are stripped.
+    v = re.sub(r"\s*\((?:advanced|intermediate|beginner|proficient|expert|basic|fluent|native|working knowledge)\)\s*$", "", v, flags=re.I)
+    v = re.sub(r"\s*[-–—:]\s*(?:advanced|intermediate|beginner|proficient|expert|basic|fluent|native)\s*$", "", v, flags=re.I)
+    v = re.sub(r"\s+(?:\d(?:\.\d)?\s*/\s*\d|\d{1,3}%)\s*$", "", v).strip()
     v = v.rstrip(".")  # "Vue.js." at the end of a line is Vue.js
     # A leading dot is punctuation everywhere except ".NET", which a
     # plain strip(" .") used to turn into "NET".
@@ -395,13 +417,27 @@ def parse_resume_text(text):
             seg = seg.strip(" \t,-")
             if (re.fullmatch(r"[^\W\d_][\w .'-]{1,30},\s*[^\W\d_][\w .'-]{1,30}(?:\s+\d{3,6})?", seg, re.UNICODE) and seg[0].isupper()
                     and not _NOT_PLACE.search(seg) and not EMAIL.search(seg)
-                    and len(seg.split()) <= 6 and seg != name):
+                    and len(seg.split()) <= 6 and seg != name
+                    and not any(x.strip().lower() in {k.lower() for k in KNOWN_SKILLS}
+                                for x in seg.split(","))):
                 location = re.sub(r"\s+", " ", seg)
                 break
         if location:
             break
     skills, skill_groups = parse_skills(sections["skills"], text)
-    about = re.sub(r"\s+", " ", " ".join(l for _b, l in sections["about"])).strip()[:1100]
+    about = re.sub(r"\s+", " ", " ".join(l for _b, l in sections["about"])).strip()
+    if not about:
+        # Many resumes put the intro paragraph straight under the
+        # contact strip with no Summary heading at all.
+        for _b, line in preamble:
+            if (len(line) >= 90 and " " in line and not EMAIL.search(line)
+                    and not URL.search(line) and line.count("|") < 2):
+                about = line
+                break
+    if len(about) > 1100:
+        cut = about[:1100]
+        about = (cut[:cut.rfind(". ") + 1] if ". " in cut[700:]
+                 else cut[:cut.rfind(" ")].rstrip(",;:") + "…")
     if not headline:
         headline = "Software Developer" if skills else "Professional Portfolio"
     return {

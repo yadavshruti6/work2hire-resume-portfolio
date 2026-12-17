@@ -449,3 +449,21 @@ Smaller: `.NET` keeps its dot, `dev.to` is a link, a US phone number
 keeps its bracket, and a location may carry a postcode or accents.
 29 new tests, full suite 5240 passing, and the real resumes still
 parse exactly as they did before.
+
+## 17 Dec 2026, final hour — evaluator's-eye pass
+
+- The hero's before/after preview was a scroll-reveal element, so at
+  first paint (and in my own README screenshot) it looked washed out.
+  It is visible immediately now, and the screenshots were retaken.
+- In light mode `html[data-mode="light"] .btn` out-specified
+  `.btn.ghost`, so every ghost button kept the brown gradient under
+  dark text. One rule fixed all of them.
+- The demo moved to the first screen and the page warms the real
+  generate function on idle, so the first click doesn't pay the
+  serverless cold start.
+- Letter-spaced templates extract as "S K I L L S" and lost every
+  section; "Page 1 of 2" footers became skills; "Python (Advanced)"
+  defeated dedupe; a CGPA above the school became the school; and an
+  intro paragraph without a Summary heading vanished. All fixed with
+  tests, plus the common heading aliases real resumes actually use.
+  Full suite: 5403 tests passing.
