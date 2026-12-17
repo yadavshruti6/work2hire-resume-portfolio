@@ -1,0 +1,27 @@
+name: Unpack final build
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: ${{ !contains(github.event.head_commit.message, '[skip unpack]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip over repo root and clean up
+        run: |
+          if [ ! -f work2hire-resume-portfolio.zip ]; then
+            echo "No zip present, nothing to unpack."
+            exit 0
+          fi
+          unzip -o work2hire-resume-portfolio.zip
+          rm -f work2hire-resume-portfolio.zip
+          rm -f .github/workflows/unpack.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Deploy final Work2Hire build: synced botanical background, phone-parser fix, 5211 tests [skip unpack]"
+          git push
