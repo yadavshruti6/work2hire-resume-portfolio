@@ -380,3 +380,14 @@ edges, all fixed with regression tests
 
 Landing screenshots were retaken from the current build in light and
 dark, desktop and mobile. Full suite: 5210 tests.
+
+Shruti then looked at the screenshot and said there were too many leaves
+in one place — spread them across the whole website instead, with some
+rising from below like her third reference. She was right: the top-right
+hero cluster was dense, and the soft wash behind it showed a rectangular
+edge. The wash is gone, the hero is now one vine and one airy frond, and
+small varied touches sit at the edges of every section, alternating
+between vines trailing down from the top and stems, grass and flowers
+rising from the bottom edge. Every touch sits behind the content wrap,
+so text contrast never moves. Overflow re-measured at 320/390/768/1440,
+clean. Full suite: 5211 tests.

@@ -46,7 +46,7 @@ header.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--b
 #menuBtn{display:none}
 /* hero */
 .hero{position:relative;padding:clamp(44px,7vw,88px) 0 clamp(56px,7vw,96px)}
-.hero-decor{position:absolute;right:0;top:6px;width:min(430px,52vw);height:auto;pointer-events:none;opacity:.55;z-index:0}
+.hero-decor{position:absolute;right:0;top:6px;width:min(430px,52vw);height:auto;pointer-events:none;opacity:.55;z-index:0;-webkit-mask-image:linear-gradient(#000 68%,transparent 98%);mask-image:linear-gradient(#000 68%,transparent 98%)}
 .hero-grid{position:relative;z-index:1}
 .ba:before{content:"";position:absolute;right:-14px;top:-64px;width:62%;height:78%;border-radius:999px 999px 34px 34px;background:linear-gradient(170deg,color-mix(in srgb,var(--a1) 26%,transparent),color-mix(in srgb,var(--a3) 14%,transparent));z-index:0}
 .ba .browser{position:relative;z-index:1}
@@ -551,16 +551,15 @@ h1,h2{letter-spacing:-.015em}
 html[data-mode="dark"]{--lf-cream:#8a7150;--lf-pale:#77613f;--lf-tan:#65502f;--lf-brown:#a98a58;--lf-umber:#c7a670;--lf-stem:#9a7f55;--lf-vein:#2a2113;--lf-wash:#3a2d18}
 .w2h-leaves{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .w2h-leaves svg{position:absolute;display:block}
-.lf-hero{right:0;top:0;width:min(660px,52vw);height:auto}
-.lf-cta-r{right:0;top:0;width:min(400px,34vw);height:auto;opacity:.85}
-.lf-cta-l{left:0;bottom:0;width:min(400px,34vw);height:auto;opacity:.85;transform:scaleX(-1)}
+.lf-hero{right:0;top:0;width:min(440px,37vw);height:auto}
+.lf-cta-r{right:0;top:0;width:min(200px,18vw);height:auto;opacity:.8}
 .lf-stem{fill:none;stroke:var(--lf-stem);stroke-width:2.4;stroke-linecap:round;opacity:.7}
 .lf-rib{fill:none;stroke:var(--lf-stem);stroke-width:2.2;stroke-linecap:round;opacity:.5}
 .lf-vein{fill:none;stroke:var(--lf-vein);stroke-width:1.3;opacity:.38}
 .final-cta{position:relative}
 .final-cta>.wrap{position:relative;z-index:1}
 html[data-mode="dark"] .w2h-leaves{opacity:.72}
-@media(max-width:760px){.lf-hero{width:250px;opacity:.5}.lf-cta-r,.lf-cta-l{width:190px;opacity:.45}}
+@media(max-width:760px){.lf-hero{width:200px;opacity:.5}.lf-cta-r{width:120px;opacity:.45}}
 
 :root{--lf-rust:#bd7748;--lf-taupe:#a28c72;--lf-dark:#4a3d31;--lf-petal:#e6d0ab;--lf-petal-in:#cfae7e;--lf-heart:#6b4e2e;--lf-grass:#b39b72}
 html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--lf-petal:#8f7652;--lf-petal-in:#77613f;--lf-heart:#e7c58b;--lf-grass:#8a7150}
@@ -573,6 +572,20 @@ html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--
 .lf-hero-l{left:0;top:0;width:min(300px,24vw);height:auto;opacity:.9}
 .lf-cta-f{left:0;bottom:0;width:min(360px,30vw);height:auto}
 @media(max-width:760px){.lf-hero-l{width:130px;opacity:.45}.lf-cta-f{width:170px;opacity:.5}}
+/* Spread thinly across the page (Shruti, 17 Dec: not many leaves in one
+   place — different touches in different places, some trailing down from
+   the top, some rising from the bottom edge like her third reference).
+   Every touch sits at an edge, behind the wrap, so text contrast never
+   moves. The wash ellipse is gone; its edge showed as a rectangle. */
+section.block{position:relative}
+section.block>.wrap{position:relative;z-index:1}
+.lf-how{right:0;bottom:0;width:min(205px,18vw);height:auto;opacity:.82}
+.lf-themes{left:0;bottom:0;width:min(240px,20vw);height:auto;opacity:.8}
+.lf-example{right:0;top:0;width:min(200px,17vw);height:auto;opacity:.8}
+.lf-features{left:-64px;bottom:0;width:min(225px,19vw);height:auto;opacity:.55}
+.lf-faq{right:0;bottom:0;width:min(185px,16vw);height:auto;opacity:.8}
+@media(max-width:760px){.lf-how,.lf-themes,.lf-example,.lf-features,.lf-faq{width:110px;opacity:.38}}
+
 </style></head><body>
 <svg class="w2h-leaf-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
 <filter id="w2h-wc" x="-12%" y="-12%" width="124%" height="124%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
@@ -610,7 +623,7 @@ html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--
 </div></div></header>
 
 <main id="top">
-<section class="hero"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-hero-l" viewBox="0 0 300 560" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-vine" transform="translate(-6,-14) scale(1.05)"/><use href="#w2h-vine-b" transform="translate(96,-24) scale(.82)" opacity=".8"/></g></svg><svg class="lf-hero" viewBox="0 0 640 560" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><ellipse cx="540" cy="40" rx="240" ry="190" fill="url(#w2h-lg-wash)"/><use href="#w2h-leaf" transform="translate(680,-40) rotate(196) scale(1.4)" fill="url(#w2h-lg-pale)" opacity=".7"/><use href="#w2h-frond-b" transform="translate(690,-30) rotate(216) scale(1.3)" fill="url(#w2h-lg-pale)" opacity=".6"/><use href="#w2h-leaf-b" transform="translate(685,-50) rotate(178) scale(1.25)" fill="url(#w2h-lg-tan)" opacity=".8"/><use href="#w2h-frond" transform="translate(690,-35) rotate(205) scale(1.2)" fill="url(#w2h-lg-umber)" opacity=".88"/><use href="#w2h-sprig" transform="translate(670,-20) rotate(232) scale(1.05)" fill="url(#w2h-lg-tan)" opacity=".7"/><use href="#w2h-vine" transform="translate(655,-15) scale(-1.05,1.05)" opacity=".9"/><use href="#w2h-euc" transform="translate(640,-10) rotate(192) scale(.9)" opacity=".8"/></g></svg></div><svg class="hero-decor" viewBox="0 0 440 460" aria-hidden="true" focusable="false"><path d="M150 460V210a130 130 0 0 1 260 0v250Z" style="fill:var(--a1)" opacity=".16"/><path d="M195 460V228a85 85 0 0 1 170 0v232Z" style="fill:var(--a3)" opacity=".14"/><path d="M84 460c-8-84 20-154 78-202-2 88-26 156-78 202Z" style="fill:var(--a2)" opacity=".34"/><path d="M52 460C12 398 8 326 36 258c42 60 50 130 16 202Z" style="fill:var(--a1)" opacity=".30"/><path d="M118 460c18-70 62-120 124-148-14 74-56 126-124 148Z" style="fill:var(--a3)" opacity=".28"/><path d="M86 452c26-70 52-130 80-178M54 452c-8-64-10-124-4-178" fill="none" style="stroke:var(--a2)" stroke-width="3" opacity=".5"/><path d="M392 64l5 16 16 5-16 5-5 16-5-16-16-5 16-5Z" style="fill:var(--a3)" opacity=".8"/><circle cx="96" cy="120" r="7" style="fill:var(--a3)" opacity=".7"/></svg><div class="wrap hero-grid">
+<section class="hero"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-hero-l" viewBox="0 0 300 560" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-vine" transform="translate(-6,-14) scale(1.05)"/><use href="#w2h-vine-b" transform="translate(96,-24) scale(.82)" opacity=".8"/></g></svg><svg class="lf-hero" viewBox="0 0 440 430" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-frond" transform="translate(470,-30) rotate(203) scale(1.08)" fill="url(#w2h-lg-umber)" opacity=".85"/></g></svg></div><svg class="hero-decor" viewBox="0 0 440 460" aria-hidden="true" focusable="false"><path d="M150 460V210a130 130 0 0 1 260 0v250Z" style="fill:var(--a1)" opacity=".16"/><path d="M195 460V228a85 85 0 0 1 170 0v232Z" style="fill:var(--a3)" opacity=".14"/><path d="M84 460c-8-84 20-154 78-202-2 88-26 156-78 202Z" style="fill:var(--a2)" opacity=".34"/><path d="M52 460C12 398 8 326 36 258c42 60 50 130 16 202Z" style="fill:var(--a1)" opacity=".30"/><path d="M118 460c18-70 62-120 124-148-14 74-56 126-124 148Z" style="fill:var(--a3)" opacity=".28"/><path d="M86 452c26-70 52-130 80-178M54 452c-8-64-10-124-4-178" fill="none" style="stroke:var(--a2)" stroke-width="3" opacity=".5"/><path d="M392 64l5 16 16 5-16 5-5 16-5-16-16-5 16-5Z" style="fill:var(--a3)" opacity=".8"/><circle cx="96" cy="120" r="7" style="fill:var(--a3)" opacity=".7"/></svg><div class="wrap hero-grid">
 <div>
 <span class="eyebrow"><i></i> YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.</span>
 <h1>You've built the experience. <span class="grad">Now build the impression.</span></h1>
@@ -687,7 +700,7 @@ html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--
 </div>
 </div></section>
 
-<section class="block alt" id="how"><div class="wrap">
+<section class="block alt" id="how"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-how" viewBox="0 0 200 300" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-sprig" transform="translate(72,308) rotate(7)" fill="url(#w2h-lg-tan)"/></g></svg></div><div class="wrap">
 <div class="reveal"><span class="sec-eyebrow">THREE STEPS. ZERO NONSENSE.</span>
 <h2>From resume to remarkable.</h2>
 <p class="sec-sub">You've already put in the work. Getting it noticed shouldn't feel like another project.</p></div>
@@ -727,7 +740,7 @@ html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--
 <p><button id="rvApply" class="btn" type="button">Apply corrections</button> <span id="rvMsg" role="status" aria-live="polite"></span></p>
 </details></div></section>
 
-<section class="block" id="themes"><div class="wrap">
+<section class="block" id="themes"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-themes" viewBox="0 0 260 330" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-grass" transform="translate(118,338)"/></g></svg></div><div class="wrap">
 <div class="reveal"><span class="sec-eyebrow">STEP 3 · THE DESIGN STUDIO — GOOD TASTE IS PERSONAL. YOUR PORTFOLIO SHOULD BE TOO.</span>
 <h2>Your work. Your aesthetic. Your rules.</h2>
 <p class="sec-sub">Thirty carefully crafted themes. Four distinct layouts. Light or Dark. From understated elegance to unapologetic developer energy, there's a look for every kind of professional personality. Explore the possibilities. Switch designs instantly. Find the one that feels like you.</p></div>
@@ -774,7 +787,7 @@ html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--
 </div>
 </div></section>
 
-<section class="block" id="example"><div class="wrap">
+<section class="block" id="example"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-example" viewBox="0 0 220 360" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-vine-b" transform="translate(188,-12) scale(-.95,.95)"/></g></svg></div><div class="wrap">
 <span class="sec-eyebrow">STEPS 4–5 · THE FINAL LOOK — THE MOMENT OF TRUTH.</span>
 <h2>Your next introduction, looking considerably better.</h2>
 <p class="sec-sub" style="margin-bottom:0">A complete professional presence, designed around your actual experience. Your introduction, skills, projects, education and work history — all in one beautifully organised place.</p>
@@ -849,7 +862,7 @@ html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--
 
 </div></section>
 
-<section class="block dark-band" id="features"><div class="wrap">
+<section class="block dark-band" id="features"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-features" viewBox="0 0 240 400" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-grass" transform="translate(58,408) scale(.82)" opacity=".75"/><use href="#w2h-flower" transform="translate(128,118) rotate(-5) scale(.92)"/></g></svg></div><div class="wrap">
 <div class="reveal"><span class="sec-eyebrow" style="color:#e7c58b">NOT JUST ANOTHER PRETTY WEBSITE.</span>
 <h2>Serious functionality. Seriously good design.</h2>
 <p class="sec-sub">Everything that makes your portfolio stand out, without making the process unnecessarily complicated.</p></div>
@@ -869,7 +882,7 @@ html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--
 <h3>Real Experience. Zero Fiction.</h3><p>Your resume is the source of truth. No imaginary projects, inflated skills or achievements that never happened.</p></article>
 </div></div></section>
 
-<section class="block alt" id="faq"><div class="wrap">
+<section class="block alt" id="faq"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-faq" viewBox="0 0 190 330" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-euc" transform="translate(82,338) rotate(6)"/></g></svg></div><div class="wrap">
 <div class="reveal"><span class="sec-eyebrow">THE QUESTIONS YOU WERE PROBABLY ABOUT TO ASK.</span>
 <h2>A few things worth knowing.</h2>
 <p class="sec-sub">No mystery. No fine print surprises. Just straight answers.</p></div>
@@ -887,7 +900,7 @@ html[data-mode="dark"]{--lf-rust:#a06a42;--lf-taupe:#7d6a50;--lf-dark:#c2a271;--
 <details class="reveal"><summary>Can I change the theme after generating?</summary>
 <p>Yes — in the preview toolbar here, and inside the downloaded portfolio itself. No re-upload needed.</p></details>
 </div></div></section>
-<section class="block final-cta"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-cta-r" viewBox="0 0 640 560" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><ellipse cx="540" cy="40" rx="240" ry="190" fill="url(#w2h-lg-wash)"/><use href="#w2h-leaf" transform="translate(680,-40) rotate(196) scale(1.4)" fill="url(#w2h-lg-pale)" opacity=".7"/><use href="#w2h-frond-b" transform="translate(690,-30) rotate(216) scale(1.3)" fill="url(#w2h-lg-pale)" opacity=".6"/><use href="#w2h-leaf-b" transform="translate(685,-50) rotate(178) scale(1.25)" fill="url(#w2h-lg-tan)" opacity=".8"/><use href="#w2h-frond" transform="translate(690,-35) rotate(205) scale(1.2)" fill="url(#w2h-lg-umber)" opacity=".88"/><use href="#w2h-sprig" transform="translate(670,-20) rotate(232) scale(1.05)" fill="url(#w2h-lg-tan)" opacity=".7"/><use href="#w2h-vine" transform="translate(655,-15) scale(-1.05,1.05)" opacity=".9"/><use href="#w2h-euc" transform="translate(640,-10) rotate(192) scale(.9)" opacity=".8"/></g></svg><svg class="lf-cta-l" viewBox="0 0 640 560" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><ellipse cx="540" cy="520" rx="240" ry="190" fill="url(#w2h-lg-wash)"/><use href="#w2h-leaf" transform="translate(680,600) rotate(-64) scale(1.4)" fill="url(#w2h-lg-pale)" opacity=".7"/><use href="#w2h-frond-b" transform="translate(690,590) rotate(-84) scale(1.3)" fill="url(#w2h-lg-pale)" opacity=".6"/><use href="#w2h-leaf-b" transform="translate(685,610) rotate(-46) scale(1.25)" fill="url(#w2h-lg-tan)" opacity=".8"/><use href="#w2h-frond" transform="translate(690,595) rotate(-73) scale(1.2)" fill="url(#w2h-lg-umber)" opacity=".88"/><use href="#w2h-sprig" transform="translate(670,580) rotate(-100) scale(1.05)" fill="url(#w2h-lg-tan)" opacity=".7"/></g></svg><svg class="lf-cta-f" viewBox="0 0 360 560" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-grass" transform="translate(70,575) scale(1.1)"/><use href="#w2h-euc" transform="translate(120,585) rotate(6)"/><use href="#w2h-flower" transform="translate(185,255) rotate(-6)"/></g></svg></div><div class="wrap reveal" style="text-align:center;max-width:820px">
+<section class="block final-cta"><div class="w2h-leaves" aria-hidden="true"><svg class="lf-cta-r" viewBox="0 0 220 360" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-vine" transform="translate(200,-14) scale(-.88,.88)" opacity=".9"/></g></svg><svg class="lf-cta-f" viewBox="0 0 360 560" aria-hidden="true" focusable="false"><g filter="url(#w2h-wc)"><use href="#w2h-grass" transform="translate(70,575) scale(1.1)"/><use href="#w2h-euc" transform="translate(120,585) rotate(6)"/><use href="#w2h-flower" transform="translate(185,255) rotate(-6)"/></g></svg></div><div class="wrap reveal" style="text-align:center;max-width:820px">
 <span class="sec-eyebrow">YOUR NEXT MOVE DESERVES A BETTER INTRODUCTION.</span>
 <h2>You've done the work. Now make it impossible to overlook.</h2>
 <p class="sec-sub" style="margin-inline:auto">Your projects are built. Your skills are earned. Your experience is real. Give it the presentation it deserves and create a portfolio that makes the right people want to know more.</p>

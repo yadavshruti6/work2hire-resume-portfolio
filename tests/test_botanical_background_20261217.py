@@ -12,10 +12,27 @@ class LandingLeaves(unittest.TestCase):
     def test_both_copies_identical(self):
         self.assertEqual(INDEX, (ROOT / "templates/index.html").read_text())
 
-    def test_hero_and_cta_layers_present(self):
-        self.assertEqual(INDEX.count('class="w2h-leaves"'), 2)
-        self.assertIn('class="lf-hero-l"', INDEX)
-        self.assertIn('class="block final-cta"', INDEX)
+    def test_spread_across_the_whole_page(self):
+        # Shruti: not many leaves in one place — different touches in
+        # different sections, some trailing down, some rising from below.
+        self.assertEqual(INDEX.count('class="w2h-leaves"'), 7)
+        for cls in ("lf-hero-l", "lf-hero", "lf-how", "lf-themes",
+                    "lf-example", "lf-features", "lf-faq", "lf-cta-r",
+                    "lf-cta-f"):
+            self.assertIn(f'class="{cls}"', INDEX, cls)
+        # rising from the bottom edge, like her third reference
+        for cls in ("lf-how", "lf-themes", "lf-features", "lf-faq"):
+            self.assertRegex(INDEX, rf"\.{cls}\{{[^}}]*bottom:0")
+        # trailing down from the top
+        for cls in ("lf-hero", "lf-example", "lf-cta-r"):
+            self.assertRegex(INDEX, rf"\.{cls}\{{[^}}]*top:0")
+
+    def test_hero_is_one_airy_frond_and_no_wash_rectangle(self):
+        hero = INDEX.split('class="lf-hero"')[1].split("</svg>")[0]
+        self.assertEqual(hero.count("<use"), 1)
+        self.assertIn("#w2h-frond", hero)
+        # the wash ellipse's edge showed as a rectangle; nothing uses it now
+        self.assertNotIn("w2h-lg-wash", INDEX.split("</defs>")[1])
 
     def test_decorative_only(self):
         # clipped, inert, hidden from assistive tech, no motion at all
@@ -41,7 +58,9 @@ class LandingLeaves(unittest.TestCase):
         self.assertIn('html[data-mode="dark"] .w2h-leaves{opacity:.72}', INDEX)
 
     def test_mobile_tones_it_down(self):
-        self.assertIn("@media(max-width:760px){.lf-hero{width:250px;opacity:.5}", INDEX)
+        self.assertIn("@media(max-width:760px){.lf-hero{width:200px;opacity:.5}", INDEX)
+        self.assertIn(".lf-how,.lf-themes,.lf-example,.lf-features,.lf-faq"
+                      "{width:110px;opacity:.38}", INDEX)
 
     def test_generated_portfolio_untouched(self):
         profiles = [
