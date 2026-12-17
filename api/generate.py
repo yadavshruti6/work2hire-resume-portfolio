@@ -122,7 +122,7 @@ def read_resume_upload(content_type, body):
     return fields["resume"]
 
 
-PHOTO_MAX = 1500 * 1024
+PHOTO_MAX = int(1.5 * 1024 * 1024)  # matches the browser check exactly
 
 
 def _photo_data_uri(filename, data):
