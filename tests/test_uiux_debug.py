@@ -134,7 +134,7 @@ if __name__ == "__main__":
 
 class TestClickableUrls(unittest.TestCase):
     RESUME = (
-        "Url Tester\nSoftware Developer\nurl@example.com | +91 95555 79927\n"
+        "Url Tester\nSoftware Developer\nurl@example.com | +91 99999 99999\n"
         "github.com/urltester | linkedin.com/in/url-tester | "
         "www.urltester.dev\n"
         "Summary\nDeveloper building web applications.\n"
@@ -156,7 +156,7 @@ class TestClickableUrls(unittest.TestCase):
         ct, body = multipart(make_pdf([self.RESUME]))
         html = generate(ct, body)["portfolio_html"]  # = downloaded file
         for href in ('href="mailto:url@example.com"',
-                     'href="tel:+919555579927"',
+                     'href="tel:+919999999999"',
                      'href="https://github.com/urltester"',
                      'href="https://linkedin.com/in/url-tester"',
                      'href="https://github.com/urltester/cool-app"',

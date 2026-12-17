@@ -79,7 +79,7 @@ class AutoProjectVisuals(unittest.TestCase):
             self.assertEqual(h.count('class="card proj'), n)
 
     def test_shruti_projects_distinct_dashboard_visuals(self):
-        h = render_portfolio({"name": "Shruti Yadav",
+        h = render_portfolio({"name": "Sample Candidate",
                               "projects": SHRUTI_PROJECTS})
         for kind in ("agri", "vision", "kanban"):
             self.assertIn(f'data-visual-kind="{kind}"', h)

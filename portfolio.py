@@ -1019,6 +1019,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
                 if btns:
                     proj_btns = f'<div class="cta">{"".join(btns[:3])}</div>'
             cards.append(f'<article class="card proj{" proj-featured" if len(cards)==0 else ""}">{cover}{"<span class=\"featured-badge\">Featured project</span>" if len(cards)==0 else ""}<h3>{escape(title)}</h3>'
+                         + (f'<p class="sub">{_linkify(sub)}</p>' if sub else '')
                          + tech_chips
                          + extra + _details(det) + proj_btns + "</article>")
         for e in p.get("github_projects", []):
@@ -1104,7 +1105,7 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
         elif "leetcode.com" in u:
             label, icon_html = "LeetCode", _icon("code", "ic contact-ic")
         else:
-            label, icon_html = "Portfolio / Link", _icon("globe", "ic contact-ic")
+            label, icon_html = (re.sub(r"^www\.", "", u.split("/")[2]) if len(u.split("/")) > 2 else "Portfolio / Link"), _icon("globe", "ic contact-ic")
         if label in _seen_icon:
             continue
         _seen_icon.add(label)

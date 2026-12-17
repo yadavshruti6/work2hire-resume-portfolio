@@ -29,7 +29,7 @@ class LiveGlitches(unittest.TestCase):
         self.assertEqual(h.count("Featured project"), 1)
     def test_ai_ml_casing_and_role_cycling(self):
         from portfolio import render_portfolio
-        h = render_portfolio({"name": "Shruti Yadav", "headline": "AI/ML Engineer",
+        h = render_portfolio({"name": "Sample Candidate", "headline": "AI/ML Engineer",
             "skills": ["Python"], "skill_groups": {"Ai/Ml": ["Python"]}})
         self.assertNotIn("Ai/Ml", h); self.assertIn("AI/ML", h)
         roles = re.search(r'data-roles="([^"]*)"', h).group(1)

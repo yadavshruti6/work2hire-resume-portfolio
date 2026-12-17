@@ -10,14 +10,14 @@ import re
 import unicodedata
 
 SECTION_ALIASES = {
-    "about": ["summary", "profile", "about", "objective", "professional summary", "about me"],
-    "education": ["education", "academic background", "qualifications", "academic qualifications"],
+    "about": ["summary", "profile", "about", "objective", "professional summary", "about me", "career objective", "profile summary"],
+    "education": ["education", "academic background", "qualifications", "academic qualifications", "education and certifications"],
     "experience": ["experience", "work experience", "internships", "internship experience",
-                   "employment", "professional experience", "work history"],
-    "skills": ["skills", "technical skills", "technologies", "core competencies", "tech stack"],
-    "projects": ["projects", "personal projects", "featured projects", "academic projects", "key projects"],
+                   "employment", "professional experience", "work history", "employment history", "internship", "experience and internships"],
+    "skills": ["skills", "technical skills", "technologies", "core competencies", "tech stack", "technical expertise", "core skills", "skill set", "tools and technologies"],
+    "projects": ["projects", "personal projects", "featured projects", "academic projects", "key projects", "selected work"],
     "certifications": ["certifications", "achievements", "certifications and achievements",
-                       "awards", "accomplishments", "honors"],
+                       "awards", "accomplishments", "honors", "certifications and awards", "achievements and awards"],
 }
 KNOWN_SKILLS = ["Python", "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Flask",
                 "Django", "FastAPI", "Java", "Spring Boot", "Kotlin", "C++", "C", "SQL", "MySQL",
@@ -45,7 +45,7 @@ def clean(line):
 
 
 def _heading(line):
-    key = re.sub(r"[^a-z ]", "", line.strip().lower()).strip()
+    key = re.sub(r"[^a-z ]", "", line.strip().lower().replace("&", " and ")).strip()
     key = re.sub(r"\s+", " ", key)
     for section, aliases in SECTION_ALIASES.items():
         if key in aliases:
@@ -203,7 +203,7 @@ def parse_resume_text(text):
             headline = line
             break
     m = EMAIL.search(text)
-    email = m.group(0) if m else ""
+    email = m.group(0).rstrip(".") if m else ""
     phones = [p.strip() for p in PHONE.findall(text) if len(re.sub(r"\D", "", p)) >= 10]
     links, seen_link = [], set()
     for u in URL.findall(text):
@@ -288,6 +288,13 @@ def extract_docx_text(data: bytes) -> str:
         if t.strip():
             lines.append(t.strip())
     text = "\n".join(lines)
+    try:
+        rels = z.read("word/_rels/document.xml.rels").decode("utf-8", "ignore")
+        for uri in re.findall(r'Target="(https?://[^"]+)"', rels):
+            if uri not in text:
+                text += "\n" + uri
+    except Exception:
+        pass
     if len(text.strip()) < 40:
         raise ValueError("No readable text found in this DOCX resume")
     return text

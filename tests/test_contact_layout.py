@@ -4,10 +4,10 @@ import unittest
 from portfolio import render_portfolio
 
 PROFILE = {
-    "name": "Shruti Yadav",
+    "name": "Sample Candidate",
     "headline": "Full Stack Developer",
-    "email": "shrutiyadav7533@gmail.com",
-    "phone": "+91 9555579927",
+    "email": "candidate@example.com",
+    "phone": "+91 9999999999",
     "location": "Kota, India",
     "links": [
         "https://github.com/yadavshruti6",
@@ -34,21 +34,21 @@ class ContactIconsOnlyTests(unittest.TestCase):
         self.assertNotIn("cr-label", self.contact)
         self.assertNotIn("cr-value", self.contact)
         visible = re.sub(r"<[^>]+>", " ", self.contact)
-        self.assertNotIn("shrutiyadav7533@gmail.com", visible)
+        self.assertNotIn("candidate@example.com", visible)
         self.assertNotIn("github.com/yadavshruti6", visible)
-        self.assertNotIn("+91 9555579927", visible)
+        self.assertNotIn("+91 9999999999", visible)
         # email, copy, phone, GitHub, LinkedIn, location = 6 icon items
         self.assertEqual(len(re.findall(r'class="contact-icon[" ]', self.contact)), 6)
 
     def test_every_icon_clickable_with_label_and_tooltip(self):
         self.assertIn(
-            '<a class="contact-icon" href="mailto:shrutiyadav7533@gmail.com" '
-            'aria-label="Email shrutiyadav7533@gmail.com" title="Email">',
+            '<a class="contact-icon" href="mailto:candidate@example.com" '
+            'aria-label="Email candidate@example.com" title="Email">',
             self.contact,
         )
         self.assertIn(
-            '<a class="contact-icon" href="tel:+919555579927" '
-            'aria-label="Call +91 9555579927" title="Phone">',
+            '<a class="contact-icon" href="tel:+919999999999" '
+            'aria-label="Call +91 9999999999" title="Phone">',
             self.contact,
         )
         self.assertIn('aria-label="Location: Kota, India"', self.contact)
@@ -58,7 +58,7 @@ class ContactIconsOnlyTests(unittest.TestCase):
 
     def test_copy_email_button_with_feedback(self):
         self.assertEqual(self.contact.count('id="copyEmail"'), 1)
-        self.assertIn('data-email="shrutiyadav7533@gmail.com"', self.contact)
+        self.assertIn('data-email="candidate@example.com"', self.contact)
         self.assertIn('id="copyEmailStatus"', self.contact)
         self.assertIn('aria-live="polite"', self.contact)
         self.assertIn("navigator.clipboard.writeText", self.html)
@@ -76,8 +76,8 @@ class ContactIconsOnlyTests(unittest.TestCase):
         self.assertIn('aria-label="Open LinkedIn profile" title="LinkedIn"', self.contact)
         self.assertGreaterEqual(self.contact.count('target="_blank"'), 2)
         self.assertIn('rel="noopener noreferrer"', self.contact)
-        self.assertNotIn('href="mailto:shrutiyadav7533@gmail.com" target=', self.contact)
-        self.assertNotIn('href="tel:+919555579927" target=', self.contact)
+        self.assertNotIn('href="mailto:candidate@example.com" target=', self.contact)
+        self.assertNotIn('href="tel:+919999999999" target=', self.contact)
 
 
 if __name__ == "__main__":

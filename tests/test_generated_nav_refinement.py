@@ -6,12 +6,12 @@ import unittest
 from portfolio import THEMES, LAYOUTS, render_portfolio, _normalize_skills
 
 P = {
-    "name": "Shruti Yadav",
+    "name": "Sample Candidate",
     "headline": "Full Stack Developer",
     "about": ("I build web applications with React and Python. "
               "I enjoy turning ideas into reliable products. " * 8),
-    "email": "shrutiyadav7533@gmail.com",
-    "phone": "+91 9555579927",
+    "email": "candidate@example.com",
+    "phone": "+91 9999999999",
     "location": "Kota, India",
     "links": ["github.com/yadavshruti6",
               "www.linkedin.com/in/shruti-yadav-57108a2a3",
@@ -74,10 +74,10 @@ class Links(unittest.TestCase):
                       'rel="noopener noreferrer"', h)
         self.assertIn('href="https://www.linkedin.com/in/shruti-yadav-57108a2a3" '
                       'target="_blank"', h)
-        self.assertIn('title="Portfolio / Link"', h)  # globe icon for website
-        self.assertIn('href="mailto:shrutiyadav7533@gmail.com"', h)
-        self.assertNotIn('mailto:shrutiyadav7533@gmail.com" target=', h)
-        self.assertIn('href="tel:+919555579927"', h)
+        self.assertIn('title="yadavshruti6.github.io"', h)  # globe icon for website
+        self.assertIn('href="mailto:candidate@example.com"', h)
+        self.assertNotIn('mailto:candidate@example.com" target=', h)
+        self.assertIn('href="tel:+919999999999"', h)
         self.assertNotIn('href="#"', h)
 
     def test_invalid_links_never_rendered(self):

@@ -1,8 +1,8 @@
 import unittest
 from portfolio import render_portfolio,_project_cover_art,_project_kind
 PHOTO="data:image/png;base64,iVBORw0KGgo="
-P={"name":"Shruti Yadav","headline":"Full Stack Developer","about":"About text that is long. "*30,
-"email":"a@example.com","phone":"+91 9555579927","photo":PHOTO,
+P={"name":"Sample Candidate","headline":"Full Stack Developer","about":"About text that is long. "*30,
+"email":"a@example.com","phone":"+91 9999999999","photo":PHOTO,
 "skills":["React.js","react","NodeJS","node.js","Python"],
 "skill_groups":{"Frontend":["React.js","CSS"],"Backend":["react","NodeJS"]},
 "projects":[{"title":"AgriSense-AI (Python, OpenCV)","details":["Crop leaf disease detection https://github.com/x/agri"]},
@@ -27,7 +27,7 @@ class T(unittest.TestCase):
  def test_icons_no_view_code(self):
   h=render_portfolio(P)
   self.assertNotIn("View code",h);self.assertIn("brand-ic",h)
-  self.assertIn("mailto:a@example.com",h);self.assertIn("tel:+919555579927",h)
+  self.assertIn("mailto:a@example.com",h);self.assertIn("tel:+919999999999",h)
   self.assertGreaterEqual(h.count("brand-ic"),4)
  def test_interactive_dedupe_no_repeat(self):
   h=render_portfolio(P)

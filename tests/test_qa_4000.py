@@ -396,10 +396,10 @@ _LINKS = [
     ("github.com/kabir", "GitHub"), ("https://github.com/kabir", "GitHub"),
     ("github.com/kabir/repo", None), ("linkedin.com/in/kabir", "LinkedIn"),
     ("https://www.linkedin.com/in/kabir", "LinkedIn"),
-    ("leetcode.com/kabir", "LeetCode"), ("kabir.dev", "Portfolio / Link"),
-    ("kabir.example.com/work", "Portfolio / Link"),
-    ("gitlab.com/kabir", "Portfolio / Link"),
-    ("youtube.com/@kabir", "Portfolio / Link"),
+    ("leetcode.com/kabir", "LeetCode"), ("kabir.dev", "kabir.dev"),
+    ("kabir.example.com/work", "kabir.example.com"),
+    ("gitlab.com/kabir", "gitlab.com"),
+    ("youtube.com/@kabir", "youtube.com"),
     ("drive.google.com/file/abc", None),
     ("javascript:alert(1)", None), ("data:text/html,x", None),
     ("https://user:pass@example.com", None), ("not a url", None),
@@ -1679,8 +1679,8 @@ class HonestStackQA(unittest.TestCase):
 
 
 for _needle in ["Vanilla HTML/CSS/JS", "pypdf", "Python standard",
-                "React + Vite + Tailwind, Flask, PyMuPDF",
-                "deliberately uses the equivalent"]:
+                "allows any technology stack",
+                "deliberately uses a zero-build stack"]:
     _case(HonestStackQA, f"readme_stack_{abs(hash(_needle)) % 99999}",
           lambda s, n=_needle: s.assertIn(n, s.readme))
 
