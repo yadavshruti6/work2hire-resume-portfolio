@@ -895,8 +895,11 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
     p=_normalize_skills(p)
     theme = theme if theme in THEMES else "cream-gold"
     layout = layout if layout in LAYOUTS else "modern"
-    name = p.get("name") or "Your Name"
-    headline = p.get("headline") or ""
+    _raw_name = str(p.get("name") or "").strip()
+    # Missing name: never display an invented person ("Your Name").
+    name_missing = (not _raw_name) or _raw_name.lower() in ("your name", "resume", "curriculum vitae")
+    name = "Portfolio" if name_missing else _raw_name
+    headline = str(p.get("headline") or "").strip()
     first = name.split()[0] if name.split() else name
     sections, nav = [], []
 
@@ -1027,6 +1030,10 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
             if e["repo"] not in shown and _gk not in seen_titles:
                 initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", e["name"])[:2]).upper() or "P"
                 cards.append(f'<article class="card proj"><div class="proj-cover art-cover"><span class="cover-art" aria-hidden="true">{_project_cover_art(e["name"], "GitHub", [e.get("description","")])}</span><span class="cover-initials" aria-hidden="true">{escape(initials)}</span><span class="img-kind illo">Illustration</span><span class="cover-icons">{_tech_badge("GitHub", "tech-badge cover-badge-icon")}</span><small>GitHub project</small></div><h3>{escape(e["name"])}</h3>{_shots(e)}</article>')
+        if len(cards) == 1:
+            # One project is not "featured" over anything.
+            cards[0] = cards[0].replace(' proj-featured"', '"').replace(
+                '<span class="featured-badge">Featured project</span>', "")
         add("projects", "Projects", "Projects", "Selected projects",
             f'<div class="grid">{"".join(cards)}</div>')
 
@@ -1164,9 +1171,8 @@ def render_portfolio(p, theme="cream-gold", layout="modern"):
     for _r in re.split(r"\s+[/|•·]\s+|[|•·]", headline or ""):
         _r=_r.strip()
         if _r and _r not in _roles: _roles.append(_r)
-    for _r in _top_skills(p,3):
-        _label=f"{_canon_acronym(_r)} Developer"
-        if _label not in _roles and len(_roles)<4: _roles.append(_label)
+    # Roles come only from the resume headline. Skills never become
+    # invented job titles ("React Developer") the resume did not state.
     typing_html=(f'<p class="typing-line" aria-label="{escape(headline)}"><span id="typingRole" data-roles="{escape(json.dumps(_roles), quote=True)}">{escape(_roles[0])}</span><span class="typing-caret" aria-hidden="true"></span></p>' if _roles else "")
     hero_motifs = ('<div class="hero-motifs" aria-hidden="true">'
                    + "".join(_motif_svg(k) for k in
@@ -1760,7 +1766,7 @@ section[id],header[id],main[id]{{scroll-margin-top:118px}}
 <select id="themeSel" aria-label="Colour theme">{theme_opts}</select>
 <select id="layoutSel" aria-label="Layout">{layout_opts}</select>
 <button id="mode" type="button" aria-label="Switch to {'Dark' if theme=='cream-gold' else 'Light'}" title="Light / Dark">{'🌙 Dark' if theme=='cream-gold' else '☀ Light'}</button></nav>
-<header class="hero" id="top">{hero_motifs}<div class="hero-grid"><div><div class="eyebrow hello-chip"><span class="hello-dot" aria-hidden="true"></span>Hello, I&rsquo;m</div>
+<header class="hero" id="top">{hero_motifs}<div class="hero-grid"><div><div class="eyebrow hello-chip"><span class="hello-dot" aria-hidden="true"></span>{'Welcome' if name_missing else 'Hello, I&rsquo;m'}</div>
 <h1>{escape(name)}</h1>{typing_html}
 {f'<p class="intro">{intro}</p>' if intro else ''}<div class="cta">{contact[0] if contact and p.get('email') else ''}{'<a class="btn ghost" href="#contact">Contact</a>' if contact_inner else ''}</div></div>{photo_html}</div></header>
 {marquee}<main id="main" tabindex="-1">{''.join(sections)}</main>

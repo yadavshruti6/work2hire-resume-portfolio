@@ -324,7 +324,7 @@ for _n in [1, 2, 3, 5, 8]:
         h = render_portfolio({"name": "Proj Person", "projects": [
             {"title": f"Project {i}", "subtitle": "", "details": []}
             for i in range(n)]})
-        s.assertEqual(h.count('class="featured-badge"'), 1)
+        s.assertEqual(h.count('class="featured-badge"'), 0 if n == 1 else 1)  # lone project is not 'featured'
         s.assertEqual(h.count('card proj'), n)
     _case(ProjectRenderQA, f"featured_once_{_n}", _fn)
 

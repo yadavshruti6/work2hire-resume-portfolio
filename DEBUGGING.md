@@ -300,3 +300,24 @@ python -m unittest discover -s tests -v
   13-landing-desktop-latest.png) and its README entry.
 - Tests: tests/test_repeat_polish_20261217.py (14 tests).
   Full suite 5166 tests passing.
+
+## Final PDF audit round (17 Dec 2026, afternoon)
+
+Audited every point of the Work2Hire assessment PDF against the code.
+The PDF's "without inventing details" line caught three real issues:
+
+- The typing line turned top skills into job titles the resume never
+  stated ("React Developer"). Roles now come only from the resume
+  headline, and the line disappears when there is no headline.
+- A missing name displayed the placeholder person "Your Name". The
+  portfolio now says "Portfolio" with a "Welcome" chip instead.
+- A lone project carried a "Featured project" badge over nothing.
+  The badge appears only when there are at least two projects.
+
+Screenshots 02, 08, 12, 13 and 17 were retaken from the current build
+with headless Chromium (landing desktop/mobile, Design Studio,
+generated fictional sample desktop/mobile); older shots remain for
+sections whose UI has not changed since. Error cases re-verified live:
+invalid PDF 415, empty 400, oversized 413, wrong type 415. Sample
+generation 133 ms server-side, zero external src references in the
+offline HTML. Full suite 5173 tests passing in a fresh venv.
