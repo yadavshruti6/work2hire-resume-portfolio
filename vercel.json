@@ -25,5 +25,8 @@
       "source": "/api/render-profile",
       "destination": "/api/render"
     }
+  ],
+  "regions": [
+    "bom1"
   ]
 }

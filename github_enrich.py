@@ -23,7 +23,7 @@ ALLOWED_IMG_HOSTS = ("raw.githubusercontent.com", "user-images.githubusercontent
 MAX_REPOS, MAX_SHOTS, MAX_IMG = 6, 2, 1500 * 1024  # full image, never truncated
 # Total budget for embedded (base64) screenshots across all repos, so the
 # standalone HTML stays a sane size. First screenshot per repo wins.
-TOTAL_EMBED_BUDGET = int(2.5 * 1024 * 1024)
+TOTAL_EMBED_BUDGET = int(1.5 * 1024 * 1024)
 
 
 def repo_urls(links, extra=""):
@@ -58,7 +58,7 @@ class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_GuardedRedirect)
 
 
-def _fetch(url, limit, timeout=4, allow_truncate=False):
+def _fetch(url, limit, timeout=2.5, allow_truncate=False):
     parsed = urlparse(url)
     if parsed.scheme != "https" or (parsed.hostname or "") not in ALLOWED_IMG_HOSTS:
         raise ValueError("only https GitHub hosts are fetched")

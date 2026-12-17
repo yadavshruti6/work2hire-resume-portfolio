@@ -560,6 +560,24 @@ The full honest audit is in `REQUIREMENT-AUDIT.md`; the short version:
 ![Generated portfolio, mobile — fictional sample](screenshots/23-generated-mobile-final.png)
 *The same generated portfolio on mobile.*
 
+![Profile review — what the parser found](screenshots/25-review-profile-final.png)
+*Step 2, Review: skills, projects, experience and education counts, with every field editable before anything is final.*
+
+![Design Studio](screenshots/26-design-studio-final.png)
+*Step 3, Design Studio: 30 themes, 4 layouts, light or dark.*
+
+![Theme gallery](screenshots/27-themes-final.png)
+*The theme gallery — each card previews the person's own name and skills, not placeholder text.*
+
+![Live preview of the generated portfolio](screenshots/28-preview-final.png)
+*Step 4, Preview: the generated portfolio inside the studio, exactly as it downloads.*
+
+![Download and share controls](screenshots/29-download-final.png)
+*Step 5: download the standalone HTML, print, or keep editing.*
+
+![Generated portfolio sections on mobile](screenshots/30-generated-sections-mobile.png)
+*Generated sections on mobile — skills, counts and categories all come from the resume.*
+
 ## Preview iframe & sandboxing
 
 The generated portfolio is previewed in an `<iframe srcdoc>` with

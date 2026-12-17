@@ -79,7 +79,7 @@ class EnrichmentIsParallel(unittest.TestCase):
 
     def test_fetch_timeout_is_capped(self):
         import inspect
-        self.assertEqual(inspect.signature(gh._fetch).parameters["timeout"].default, 4)
+        self.assertEqual(inspect.signature(gh._fetch).parameters["timeout"].default, 2.5)
 
     def test_warm_cache_serves_review_edits(self):
         # Default-fetcher results are cached per exact link list, so a
