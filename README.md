@@ -57,10 +57,14 @@ text/background pairs in both appearances meet WCAG AA contrast (≥ 4.5:1).
 
 ![Landing page — Midnight Gold Dark](screenshots/07-landing-dark.png)
 
-The botanical watercolor leaves in the hero and closing section are
-original procedural SVG drawn in code (fronds, vines, grass and one
-flower), not a stock image or an external asset. They live only on the
-landing page; generated portfolios keep their own clean themes.
+The botanical watercolour that frames the whole landing page is original
+procedural SVG drawn in code — corner sweeps whose vines share one corner
+point, feathery palm fronds, and tall stems fanning from a single base on
+the bottom edge, with gradient washes, veins and translucent ghost leaves.
+Sections reuse the same four motifs, so the page reads as one synced
+design and stays light (the whole page is about 54 KB gzipped). It is not
+a stock image or an external asset, and it lives only on the landing
+page; generated portfolios keep their own clean themes.
 
 There are exactly **30 themes**, built from 30 premium palettes
 (Background | Primary | Secondary | Accent, exact codes in the table
@@ -191,10 +195,9 @@ external images, works offline in the download, light and dark.
 - **Reference-rich generated visuals** — the candidate's actual top
   skills (up to five, de-duplicated) float as decorative tech badges
   around the hero photo/avatar with a gentle animation that respects
-  reduced-motion; the about section pairs an image card (your uploaded
-  photo, or a clearly labelled original SVG illustration) with up to
-  three truthful feature rows derived from real counts and entry names;
-  and an icon stats band above the CTA band shows real section counts
+  reduced-motion; the about section shows the resume's own summary
+  as clean copy (the real uploaded photo appears once, in the hero —
+  no placeholder illustration reserves empty space); and an icon stats band above the CTA band shows real section counts
   only (skills / projects / experience / education / achievements) —
   never invented percentages or years. Richest in the signature pair —
   Cream Gold light (bright cream/ivory, gold-brown, arch photo, warm-brown
@@ -229,13 +232,23 @@ external images, works offline in the download, light and dark.
 
 ## Run locally
 
-Requires Python 3.10+.
+Requires Python 3.10+. No Node, no build step, no API keys.
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/yadavshruti6/work2hire-resume-portfolio.git
+cd work2hire-resume-portfolio
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt   # one dependency: pypdf
 python app.py
 # open http://localhost:8000
 ```
+
+(If you already have Python with pip available, the venv line is
+optional — `pip install -r requirements.txt && python app.py` from the
+repo root is enough. On systems where Python 3 is `python3`, use
+`python3` in place of `python`.) To try it without a resume of your
+own, click **Try the Demo**, or upload `sample/sample-resume.pdf`
+(fictional).
 
 `PORT` env var overrides the port. Health check: `GET /health` or `GET /api/health` →
 `{"status": "ok"}`.
@@ -256,8 +269,8 @@ section renumbering, query-string routing, sample-data counts,
 tech-specific skill badges (React/Next.js/MongoDB/AWS/Docker/TypeScript
 and friends, distinct inline-SVG markers), the per-project photo
 upload panel (validation, injection and theme-switch preservation),
-the reference-rich visuals (floating top-skill badges, about image
-card/feature rows, real-count stats band, Lavender × Purple light
+the reference-rich visuals (floating top-skill badges, copy-only
+about section, real-count stats band, Lavender × Purple light
 richness, reduced-motion/responsive behaviour), and the Cream Gold /
 Midnight Gold retheme (landing Light/Dark identity, visible ☀/🌙
 toggle, system following, AA contrast in both appearances, exactly 30
@@ -369,8 +382,12 @@ Example response (`200`) — this is the real response for
     "education": [{"title": "B.Tech Computer Science, Riverdale Institute, 2027",
                    "subtitle": "", "details": []}],
     "experience": [{"title": "Software Intern at Northwind Labs (2025)", "subtitle": "",
-                    "details": ["Built city metrics dashboards with React and Flask."]}],
+                    "details": ["Built city metrics dashboards with React and Flask."]},
+                   {"title": "Frontend Intern at PixelWorks (2024)", "subtitle": "",
+                    "details": ["Built React UI screens and reusable components."]}],
     "projects": [{"title": "Metro Metrics - React and Flask charts",
+                  "subtitle": "", "details": []},
+                 {"title": "HireBridge - job matching web app",
                   "subtitle": "", "details": []}],
     "certifications": [{"title": "AWS Cloud Practitioner", "subtitle": "", "details": []}]
   },
@@ -464,8 +481,9 @@ a `LICENSE` file via GitHub's "Add file" flow is a one-minute decision.)
 ## Deployment
 
 Deployed on Vercel: static `index.html` plus the Python serverless
-function in `api/generate.py` (`vercel.json` bundles `parser.py`,
-`portfolio.py` and `github_enrich.py` into the function). No
+functions in `api/` (`generate.py`, `render.py`, `health.py`;
+`vercel.json` bundles `parser.py`, `portfolio.py` and
+`github_enrich.py` into the generate/render functions). No
 environment variables or secrets are required. Upload limits are set
 below Vercel's ~4.5 MB request-body cap, which is why the combined
 resume + photo budget is 4.3 MB.
@@ -509,6 +527,15 @@ files).
 
 ## Latest screenshots (17 Dec 2026 build)
 
+![Landing page, desktop — final botanical Cream Gold](screenshots/20-landing-botanical-final.png)
+*Landing (desktop, final build): botanical watercolour, Cream Gold.*
+
+![Landing page, desktop — final Midnight Gold dark](screenshots/21-landing-dark-final.png)
+*Landing (desktop, final build): Midnight Gold dark.*
+
+![Landing page, mobile — final build](screenshots/22-landing-mobile-final.png)
+*Landing (mobile, final build).*
+
 ![Landing page, desktop — premium copy, Cream Gold](screenshots/13-landing-desktop-latest.png)
 *Landing (desktop): hero, upload card, labelled live demo.*
 
@@ -520,6 +547,9 @@ files).
 
 ![Landing page, mobile](screenshots/17-landing-mobile-latest.png)
 *Landing (mobile, 390 px): responsive, no horizontal overflow.*
+
+![Botanical watercolour across every section](screenshots/19-leaves-across-sections.png)
+*One synced background system: corner sweeps and rising stems in a steady cadence, soft behind the copy.*
 
 ## Preview iframe & sandboxing
 
@@ -541,9 +571,9 @@ not fire inside the frame.
 
 The assessment places no restriction on the technology stack. This
 implementation deliberately uses a zero-build stack — vanilla HTML/CSS/JS, Python standard-library HTTP
-server + Vercel serverless function, `pypdf` extraction, and explicit
+server + Vercel serverless functions, `pypdf` extraction, and explicit
 validation in `api/generate.py` — so the whole app deploys as static
-files plus one function with a single dependency, and the generated
+files plus small functions with a single dependency, and the generated
 portfolio works fully offline. The contract is the same: upload PDF →
 `POST /api/generate-portfolio` → structured profile JSON + rendered
 portfolio, missing sections omitted, nothing invented. No API keys

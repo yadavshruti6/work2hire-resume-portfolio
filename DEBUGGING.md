@@ -391,3 +391,25 @@ between vines trailing down from the top and stems, grass and flowers
 rising from the bottom edge. Every touch sits behind the content wrap,
 so text contrast never moves. Overflow re-measured at 320/390/768/1440,
 clean. Full suite: 5211 tests.
+
+She looked again and said the small touches still were not synced — one
+fell from above, one leaned crookedly below, and the whole thing was too
+normal. She was right on both counts, so the background was rebuilt as one
+system rather than seven separate ideas: four shared motifs (a corner
+sweep, a frond sweep, and rising stems with or without flowers) reused
+across every section, mirrored, in a steady cadence. Vines in a sweep all
+start at the same corner point and frame the top and side edges around an
+empty centre; rising stems all fan from one base on the bottom edge, the
+way her references do. Leaves gained radial washes that darken at the base
+and vein, fine veins, pigment pooling at the rim, irregular outlines and
+pale ghost leaves behind, because flat ovals were never going to reach the
+references. Everything got much bigger too, but the washes stay
+translucent behind the wrap and cards stay opaque above them, so no text
+is disturbed. I judged every section screenshot against the references
+and fixed the one real glitch I found, leaves clipped mid-leaf at an SVG
+boundary, by letting the artwork overflow its own box while the section
+still clips it. Overflow clean at 320/390/768/1440, generated portfolios
+provably untouched, page about 54 KB gzipped, and a fresh-server
+end-to-end pass (sample and real resumes, review, theme switch, preview,
+download, error cases) came back with no console errors and generation in
+well under 200 ms. Full suite: 5211 tests.

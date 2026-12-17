@@ -7,19 +7,28 @@ deviates or is limited.
 
 ## Honest stack
 
-| Layer | Recommended in brief | Actually used |
-|---|---|---|
-| Frontend | React + Vite + Tailwind | Vanilla HTML/CSS/JS, single file, no build step |
-| Backend | Flask | Python standard-library HTTP server (`app.py`) + Vercel serverless functions (`api/`) |
-| PDF extraction | PyMuPDF | `pypdf` (the only dependency, see `requirements.txt`) |
-| Validation | Pydantic | Explicit validation/sanitization in `api/generate.py` and `portfolio.py` |
-| Tests | — | Python `unittest`, stdlib only |
+The brief (§05) places **no restriction on the technology stack** — any
+frontend framework or library, any backend language or framework,
+open-source parsing tools, third-party/LLM APIs and any cloud platform
+are all allowed, and a database is not mandatory. It does not
+recommend any particular stack. What this project actually uses:
+
+| Layer | Actually used |
+|---|---|
+| Frontend | Vanilla HTML/CSS/JS, single file, no build step |
+| Backend | Python standard-library HTTP server (`app.py`) + Vercel serverless functions (`api/`) |
+| PDF extraction | `pypdf` (the only dependency, see `requirements.txt`) |
+| DOCX extraction | Python `zipfile` + XML parsing (stdlib) |
+| Validation | Explicit validation/sanitization in `api/generate.py` and `portfolio.py` |
+| Tests | Python `unittest` (stdlib + `pypdf`) |
 
 The contract is the same (upload → structured profile → rendered
 portfolio → standalone download), but the stack is deliberately
 zero-build so the app deploys as static files plus serverless
 functions and the downloaded portfolio works fully offline. The
-README does not claim React/Flask/PyMuPDF/Pydantic anywhere; a test
+No framework is claimed that is not used (no React, Flask, PyMuPDF,
+Node/Express or Pydantic in the app itself — those names appear only
+as resume skills the parser can recognise and badge); a test
 (`HonestStackQA`) guards that.
 
 ## Requirement-by-requirement

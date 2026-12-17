@@ -285,7 +285,12 @@ def parse_resume_text(text):
             score += 2  # people format phone numbers; ids run together
         if len(line.split()) <= 6:
             score += 2  # contact strips are short
-        if re.search(r"ticket|order|id\b|roll|enrol|pin|code|salary|ctc", line, re.I):
+        # Word boundaries matter: a contact strip ending in "LeetCode"
+        # is not a "code", and "GitHub" is not an id. Without them the
+        # penalty cancelled the phone's positive signals exactly, so
+        # resumes that list LeetCode next to the number lost the phone.
+        if re.search(r"\b(?:tickets?|orders?|id|roll|enrol\w*|pin|code|salary|ctc)\b",
+                     line, re.I):
             score -= 6
         return score
 
@@ -312,6 +317,26 @@ def parse_resume_text(text):
         if norm not in seen_link:
             seen_link.add(norm)
             links.append(u)
+    # Location: only from the preamble (name/contact area), only a
+    # "City, Region" shaped segment of a contact strip or its own line.
+    # The renderer and Review-Profile editor already support the field,
+    # but the parser never filled it, so the pin never appeared from an
+    # upload. Conservative on purpose: a missing pin beats a wrong city.
+    location = ""
+    _NOT_PLACE = re.compile(
+        r"develop|engineer|analyst|designer|scientist|intern|manager|software|"
+        r"b\.?tech|m\.?tech|bachelor|master|university|institute|college|school|"
+        r"linkedin|github|leetcode|portfolio|resume|india\s+institute", re.I)
+    for _b, line in preamble[:8]:
+        for seg in re.split(r"[|•·]", line.replace("\xa0", " ")):
+            seg = seg.strip(" \t,-")
+            if (re.fullmatch(r"[A-Z][A-Za-z .'-]{1,30},\s*[A-Z][A-Za-z .'-]{1,30}", seg)
+                    and not _NOT_PLACE.search(seg) and not EMAIL.search(seg)
+                    and len(seg.split()) <= 5 and seg != name):
+                location = re.sub(r"\s+", " ", seg)
+                break
+        if location:
+            break
     skills, skill_groups = parse_skills(sections["skills"], text)
     about = re.sub(r"\s+", " ", " ".join(l for _b, l in sections["about"])).strip()[:1100]
     if not headline:
@@ -319,6 +344,7 @@ def parse_resume_text(text):
     return {
         "name": name or "Your Name", "headline": headline, "about": about,
         "email": email, "phone": phones[0] if phones else "",
+        "location": location,
         "links": links[:12], "skills": skills, "skill_groups": skill_groups,
         "education": group_entries(sections["education"], "education"),
         "experience": group_entries(sections["experience"], "experience"),
