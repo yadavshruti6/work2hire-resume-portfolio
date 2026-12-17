@@ -1480,18 +1480,22 @@ $('rvApply').onclick=async()=>{
  p.email=$('rvEmail').value.trim();p.phone=$('rvPhone').value.trim();
  p.about=$('rvAbout').value.trim();
  p.skills=$('rvSkills').value.split(',').map(x=>x.trim()).filter(Boolean);
- delete p.skill_groups;
+ delete p.skill_groups;delete p.github_projects;
  p.links=$('rvLinks').value.split('\n').map(x=>x.trim()).filter(Boolean);
  document.querySelectorAll('.rvKeep').forEach(c=>{if(!c.checked)p[c.dataset.k][+c.dataset.i]=null;});
  ['experience','projects','education','certifications'].forEach(k=>{if(p[k])p[k]=p[k].filter(Boolean);});
+ const savedProjImgs=Object.keys(projImgData).map(i=>({title:projImgTitle((profileData.projects||[])[i],+i),uri:projImgData[i],meta:projImgMeta[i]}));
  $('rvMsg').textContent='Updating…';
  try{
   const r=await fetch('/api/render-profile',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({profile:p,theme:$('theme').value,layout:$('layout').value})});
+   body:JSON.stringify({profile:p,theme:$('theme').value,layout:$('layout').value,enhance:$('enhance').checked?'1':'0',github_url:$('githuburl').value.trim()})});
   const data=await r.json();
   if(!r.ok||!data.portfolio_html)throw new Error(data.error||'Update failed');
   portfolio=data.portfolio_html;profileData=data.profile;profileName=data.profile.name||'';
-  resetProjImgState();renderProjImgPanel();applyCustom();
+  resetProjImgState();
+  savedProjImgs.forEach(s=>{const idx=(data.profile.projects||[]).findIndex((e,j)=>!(j in projImgData)&&projImgTitle(e,j).toLowerCase()===s.title.toLowerCase());
+   if(idx>=0){try{injectProjImg(idx,s.title,s.uri);projImgData[idx]=s.uri;projImgMeta[idx]=s.meta;}catch(e){}}});
+  renderProjImgPanel();applyCustom();
   fillReview(data.profile);renderStudio();syncStudioSelection();
   $('rvMsg').textContent='Corrections applied — preview and download updated. Counts: '
    +(data.profile.skills||[]).length+' skills, '+(data.profile.projects||[]).length+' projects, '

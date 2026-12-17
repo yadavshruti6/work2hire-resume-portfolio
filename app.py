@@ -3,19 +3,29 @@ import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "api"))
-from generate import COMBINED_MAX, UploadError, generate, render_profile
+from generate import COMBINED_MAX, RENDER_MAX, SECURITY_HEADERS, UploadError, generate, render_profile
 
 MAX_BYTES = 4 * 1024 * 1024  # Vercel serverless body limit is ~4.5 MB
 INDEX = open(os.path.join(os.path.dirname(__file__), "templates", "index.html"), encoding="utf-8").read()
 
 class Handler(BaseHTTPRequestHandler):
-    def _send(self, code, body, ctype="text/html; charset=utf-8"):
+    def _send(self, code, body, ctype="text/html; charset=utf-8", head=False):
         data = body.encode() if isinstance(body, str) else body
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        for k, v in SECURITY_HEADERS:
+            self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(data)
+        if not head:
+            self.wfile.write(data)
+
+    def do_HEAD(self):
+        # Health checks / link checkers use HEAD; answer like GET, no body.
+        if urlparse(self.path).path in ("/", "/index.html", "/health", "/api/health"):
+            self._send(200, "", head=True)
+        else:
+            self._send(404, "", head=True)
 
     def do_GET(self):
         path = urlparse(self.path).path  # ignore ?query (cache-busters etc.)
@@ -38,7 +48,14 @@ class Handler(BaseHTTPRequestHandler):
         # Accept both paths: Vercel may route /api/generate.py here.
         if urlparse(self.path).path.rstrip("/") in ("/api/render", "/api/render-profile"):
             try:
-                length = int(self.headers.get("Content-Length") or 0)
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    raise UploadError("Invalid profile data", 400)
+                if length <= 0:
+                    raise UploadError("Invalid profile data", 400)
+                if length > RENDER_MAX:
+                    raise UploadError("Edited profile is too large", 413)
                 result = render_profile(self.rfile.read(length))
                 return self._send(200, json.dumps(result, ensure_ascii=False, separators=(",", ":")), "application/json")
             except UploadError as exc:

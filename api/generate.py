@@ -21,6 +21,13 @@ import base64
 
 MAX_BYTES = 4 * 1024 * 1024  # Vercel serverless body limit is ~4.5 MB
 COMBINED_MAX = int(4.3 * 1024 * 1024)  # resume + photo together
+# Review-Profile re-render body: edited profile + the user's own photo
+# data URI (<=1.5 MB binary -> ~2 MB base64) so edits never drop the photo.
+RENDER_MAX = 3 * 1024 * 1024
+SECURITY_HEADERS = (("X-Content-Type-Options", "nosniff"),
+                    ("X-Frame-Options", "SAMEORIGIN"),
+                    ("Referrer-Policy", "no-referrer"),
+                    ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
 
 class UploadError(ValueError):
     """Client error with an HTTP status (400/413/415/422)."""
@@ -182,7 +189,10 @@ def generate(content_type, body):
     theme = fields.get("theme", ("", b"cream-gold"))[1].decode("utf-8", "ignore").strip()[:40]
     layout = fields.get("layout", ("", b"modern"))[1].decode("utf-8", "ignore").strip()[:20]
     html = render_portfolio(profile, theme=theme, layout=layout)
-    public = {k: v for k, v in profile.items() if k not in ("photo", "github_projects")}
+    # Keep the user's own photo in the returned profile so a later
+    # Review-Profile edit can re-render without silently dropping it.
+    # GitHub screenshots stay out (large); render_profile re-enriches.
+    public = {k: v for k, v in profile.items() if k != "github_projects"}
     return {"profile": public, "portfolio_html": html,
             "timings_ms": {"extract": round((t_extract - started) * 1000, 1),
                            "parse": round((t_parse - t_extract) * 1000, 1),
@@ -196,11 +206,21 @@ class handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
+        for _k, _v in SECURITY_HEADERS:
+            self.send_header(_k, _v)
         self.end_headers()
         self.wfile.write(data)
 
     def do_GET(self):
         self._send(200, {"status": "ok"})
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", "0")
+        for _k, _v in SECURITY_HEADERS:
+            self.send_header(_k, _v)
+        self.end_headers()
 
     def do_POST(self):
         try:
@@ -247,7 +267,7 @@ def _clean_list(v, cap=60, item_cap=600):
 
 def render_profile(body):
     """Re-render after Review-Profile edits. Stateless, sanitized, deduped."""
-    if len(body) > 512 * 1024:
+    if len(body) > RENDER_MAX:
         raise UploadError("Edited profile is too large", 413)
     try:
         data = json.loads(body or b"{}")
@@ -303,7 +323,32 @@ def render_profile(body):
         profile["skill_groups"] = { _clean_str(k, 60): _clean_list(v, 60, 80)
             for k, v in list(src["skill_groups"].items())[:12] if _clean_str(k, 60)}
         # keep flat skills in sync with edited groups if skills not edited
+    # Preserve the uploaded photo across edits, strictly validated:
+    # data URI only, base64 must decode, size and magic bytes must match
+    # the declared type. Anything else is dropped, never rendered.
+    photo = src.get("photo")
+    if isinstance(photo, str):
+        m = re.fullmatch(r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)", photo)
+        if m:
+            try:
+                raw = base64.b64decode(m.group(2), validate=True)
+            except Exception:
+                raw = b""
+            magic_ok = (raw[:8] == b"\x89PNG\r\n\x1a\n" if m.group(1) == "png" else
+                        raw[:3] == b"\xff\xd8\xff" if m.group(1) == "jpeg" else
+                        raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")
+            if raw and len(raw) <= PHOTO_MAX and magic_ok:
+                profile["photo"] = photo
+    # Re-run GitHub enrichment when it was on, so screenshots survive
+    # edits without shipping megabytes of data URIs back and forth.
+    if _clean_str(data.get("enhance"), 10).lower() in ("1", "true", "on", "yes"):
+        try:
+            profile["github_projects"] = github_enrich(
+                links, _clean_str(data.get("github_url"), 200))
+        except Exception:
+            profile["github_projects"] = []
     theme = _clean_str(data.get("theme"), 40) or "cream-gold"
     layout = _clean_str(data.get("layout"), 20) or "modern"
     html = render_portfolio(profile, theme=theme, layout=layout)
-    return {"profile": profile, "portfolio_html": html}
+    public = {k: v for k, v in profile.items() if k != "github_projects"}
+    return {"profile": public, "portfolio_html": html}

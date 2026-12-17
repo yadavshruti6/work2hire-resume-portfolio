@@ -1,7 +1,7 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5152%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5166%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5152 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
+| Tests | `unittest` (5166 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
 
 The assessment allows any technology stack; see the stack-choice note at
 the end of this README for why this zero-build stack was chosen.
@@ -200,7 +200,7 @@ external images, works offline in the download, light and dark.
   photo to each project (JPG/PNG/WebP, ≤ 1.5 MB each, ≤ 6 MB total).
   It replaces that project's illustration cover in the preview,
   download, full preview and copied HTML, survives theme/layout
-  switching, and Remove restores the original cover. Images are
+  switching and Review-Profile edits, and Remove restores the original cover. Images are
   embedded in your downloaded file and never uploaded to a server.
 - **Extraction summary** — counts, sections detected/missing, links
   found and heads-up warnings after every generation, powered by the
@@ -242,7 +242,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5152 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5166 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -441,7 +441,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5152 tests), and documentation (this README, real screenshots, sample
+5166 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
@@ -460,9 +460,6 @@ files).
 
 ![Landing page, desktop — premium copy, Cream Gold](screenshots/13-landing-desktop-latest.png)
 *Landing (desktop): hero, upload card, labelled live demo.*
-
-![Upload section](screenshots/14-upload-section.png)
-*Upload: drag-and-drop, PDF/DOCX, size guidance.*
 
 ![Generated sample with Review Your Profile](screenshots/15-generated-sample.png)
 *After generation: real counts, sections detected, Review Your Profile, theme studio.*

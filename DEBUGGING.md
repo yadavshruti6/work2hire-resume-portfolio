@@ -269,7 +269,7 @@ python -m unittest discover -s tests -v
   casing preserved (parser categories, skill groups, charts), role
   cycling no longer splits "AI/ML Engineer" on the slash. Cream gold
   preserved. Tests: tests/test_live_glitches_20261217.py (6 tests).
-  Full suite 5152 tests passing.
+  Full suite 5166 tests passing.
 
 ## Direct-to-portfolio flow (17 Dec 2026)
 - After Build, the page now scrolls straight to the generated portfolio frame
@@ -282,3 +282,21 @@ python -m unittest discover -s tests -v
 - Preview nav/journey links jump straight to the frame; "Change design" and
   "Review profile" links sit under the portfolio instead of blocking it.
 - Failed regeneration no longer wipes the previous summary.
+
+## Repeat polish (17 Dec 2026)
+- Review-Profile edits no longer drop media: the uploaded photo is kept in
+  the returned profile and strictly re-validated on re-render (data URI,
+  base64, size, magic bytes); GitHub enrichment re-runs when it was on, so
+  README screenshots survive edits; per-project user images are preserved
+  in the browser and re-injected by project title after an edit.
+- Render-route body cap raised to 3 MB (fits a max-size photo) with clean
+  400/413 handling locally and on Vercel; security headers
+  (nosniff / SAMEORIGIN / no-referrer / Permissions-Policy) on all
+  handlers; HEAD requests answered instead of 501.
+- GitHub fetch: https + GitHub-host allowlist enforced on the initial URL
+  and every redirect; oversize images are refused instead of embedded
+  truncated/corrupt; WebP requires the RIFF+WEBP magic, not RIFF alone.
+- Removed duplicate screenshot 14-upload-section.png (byte-identical to
+  13-landing-desktop-latest.png) and its README entry.
+- Tests: tests/test_repeat_polish_20261217.py (14 tests).
+  Full suite 5166 tests passing.

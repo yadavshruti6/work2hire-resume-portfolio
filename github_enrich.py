@@ -43,10 +43,36 @@ def repo_urls(links, extra=""):
     return out[:MAX_REPOS]
 
 
-def _fetch(url, limit, timeout=6):
+class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only to https GitHub image hosts (SSRF guard)."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urlparse(newurl)
+        if parsed.scheme != "https" or (parsed.hostname or "") not in ALLOWED_IMG_HOSTS:
+            raise ValueError("redirect to non-GitHub host refused")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_GuardedRedirect)
+
+
+def _fetch(url, limit, timeout=6, allow_truncate=False):
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or (parsed.hostname or "") not in ALLOWED_IMG_HOSTS:
+        raise ValueError("only https GitHub hosts are fetched")
     req = urllib.request.Request(url, headers={"User-Agent": "Resume2Portfolio/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read(limit + 1)[:limit]
+    with _OPENER.open(req, timeout=timeout) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit and not allow_truncate:
+        # Never embed a silently truncated (corrupt) screenshot.
+        raise ValueError("response larger than limit")
+    return data[:limit]
+
+
+def _call_fetcher(fetcher, url, limit, allow_truncate=False):
+    try:
+        return fetcher(url, limit, allow_truncate=allow_truncate)
+    except TypeError:
+        return fetcher(url, limit)
 
 
 def readme_images(markdown, owner, repo, branch="main"):
@@ -104,9 +130,10 @@ def enrich(links, extra="", fetcher=_fetch):
         images = []
         for branch in ("main", "master"):
             try:
-                md = fetcher(
+                md = _call_fetcher(
+                    fetcher,
                     f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/README.md",
-                    512 * 1024).decode("utf-8", "ignore")
+                    512 * 1024, allow_truncate=True).decode("utf-8", "ignore")
             except Exception:
                 continue
             if not md:
@@ -126,12 +153,12 @@ def enrich(links, extra="", fetcher=_fetch):
             if round_no >= len(images) or used >= TOTAL_EMBED_BUDGET:
                 continue
             try:
-                data = fetcher(images[round_no], MAX_IMG)
+                data = _call_fetcher(fetcher, images[round_no], MAX_IMG)
             except Exception:
                 continue
             mime = ("image/png" if data[:8] == b"\x89PNG\r\n\x1a\n" else
                     "image/jpeg" if data[:3] == b"\xff\xd8\xff" else
-                    "image/webp" if data[:4] == b"RIFF" else "")
+                    "image/webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else "")
             if not mime or len(data) <= 3000:  # skip tiny icons/spacers
                 continue
             uri = f"data:{mime};base64," + base64.b64encode(data).decode()
