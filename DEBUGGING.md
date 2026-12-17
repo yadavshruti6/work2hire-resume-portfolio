@@ -32,7 +32,7 @@ nothing here needs the live deployment.
 | Case | Result |
 |---|---|
 | Empty file | 400 "The uploaded file is empty" |
-| Missing resume field | 400 "Please choose a PDF resume" |
+| Missing resume field | 400 "Please choose a PDF or DOCX resume" |
 | `.txt` / renamed non-PDF | 415 |
 | Corrupt PDF | 422 "Could not read this PDF…" |
 | Scanned/image PDF (no text) | 422 with "upload a text-based PDF" guidance (no OCR) |
@@ -355,3 +355,28 @@ use, and fixed what broke (`tests/test_parser_variety_20261217.py`, 24 tests):
 Known limit that stays: a two-column resume whose sidebar text arrives
 before the name can still misplace it. Review Your Profile is the safety
 net, and the app shows "Portfolio" rather than inventing a person.
+
+## Botanical background + evaluator polish (17 Dec, later)
+
+The landing page gained an original procedural-SVG botanical layer
+(palm fronds, trailing terracotta/taupe vines framing an empty centre,
+dark oval leaves, fine grass and one soft flower) in the hero and final
+call to action. It is static, clipped, inert and hidden from assistive
+tech, and tests prove none of its markup reaches generated portfolio
+HTML. Overflow was re-measured at 320/390/768/1440 — clean.
+
+Walking the evaluator journey on a fresh server caught three real rough
+edges, all fixed with regression tests
+(`tests/test_evaluator_polish_20261217.py`):
+
+- A missing `pypdf` install was reported as "your PDF may be corrupted".
+  The server now owns its setup problem with a 500 and the install command.
+- A corrupted DOCX was also called a corrupted PDF; the message now
+  names the actual format, and "please choose a PDF resume" became
+  "PDF or DOCX" everywhere, README included.
+- The local dev server answered 413 without reading the body, so clients
+  saw a dropped connection instead of the error. It drains the oversized
+  body (capped) first.
+
+Landing screenshots were retaken from the current build in light and
+dark, desktop and mobile. Full suite: 5210 tests.

@@ -104,7 +104,7 @@ def read_fields(content_type, body):
     headers = (f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n").encode()
     message = BytesParser(policy=policy.default).parsebytes(headers + body)
     if not message.is_multipart():
-        raise UploadError("Please choose a PDF resume", 400)
+        raise UploadError("Please choose a PDF or DOCX resume", 400)
     fields = {}
     for part in message.iter_parts():
         name = part.get_param("name", header="content-disposition")
@@ -118,7 +118,7 @@ def read_resume_upload(content_type, body):
     """Return (filename, bytes) for the 'resume' multipart field."""
     fields = read_fields(content_type, body)
     if "resume" not in fields or not fields["resume"][0]:
-        raise UploadError("Please choose a PDF resume", 400)
+        raise UploadError("Please choose a PDF or DOCX resume", 400)
     return fields["resume"]
 
 
@@ -146,7 +146,7 @@ def generate(content_type, body):
             "Please use a smaller photo or resume.", 413)
     fields = read_fields(content_type, body)
     if "resume" not in fields or not fields["resume"][0]:
-        raise UploadError("Please choose a PDF resume", 400)
+        raise UploadError("Please choose a PDF or DOCX resume", 400)
     filename, data = fields["resume"]
     is_pdf = filename.lower().endswith(".pdf")
     is_docx = filename.lower().endswith(".docx")
@@ -170,8 +170,12 @@ def generate(content_type, body):
         text = extract_pdf_text(data) if is_pdf else extract_docx_text(data)
     except ValueError as exc:  # password / scanned / too many pages
         raise UploadError(str(exc), 422) from exc
-    except Exception as exc:  # corrupted PDF internals
-        raise UploadError("Could not read this PDF; it may be corrupted", 422) from exc
+    except ImportError as exc:  # server setup, not the user's file
+        raise UploadError("The server is missing its PDF library. "
+                          "Run pip install -r requirements.txt and try again.", 500) from exc
+    except Exception as exc:  # corrupted file internals
+        kind = "PDF" if is_pdf else "DOCX"
+        raise UploadError(f"Could not read this {kind}; it may be corrupted", 422) from exc
     t_extract = time.perf_counter()
     profile = parse_resume_text(text)
     t_parse = time.perf_counter()
@@ -229,7 +233,7 @@ class handler(BaseHTTPRequestHandler):
             except ValueError:
                 raise UploadError("Invalid upload request", 400)
             if length <= 0:
-                raise UploadError("Please choose a PDF resume", 400)
+                raise UploadError("Please choose a PDF or DOCX resume", 400)
             if length > COMBINED_MAX + 65536:  # resume + optional photo
                 raise UploadError(
                     "Resume and photo together are too large "

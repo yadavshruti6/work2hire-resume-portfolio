@@ -44,6 +44,16 @@ class Handler(BaseHTTPRequestHandler):
             with open(not_found, encoding="utf-8") as fh:
                 self._send(404, fh.read())
 
+    def _drain(self, length):
+        # Read and discard an oversized body (capped) before answering,
+        # so the client gets the 413 instead of a dropped connection.
+        remaining = min(length, 16 * 1024 * 1024)
+        while remaining > 0:
+            chunk = self.rfile.read(min(65536, remaining))
+            if not chunk:
+                break
+            remaining -= len(chunk)
+
     def do_POST(self):
         # Accept both paths: Vercel may route /api/generate.py here.
         if urlparse(self.path).path.rstrip("/") in ("/api/render", "/api/render-profile"):
@@ -55,6 +65,7 @@ class Handler(BaseHTTPRequestHandler):
                 if length <= 0:
                     raise UploadError("Invalid profile data", 400)
                 if length > RENDER_MAX:
+                    self._drain(length)
                     raise UploadError("Edited profile is too large", 413)
                 result = render_profile(self.rfile.read(length))
                 return self._send(200, json.dumps(result, ensure_ascii=False, separators=(",", ":")), "application/json")
@@ -70,8 +81,9 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 raise UploadError("Invalid upload request", 400)
             if length <= 0:
-                raise UploadError("Please choose a PDF resume", 400)
+                raise UploadError("Please choose a PDF or DOCX resume", 400)
             if length > COMBINED_MAX + 65536:
+                self._drain(length)
                 raise UploadError("Resume and photo together are too large (max 4.3 MB combined).", 413)
             result = generate(self.headers.get("Content-Type", ""), self.rfile.read(length))
             self._send(200, json.dumps(result, ensure_ascii=False, separators=(",", ":")), "application/json")

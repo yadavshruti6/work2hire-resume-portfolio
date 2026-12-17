@@ -1,7 +1,7 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5197%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5210%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5197 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
+| Tests | `unittest` (5210 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
 
 The assessment allows any technology stack; see the stack-choice note at
 the end of this README for why this zero-build stack was chosen.
@@ -56,6 +56,11 @@ text/background pairs in both appearances meet WCAG AA contrast (≥ 4.5:1).
 ![Landing page — Cream Gold Light](screenshots/07-landing-light.png)
 
 ![Landing page — Midnight Gold Dark](screenshots/07-landing-dark.png)
+
+The botanical watercolor leaves in the hero and closing section are
+original procedural SVG drawn in code (fronds, vines, grass and one
+flower), not a stock image or an external asset. They live only on the
+landing page; generated portfolios keep their own clean themes.
 
 There are exactly **30 themes**, built from 30 premium palettes
 (Background | Primary | Secondary | Accent, exact codes in the table
@@ -242,7 +247,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5197 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5210 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -386,7 +391,7 @@ Real error responses:
 curl -X POST localhost:8000/api/generate-portfolio -F "resume=@bad.pdf"
 # 415  {"error": "That file is not a valid PDF"}
 curl -X POST localhost:8000/api/generate-portfolio
-# 400  {"error": "Please choose a PDF resume"}
+# 400  {"error": "Please choose a PDF or DOCX resume"}
 ```
 
 ### Design decisions, and why
@@ -487,7 +492,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5197 tests), and documentation (this README, real screenshots, sample
+5210 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
