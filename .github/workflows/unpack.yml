@@ -17,7 +17,7 @@ jobs:
           unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
           if [ -d /tmp/unpacked/work2hire-resume-portfolio ]; then SRC=/tmp/unpacked/work2hire-resume-portfolio; else SRC=/tmp/unpacked; fi
           ls -la "$SRC"
-          grep -R -E '5,?092' "$SRC/README.md" "$SRC"/docs/*.md
+          grep -E '5,?092' "$SRC/README.md"
           rsync -a --delete --exclude '.git' --exclude 'work2hire-resume-portfolio.zip' "$SRC"/ ./
           rm -f work2hire-resume-portfolio.zip .github/workflows/unpack.yml
           git config user.name "github-actions[bot]"
