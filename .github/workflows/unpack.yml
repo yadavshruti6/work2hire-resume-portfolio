@@ -29,10 +29,11 @@ jobs:
           test -f "$SRC/app.py"
           test -f "$SRC/vercel.json"
           test -d "$SRC/templates"
-          test -d "$SRC/static"
+          grep -q -E "5,?086" "$SRC/README.md"
+          grep -n -E "5,?086" "$SRC/README.md" | head -40 || true
           grep -n -i "theme" "$SRC/README.md" | head -40 || true
           find "$SRC" -type f | wc -l
-          rsync -a --delete --exclude .git --exclude .github --exclude work2hire-resume-portfolio.zip "$SRC"/ ./
+          rsync -a --delete --exclude .git --exclude .github --exclude work2hire-resume-portfolio.zip "$SRC"/ .
           rm -f work2hire-resume-portfolio.zip .github/workflows/unpack.yml
           rmdir .github/workflows .github 2>/dev/null || true
           git config user.name "github-actions[bot]"
@@ -40,7 +41,5 @@ jobs:
           git add -A
           git status --short
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Fix README theme order [skip unpack]"
+          git commit -m "Deploy 5086 final [skip unpack]"
           git push
-
-# retrigger
