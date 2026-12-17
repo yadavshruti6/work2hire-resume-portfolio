@@ -1,7 +1,7 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5211%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5240%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5211 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
+| Tests | `unittest` (5240 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
 
 The assessment allows any technology stack; see the stack-choice note at
 the end of this README for why this zero-build stack was chosen.
@@ -53,9 +53,9 @@ choice is tapped, the page follows `prefers-color-scheme` into the same
 pair; the visible **☀ Light / 🌙 Dark** toggle is in the nav, and
 text/background pairs in both appearances meet WCAG AA contrast (≥ 4.5:1).
 
-![Landing page — Cream Gold Light](screenshots/07-landing-light.png)
+![Landing page — Cream Gold Light, final build](screenshots/20-landing-botanical-final.png)
 
-![Landing page — Midnight Gold Dark](screenshots/07-landing-dark.png)
+![Landing page — Midnight Gold Dark, final build](screenshots/21-landing-dark-final.png)
 
 The botanical watercolour that frames the whole landing page is original
 procedural SVG drawn in code — corner sweeps whose vines share one corner
@@ -102,7 +102,7 @@ external images, works offline in the download, light and dark.
 | Blue × White (`royal-blue-white`) | Navy | `#0B1F3A` | `#2457A6` | `#DCE6F2` | `#55B7E8` |
 | Slate Cyan (`slate-cyan`) | Slate Cyan | `#17212B` | `#526779` | `#D9E3EA` | `#25C6DA` |
 | Graphite (`graphite`) | Graphite | `#20272A` | `#63866B` | `#D5E2D5` | `#A6D17B` |
-| Cobalt Glass (`blue`) | Cobalt | `#142B62` | `#315DCE` | `#E9EEFF` | `#77A7FF` |
+| Cobalt Glass (`blue`) | Cobalt | `#142B62` | `#315DCE` | `#E9EEFF` | `#7DADFF` |
 | Indigo (`indigo`) | Indigo | `#20213D` | `#6869A8` | `#DADCF0` | `#A9B8D8` |
 | Teal Navy (`teal-navy`) | Teal Navy | `#082D35` | `#087F8C` | `#C8E6E8` | `#44D6C5` |
 | Neon Purple (`neon-purple`) | Neon Purple | `#160B2B` | `#7C3AED` | `#D8B4FE` | `#F472B6` |
@@ -260,7 +260,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5211 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5240 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -510,7 +510,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5211 tests), and documentation (this README, real screenshots, sample
+5240 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
@@ -596,7 +596,9 @@ only optional variable (`PORT`).
   `--measure:68ch`, balanced headings. System-font stacks only — no webfont
   download, so no layout shift and the downloaded file works fully offline.
 - **Contrast**: all 30 themes verified AA (≥4.5:1) for text, muted and accent
-  on their dark background, and accent darkened to AA on the light background;
+  on their dark background and panel, accent darkened to AA on the light
+  background, and the ink on accent surfaces (buttons, badges, initials)
+  chosen per mode so it stays readable on a bright dark-theme accent;
   all 30 themes × 4 layouts render in light and dark (240 combinations) — covered by
   `tests/test_final_audit.py`.
 - **Claims**: resume processed in memory, never stored/shared; the only

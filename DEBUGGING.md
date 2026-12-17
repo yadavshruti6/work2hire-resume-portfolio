@@ -413,3 +413,39 @@ provably untouched, page about 54 KB gzipped, and a fresh-server
 end-to-end pass (sample and real resumes, review, theme switch, preview,
 download, error cases) came back with no console errors and generation in
 well under 200 ms. Full suite: 5211 tests.
+
+### Deep QA, evening of 17 Dec 2026
+
+I fed the parser resume shapes the sample never covers, hand-built a
+DOCX the way Word actually writes one, measured contrast instead of
+eyeballing it, and measured a headless browser at 320/390/768px. Four
+real bugs came out of it.
+
+The DOCX one mattered most. Word stores bullets as numbering rather
+than a glyph, and spacing as tab and break nodes, but the extractor
+joined only the text runs. A tab glued the email to the city, a break
+glued "SUMMARY" to the sentence after it, and every short bullet
+looked like a new project with its own empty card. The extractor now
+walks each paragraph in document order and marks numbered paragraphs
+as bullets.
+
+Next, any resume that put the name on the same line as the email lost
+the name entirely, and the job title underneath became the person.
+The parser now tests each segment of that line with the contact tokens
+removed, which also covers "Name - Role", single names, five-word
+names and initials, while a lone city in a contact strip still cannot
+become a person.
+
+Contrast was the quiet one: body text passed AA in all 30 themes, but
+buttons, badges and initials were white on a bright accent, which
+measures 1.1-2.5:1 in dark mode. An `--on-accent` token now follows
+the mode (and a custom accent brings its own ink), and every theme
+clears 4.5:1 in both modes. Finally, a project cover's aspect ratio
+plus its minimum height forced it 304px wide, so it overflowed a 320px
+phone even for an ordinary resume, and one unbreakable token could
+stretch a timeline card past 1500px. Both stay inside the card now.
+
+Smaller: `.NET` keeps its dot, `dev.to` is a link, a US phone number
+keeps its bracket, and a location may carry a postcode or accents.
+29 new tests, full suite 5240 passing, and the real resumes still
+parse exactly as they did before.

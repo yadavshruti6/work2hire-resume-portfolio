@@ -41,12 +41,13 @@ KNOWN_SKILLS = ["Python", "JavaScript", "TypeScript", "React", "Next.js", "Node.
                 "Linux", "Angular", "Vue", "Express", "Firebase", "Supabase", "Kafka",
                 "LangChain", "LangGraph", "Prisma", "Hibernate", "Jetpack Compose", "Android"]
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-PHONE = re.compile(r"(\+?\d[\d\s().-]{8,}\d)")
+PHONE = re.compile(r"(\+?\(?\d[\d\s().-]{8,}\d)")
 URL = re.compile(
     r"https?://[^\s<>\"')\]}]+"
     r"|www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s<>\"')\]}]*"
+    r"|dev\.to/[^\s<>\"')\]}]+"
     r"|(?:github|linkedin|leetcode|gitlab|bitbucket|kaggle|hackerrank|"
-    r"codechef|codeforces|medium|dev\.to|youtube|twitter|x)\.com/[^\s<>\"')\]}]+"
+    r"codechef|codeforces|medium|youtube|twitter|x)\.com/[^\s<>\"')\]}]+"
     r"|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|io|dev|in|app|site|me|co|ai|xyz|net|org)/[^\s<>\"')\]}]+",
     re.I)
 DATE = re.compile(r"\b(19|20)\d{2}\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
@@ -196,17 +197,25 @@ def group_entries(items, kind):
     return [e for e in entries if e["title"] or e["details"]][:12]
 
 
+def _skill_value(v):
+    v = re.sub(r"[★☆*]+", "", v).strip()
+    v = v.rstrip(".")  # "Vue.js." at the end of a line is Vue.js
+    # A leading dot is punctuation everywhere except ".NET", which a
+    # plain strip(" .") used to turn into "NET".
+    return v if re.match(r"\.NET\b", v, re.I) else v.lstrip(". ").strip()
+
+
 def parse_skills(items, full_text):
     groups, flat = {}, []
     for _b, line in items:
         if ":" in line and len(line.split(":", 1)[0]) < 42:
             cat, rest = line.split(":", 1)
-            vals = [re.sub(r"[★☆*]+", "", v).strip(" .") for v in re.split(r"[,|•;]|\s+/\s+", rest) if 0 < len(v.strip()) < 45]
+            vals = [_skill_value(v) for v in re.split(r"[,|•;]|\s+/\s+", rest) if 0 < len(v.strip()) < 45]
             if vals:
-                groups.setdefault(re.sub(r"\b(ai|ml|ui|ux|api|sql|aws|iot)\b",lambda m:{"ai":"AI","ml":"ML","ui":"UI","ux":"UX","api":"API","sql":"SQL","aws":"AWS","iot":"IoT"}[m.group(1).lower()],cat.strip().title(),flags=re.I), []).extend(vals)
+                groups.setdefault(re.sub(r"\b(ai|ml|ui|ux|api|sql|aws|iot|devops|ios|macos)\b",lambda m:{"ai":"AI","ml":"ML","ui":"UI","ux":"UX","api":"API","sql":"SQL","aws":"AWS","iot":"IoT","devops":"DevOps","ios":"iOS","macos":"macOS"}[m.group(1).lower()],cat.strip().title(),flags=re.I), []).extend(vals)
                 flat.extend(vals)
                 continue
-        vals = [re.sub(r"[★☆*]+", "", v).strip(" .") for v in re.split(r"[,|•;]|\s+/\s+", line) if 0 < len(v.strip()) < 45]
+        vals = [_skill_value(v) for v in re.split(r"[,|•;]|\s+/\s+", line) if 0 < len(v.strip()) < 45]
         if vals:
             # Includes one-skill-per-bullet layouts (single value per line).
             groups.setdefault(list(groups)[-1] if groups else "Skills", []).extend(vals)
@@ -242,34 +251,88 @@ def parse_resume_text(text):
     _ROLE = re.compile(r"develop|engineer|analyst|designer|scientist|intern|manager|"
                        r"architect|consultant|specialist|student|graduate|programmer|"
                        r"full.?stack|front.?end|back.?end|software|data|devops|sde\b", re.I)
+    _ROLE_WORD = re.compile(
+        r"\b(?:develop\w*|engineer\w*|analyst|designer|scientist|intern|manager|"
+        r"architect|consultant|specialist|student|graduate|programmer|software|"
+        r"data|devops|sde|fullstack|frontend|backend)\b|full.?stack|front.?end|back.?end", re.I)
+    _NOT_NAME = {"curriculum vitae", "resume", "cv", "portfolio", "linkedin",
+                 "github", "leetcode", "contact", "profile", "objective"}
+
+    def _name_candidate(seg, allow_single):
+        # "Asha Rao, B.Tech" - the credential is not part of the name.
+        seg = re.sub(r",\s*(?:b\.?tech|m\.?tech|b\.?e|m\.?s|b\.?s|ph\.?d|mba|bca|mca)\.?$",
+                     "", seg.strip(), flags=re.I)
+        words = seg.split()
+        if (not words or len(words) > 6 or (len(words) == 1 and not allow_single)
+                or seg.lower() in _NOT_NAME or _ROLE_WORD.search(seg)
+                or all(w.lower().strip(".") in _NOT_NAME for w in words)
+                or not all(re.fullmatch(r"[^\W\d_](?:[^\W_]|[.'-])*", w, re.UNICODE)
+                           for w in words)):
+            return ""
+        if len(words) == 1 and (len(seg) < 2 or not seg[0].isupper()):
+            return ""
+        if seg.isupper():
+            seg = re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), seg.title())
+        return seg
+
+    def _headline_case(h):
+        if h.isupper():
+            h = re.sub(r"\b(ai|ml|ui|ux|api|iot|ece|sde|qa|devops)\b",
+                       lambda m: {"iot": "IoT", "devops": "DevOps"}.get(
+                           m.group(1).lower(), m.group(1).upper()),
+                       h.title(), flags=re.I)
+        return h
+
+    role_hint = ""
     for _b, line in preamble[:8]:
+        if not name:
+            # The name often shares its line with the contact strip or
+            # the role ("Asha Rao | asha@x.com | +91...", "Asha Rao -
+            # Software Engineer"). Skipping any line that held an email
+            # meant the next line, the job title, became the person's
+            # name. Test each segment instead, with contact tokens
+            # removed; a lone word only counts when it is the whole
+            # line, so "Kota | asha@x.com" cannot become a person.
+            segments = re.split(r"[|•·]", line)
+            for seg in segments:
+                parts = re.split(r"\s+[-–—]\s+", seg.strip(), maxsplit=1)
+                cand = PHONE.sub(" ", EMAIL.sub(" ", URL.sub(" ", parts[0])))
+                cand = re.sub(r"\s+", " ", cand).strip(" ,;-")
+                found = _name_candidate(cand, len(segments) == 1 and len(parts) == 1
+                                        and cand == line.strip())
+                if found:
+                    name = found
+                    rest = parts[1:] + [x for x in segments if x is not seg]
+                    for other in rest:
+                        other = other.strip()
+                        if (_ROLE.search(other) and len(other) < 90
+                                and not (EMAIL.search(other) or URL.search(other))):
+                            role_hint = other
+                            break
+                    break
+            if name and role_hint:
+                headline = _headline_case(role_hint)
+                break
+            if not name and not role_hint:
+                for seg in segments:
+                    seg = seg.strip()
+                    if (_ROLE.search(seg) and len(seg) < 90
+                            and not (EMAIL.search(seg) or URL.search(seg))):
+                        role_hint = seg
+                        break
+            continue
         if EMAIL.search(line) or PHONE.search(line) or URL.search(line):
             continue
-        if "|" in line and not name:
-            continue  # contact strips sit above the name in some templates
-        if not name:
-            # "Asha Rao, B.Tech" / "Asha Rao, PhD" - the credential is not
-            # part of the person's name.
-            line = re.sub(r",\s*(?:b\.?tech|m\.?tech|b\.?e|m\.?s|b\.?s|ph\.?d|mba|bca|mca)\.?$",
-                          "", line, flags=re.I)
-        words = line.split()
-        if (not name and 1 < len(words) <= 4
-                and all(re.fullmatch(r"[^\W\d_](?:[^\W_]|[.'-])*", w, re.UNICODE) for w in words)
-                and line.lower() not in ("curriculum vitae", "resume", "cv")):
-            name = line.title() if line.isupper() else line
-        elif name and not headline and len(line) < 90:
+        if not headline and len(line) < 90:
             # "Kota, Rajasthan" under the name is a location, not a job
             # title; keep looking for a line that reads like a role.
-            if re.fullmatch(r"[A-Z][\w .'-]+,\s*[A-Z][\w .'-]+", line) and not _ROLE.search(line):
+            if re.fullmatch(r"[^\W\d_][\w .'-]+,\s*[^\W\d_][\w .'-]+(?:\s+\d{3,6})?",
+                            line, re.UNICODE) and not _ROLE.search(line):
                 continue
-            headline = line
-            if headline.isupper():
-                headline = re.sub(
-                    r"\b(ai|ml|ui|ux|api|iot|ece|sde|qa|devops)\b",
-                    lambda m: {"iot": "IoT", "devops": "DevOps"}.get(m.group(1).lower(),
-                                                                     m.group(1).upper()),
-                    headline.title(), flags=re.I)
+            headline = _headline_case(line)
             break
+    if not headline and role_hint:
+        headline = _headline_case(role_hint)
     m = EMAIL.search(text)
     email = m.group(0).rstrip(".") if m else ""
     def _phone_score(cand, line):
@@ -330,9 +393,9 @@ def parse_resume_text(text):
     for _b, line in preamble[:8]:
         for seg in re.split(r"[|•·]", line.replace("\xa0", " ")):
             seg = seg.strip(" \t,-")
-            if (re.fullmatch(r"[A-Z][A-Za-z .'-]{1,30},\s*[A-Z][A-Za-z .'-]{1,30}", seg)
+            if (re.fullmatch(r"[^\W\d_][\w .'-]{1,30},\s*[^\W\d_][\w .'-]{1,30}(?:\s+\d{3,6})?", seg, re.UNICODE) and seg[0].isupper()
                     and not _NOT_PLACE.search(seg) and not EMAIL.search(seg)
-                    and len(seg.split()) <= 5 and seg != name):
+                    and len(seg.split()) <= 6 and seg != name):
                 location = re.sub(r"\s+", " ", seg)
                 break
         if location:
@@ -404,9 +467,26 @@ def extract_docx_text(data: bytes) -> str:
     ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
     lines = []
     for p in root.iter(ns + "p"):
-        t = "".join(n.text or "" for n in p.iter(ns + "t"))
-        if t.strip():
-            lines.append(t.strip())
+        # Walk the paragraph in document order. Joining only the <w:t>
+        # runs glued words together wherever Word had put a tab or a
+        # line break ("Karnatakaasha@example.com", "SUMMARYBuilds..."),
+        # which lost the email and the whole summary section.
+        chunks = []
+        for n in p.iter():
+            if n.tag == ns + "t":
+                chunks.append(n.text or "")
+            elif n.tag == ns + "tab":
+                chunks.append(" | ")
+            elif n.tag in (ns + "br", ns + "cr"):
+                chunks.append("\n")
+        # Word bullets are numbering, not a glyph in the text, so
+        # without this every short bullet looked like a new project
+        # and got its own empty card.
+        numbered = p.find(f"{ns}pPr/{ns}numPr") is not None
+        for i, t in enumerate("".join(chunks).split("\n")):
+            t = t.strip(" |")
+            if t:
+                lines.append(("• " if numbered and i == 0 else "") + t)
     text = "\n".join(lines)
     try:
         rels = z.read("word/_rels/document.xml.rels").decode("utf-8", "ignore")

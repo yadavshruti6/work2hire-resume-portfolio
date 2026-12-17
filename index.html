@@ -934,7 +934,7 @@ const THEMES=[
 ["emerald-forest","Forest Green × Mint","#D6C18A","#0E6B50","#F4EFE2","#082B22","#0d3d30","#F4EFE2","#c8d8c8"],
 ["cream-gold","Cream Gold","#8c5a24","#7a4f22","#96682e","#F8F1E3","#fffaf0","#33261a","#6f5a44"],
 ["midnight-gold","Midnight Gold","#D4AF37","#F5E6C8","#8C6A2F","#0B0B0B","#171410","#F5E6C8","#d8c9a8"],
-["blue","Cobalt Glass","#77A7FF","#315DCE","#E9EEFF","#142B62","#1d3a7d","#E9EEFF","#b9c8f0"],
+["blue","Cobalt Glass","#7DADFF","#315DCE","#E9EEFF","#142B62","#1d3a7d","#E9EEFF","#b9c8f0"],
 ["indigo","Indigo","#A9B8D8","#6869A8","#DADCF0","#20213D","#2c2d52","#DADCF0","#b4b8d8"],
 ["midnight-cyan","Cyber Tech","#00D6C9","#0B5365","#7CFFCB","#031824","#082a3a","#E0FFFA","#9fd8d4"],
 ["deep-space","Deep Space","#6554F0","#252D60","#00C8FF","#080B20","#12163a","#EEF0FF","#aab4e0"],
@@ -1373,7 +1373,7 @@ function aaOnLight(hex){let h=hex.replace('#','');
 function applyCustom(){
  if(!portfolio)return;
  let css='';
- if(customAccent)css+='body{--a1:'+customAccent+'}body.light{--a1:'+aaOnLight(customAccent)+'}';
+ if(customAccent)css+='body{--a1:'+customAccent+';--on-accent:'+(lum(customAccent)>0.18?'#111111':'#ffffff')+'}body.light{--a1:'+aaOnLight(customAccent)+';--on-accent:#ffffff}';
  if($('densitySel').value==='compact')
   css+='section{padding:30px 0 4px}.card{padding:16px}.hero{padding-top:110px}body{font-size:15px}';
  document.querySelectorAll('.vis').forEach(c=>{
