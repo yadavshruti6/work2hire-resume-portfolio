@@ -110,3 +110,41 @@ as resume skills the parser can recognise and badge); a test
    hyphen/apostrophe names preserved.
 6. Single-letter skill "C" was dropped by the skill-length filter.
 7. `_short` could exceed its length limit by the ellipsis character.
+
+## PDF section-by-section (final check, 17 Dec 2026 night)
+
+| § | Requirement | Status |
+|---|---|---|
+| 01 | Uploaded resume → professional portfolio, simple and user-friendly | ✅ One-tap sample demo plus upload; light first screen after the text pass |
+| 02.1 | PDF upload | ✅ Drag-drop and browse; DOCX too |
+| 02.2 | Parsing and extraction | ✅ `parser.py`, heading aliases, de-spaced Canva headings |
+| 02.3 | Structured profile, organised sections | ✅ One `{title, subtitle, details}` shape everywhere |
+| 02.4 | Generated, professionally designed site; no manual data entry | ✅ Review is optional correction, never required entry |
+| 03 | Upload / parsing / backend / generation / clean UI / responsive / error handling | ✅ All seven; 400/413/415/422 with specific messages, verified live and in tests |
+| 04 | Name+headline, About, Education, Experience, Skills, Projects, Certifications, Contact+links; hide missing, invent nothing | ✅ All 64 section subsets tested |
+| 05 | Any stack; database not mandatory | ✅ Vanilla + Python stdlib + `pypdf`; no database |
+| 06 | AI permitted; understand, verify, explain, own it | ✅ 5,399 tests, `INTERVIEW.md`, `DEBUGGING.md` |
+| 07 | Repo: frontend+backend source, README, setup, stack, API config, screenshots of app and generated portfolio, approach | ✅ Screenshots retaken on the current build; stale gallery removed |
+| 07 | No API keys/passwords; env vars where required | ✅ No secrets exist; `.env.example` documents `PORT` only |
+| 07 | Synthetic demo; deployment optional | ✅ Fictional Kabir Malhotra; live on Vercel anyway |
+| 09 | Basic scope; auth/payments/templates/domains not required | ✅ Core flow first; themes are presentation, not scope creep into accounts or billing |
+| 10 | Demo, explain code, minor modification | ✅ `INTERVIEW.md` walkthrough plus two safe live changes |
+
+### Evaluation weights, honestly
+
+- **Functionality 30** — the strongest part. End to end works for PDF
+  and DOCX, real and synthetic resumes, with specific errors.
+- **UI/UX 25** — cream-gold identity, light text, clean cards, mobile
+  checked at 390 px. Taste is subjective, so nobody can promise this
+  slice in full.
+- **Backend/API 20** — validation by content, limits, timings,
+  stateless re-render, health check. No database, by design.
+- **Code quality 15** — clear module split and a large test suite,
+  with one honest caveat: `portfolio.py` and `index.html` are big
+  single files. Splitting them tonight would risk the submission.
+- **Documentation 10** — README, this audit, `INTERVIEW.md`,
+  `DEBUGGING.md`, current screenshots, real API examples.
+
+What can't honestly be called 100: OCR for scanned PDFs, perfect
+parsing of two-column sidebar resumes, CI enabled in the repo (the
+workflow file is ready in `docs/ci.yml`), and a chosen licence.

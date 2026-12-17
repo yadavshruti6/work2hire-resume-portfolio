@@ -155,7 +155,6 @@ external images, works offline in the download, light and dark.
    file (no CDN, no webfonts, no external requests) named after the
    candidate.
 
-![Theme studio](screenshots/02-theme-studio.png)
 
 ## Highlights
 
@@ -222,7 +221,6 @@ external images, works offline in the download, light and dark.
 
 ![Generated portfolio — Cream Gold light (sample data)](screenshots/08-generated-cream-gold.png)
 
-![Generated portfolio — Midnight Gold dark (sample data)](screenshots/09-generated-midnight-gold.png)
 
 ## Run locally
 
@@ -497,53 +495,40 @@ resume + photo budget is 4.3 MB.
 - There is deliberately no account system, database or hosting of
   generated portfolios — the output is a file you own.
 
-## Assessment mapping
+## Assessment mapping (PDF, point by point)
 
-Built for the Work2Hire Full Stack Technical Assessment
-(IIIT Kota): end-to-end functionality (upload → parse → generate →
-download), UI/UX and portfolio design (30 themes, 4 layouts,
-light/dark, charts), backend/API integration (validation, error codes,
-timings, GitHub enrichment), code quality (small focused modules,
-5399 tests), and documentation (this README, real screenshots, sample
-files).
+Built for the Work2Hire Full Stack Technical Assessment (IIIT Kota).
+The full honest audit is in `REQUIREMENT-AUDIT.md`; the short version:
 
-![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
+| PDF section | What it asks | Where it is |
+|---|---|---|
+| 01 Problem | Resume → professional portfolio website | Upload → generated standalone site, no manual data entry |
+| 02 Build | PDF upload, parsing, structured data, generated site | `api/generate.py` → `parser.py` → profile JSON → `portfolio.py` |
+| 03 Functional | Upload, parsing, backend, generation, clean UI, responsive, error handling | All seven; errors are specific 400/413/415/422 JSON messages |
+| 04 Sections | Name/headline, About, Education, Experience, Skills, Projects, Certifications, Contact | Every section renders from resume data; missing ones are hidden, never invented |
+| 05 Stack | Any stack, database not mandatory | Vanilla HTML/CSS/JS + Python stdlib + `pypdf`; no database, nothing stored |
+| 06 AI use | Permitted; understand and explain the code | `INTERVIEW.md` is the five-minute walkthrough and safe live changes |
+| 07 Submission | Repo with source, README, setup, stack, API config, screenshots, approach; no secrets; synthetic demo | This README, `.env.example` (no secrets exist), fictional Kabir Malhotra sample |
+| 08 Evaluation | Functionality 30, UI/UX 25, backend/API 20, code quality 15, docs 10 | End-to-end first; themes/layouts; validation + timings; 5,399 tests; this documentation |
+| 09 Scope | Keep it basic; auth/payments/domains not required | None of those; the core flow is the product |
+| 10 Selection | Demo, explain code, minor modification | One-tap sample demo, `INTERVIEW.md`, themes and limits are single values |
 
+## Screenshots (current build, 17 Dec 2026)
 
-![Mobile landing](screenshots/04-landing-mobile.png)
+![Landing page, desktop — final Cream Gold](screenshots/20-landing-botanical-final.png)
+*Landing (desktop): one-line hero, sample demo on the first screen.*
 
-![Landing — desktop, refined UI/UX](screenshots/10-landing-desktop-uiux.png)
+![Landing page, desktop — Midnight Gold dark](screenshots/21-landing-dark-final.png)
+*Landing (dark).*
 
-![Landing — mobile, refined UI/UX](screenshots/11-landing-mobile-uiux.png)
+![Landing page, mobile](screenshots/22-landing-mobile-final.png)
+*Landing (mobile, 390 px).*
 
-![Generated portfolio preview — mobile (sample data)](screenshots/12-generated-mobile-uiux.png)
+![Generated portfolio, desktop — fictional sample](screenshots/24-generated-desktop-final.png)
+*Generated portfolio from the fictional sample resume (desktop). Clean project cards, no generated illustrations.*
 
-
-## Latest screenshots (17 Dec 2026 build)
-
-![Landing page, desktop — final botanical Cream Gold](screenshots/20-landing-botanical-final.png)
-*Landing (desktop, final build): botanical watercolour, Cream Gold.*
-
-![Landing page, desktop — final Midnight Gold dark](screenshots/21-landing-dark-final.png)
-*Landing (desktop, final build): Midnight Gold dark.*
-
-![Landing page, mobile — final build](screenshots/22-landing-mobile-final.png)
-*Landing (mobile, final build).*
-
-![Landing page, desktop — premium copy, Cream Gold](screenshots/13-landing-desktop-latest.png)
-*Landing (desktop): hero, upload card, labelled live demo.*
-
-![Generated sample with Review Your Profile](screenshots/15-generated-sample.png)
-*After generation: real counts, sections detected, Review Your Profile, theme studio.*
-
-![Theme selection and review](screenshots/16-theme-review.png)
-*Fine-tune the details: 30 themes previewed with extracted data.*
-
-![Landing page, mobile](screenshots/17-landing-mobile-latest.png)
-*Landing (mobile, 390 px): responsive, no horizontal overflow.*
-
-![Botanical watercolour across every section](screenshots/19-leaves-across-sections.png)
-*One synced background system: corner sweeps and rising stems in a steady cadence, soft behind the copy.*
+![Generated portfolio, mobile — fictional sample](screenshots/23-generated-mobile-final.png)
+*The same generated portfolio on mobile.*
 
 ## Preview iframe & sandboxing
 
