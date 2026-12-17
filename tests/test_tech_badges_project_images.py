@@ -135,11 +135,11 @@ class ProjectImagePanel(unittest.TestCase):
         self.assertIn('id="projImgCount"', self.index)
         self.assertIn('id="projImgMsg"', self.index)
         self.assertIn("Screenshots speak louder than descriptions.", self.index)
-        # Panel sits in the result section, above the preview frame.
+        # Panel sits below the preview frame so the portfolio shows first.
         self.assertLess(self.index.index('id="result"'),
                         self.index.index('id="projImgPanel"'))
-        self.assertLess(self.index.index('id="projImgPanel"'),
-                        self.index.index('id="frameWrap"'))
+        self.assertLess(self.index.index('id="frameWrap"'),
+                        self.index.index('id="projImgPanel"'))
 
     def test_rows_from_profile_projects_string_or_object(self):
         for marker in ("renderProjImgPanel", "profileData.projects",

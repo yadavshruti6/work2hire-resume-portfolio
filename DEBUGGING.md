@@ -269,4 +269,16 @@ python -m unittest discover -s tests -v
   casing preserved (parser categories, skill groups, charts), role
   cycling no longer splits "AI/ML Engineer" on the slash. Cream gold
   preserved. Tests: tests/test_live_glitches_20261217.py (6 tests).
-  Full suite 5086 tests passing.
+  Full suite 5092 tests passing.
+
+## Direct-to-portfolio flow (17 Dec 2026)
+- After Build, the page now scrolls straight to the generated portfolio frame
+  (previously it stopped at the top of the preview section, above marketing
+  copy and a 17-control toolbar, so the portfolio was off-screen).
+- Preview section reordered: portfolio first, then Download/View/theme/layout/
+  device controls; secondary controls (fullscreen, copy, print, zoom, density,
+  section visibility) tucked under "More options"; project screenshots panel
+  and explanatory copy moved below the portfolio.
+- Preview nav/journey links jump straight to the frame; "Change design" and
+  "Review profile" links sit under the portfolio instead of blocking it.
+- Failed regeneration no longer wipes the previous summary.

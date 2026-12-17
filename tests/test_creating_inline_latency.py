@@ -17,5 +17,5 @@ class CreatingInline(unittest.TestCase):
         self.assertIn("requestAnimationFrame(()=>{renderProjImgPanel();renderStudio();",INDEX)
         self.assertIn("xhr.timeout=60000",INDEX)
     def test_direct_preview(self):
-        self.assertIn("$('example').scrollIntoView({behavior:'auto'})",INDEX)
+        self.assertIn("$('frameWrap').scrollIntoView({behavior:'auto',block:'start'})",INDEX)
 if __name__=="__main__": unittest.main()

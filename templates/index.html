@@ -226,6 +226,10 @@ html[data-mode="light"] .dark-band{background:linear-gradient(160deg,#7a4f22,#24
 html[data-mode="light"] .device-group button[aria-pressed="true"]{color:#fff8ec;background:linear-gradient(135deg,#7a4f22,#96682e)}
 #meta{color:var(--muted);font-size:13.5px;width:100%}
 .frame-wrap{background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:14px;box-shadow:var(--shadow)}
+#frameWrap{scroll-margin-top:84px;outline:none}
+.ready-links{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.more-tools{width:100%}.more-tools summary{cursor:pointer;font-weight:700;padding:8px 4px}.more-tools .more-row{display:flex;gap:11px;flex-wrap:wrap;align-items:center;padding-top:8px}
+@media(max-width:640px){#frameWrap{scroll-margin-top:72px}.toolbar #download,.toolbar #open{flex:1 1 100%}}
 .frame-wrap:fullscreen{background:var(--bg);overflow:auto}
 .frame-inner{margin:auto;transition:max-width .35s;width:100%}
 iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:block}
@@ -575,7 +579,7 @@ h1,h2{letter-spacing:-.015em}
 <a class="btn ghost" href="#themes">Explore Designs</a>
 <button id="sampleDemo" class="btn ghost" type="button">Try the Demo</button>
 </div>
-<div class="creating" id="creating" role="status" aria-live="polite" aria-hidden="true"><h3>✦ Your resume is converting into your portfolio</h3><p>Reading your story, arranging your work and adding the finishing touches — your portfolio will appear right below.</p><div class="shimmer" aria-hidden="true"><i></i></div></div>
+<div class="creating" id="creating" role="status" aria-live="polite" aria-hidden="true"><h3>✦ Your resume is converting into your portfolio</h3><p>Reading your story, arranging your work and adding the finishing touches — we'll take you straight to your portfolio.</p><div class="shimmer" aria-hidden="true"><i></i></div></div>
 <div class="err" id="err" role="alert" aria-live="polite"></div>
 <button id="retry" class="btn ghost" type="button" style="display:none;padding:9px 20px;font-size:14px">Retry generation</button>
 <p class="trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
@@ -706,21 +710,19 @@ h1,h2{letter-spacing:-.015em}
 <span class="sec-eyebrow">STEPS 4–5 · THE FINAL LOOK — THE MOMENT OF TRUTH.</span>
 <h2>Your next introduction, looking considerably better.</h2>
 <p class="sec-sub" style="margin-bottom:0">A complete professional presence, designed around your actual experience. Your introduction, skills, projects, education and work history — all in one beautifully organised place.</p>
-<div class="example-list">
-<div><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
-<p style="margin:0"><b>Only what matters.</b><span>No empty sections. No filler content. If it isn't in your resume, it doesn't get invented.</span></p></div>
-<div><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
-<p style="margin:0"><b>Clean by design.</b><span>Projects, experience and education organised with care. No messy duplicates. No awkwardly wrapped content.</span></p></div>
-<div><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
-<p style="margin:0"><b>Ready to go places.</b><span>Your downloaded portfolio is a self-contained HTML file, designed to be easy to share, host or open offline.</span></p>
-<p style="color:var(--muted)"><b>Your story deserves the spotlight. Not placeholder content.</b></p></div>
-</div>
-<p style="margin-top:30px"><a class="btn" href="#create">Build Yours →</a></p>
-
-<h3 style="font-size:22px;margin:26px 0 12px">Take the full tour.</h3>
-<p style="color:var(--muted);margin:0 0 12px"><span class="sec-eyebrow">THE FINISHING TOUCH. THE FREEDOM TO TAKE IT ANYWHERE.</span><br>Your portfolio is ready. Your next move is yours.</p>
+<div class="frame-wrap" id="frameWrap" tabindex="-1" aria-label="Your generated portfolio">
+<div class="browser-bar"><i></i><i></i><i></i><span class="url" id="frameUrl">your-portfolio.html</span></div>
+<div class="frame-inner" id="frameInner">
+<!-- Preview sandbox: allow-same-origin is deliberate. The srcdoc is our own
+     generated HTML; every resume value in it is HTML-escaped server-side,
+     URLs are restricted to http(s), images to validated data URIs, and the
+     only scripts are ours. Same-origin lets the preview composite reliably,
+     expose its content to assistive tech, and support Print. Without it some
+     browsers render the opaque-origin srcdoc frame blank white. -->
+<iframe id="preview" title="Generated portfolio preview" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+</div></div>
+<p class="ready-links"><a class="btn ghost" href="#themes">Change design</a><a class="btn ghost" href="#result">Review profile</a></p>
 <div class="toolbar">
-<button id="previewBtn" class="btn" type="button">Preview Portfolio</button>
 <button id="download" class="btn" type="button">Download Your Portfolio</button>
 <button id="saveTheme" class="btn ghost" type="button">Save Theme</button>
 <button id="open" class="btn ghost" type="button">View Full Portfolio</button>
@@ -734,6 +736,7 @@ h1,h2{letter-spacing:-.015em}
 <button type="button" data-device="768px" aria-pressed="false">Tablet</button>
 <button type="button" data-device="390px" aria-pressed="false">Mobile</button>
 </div>
+<details class="more-tools"><summary>More options</summary><div class="more-row"><button id="previewBtn" class="btn" type="button">Preview Portfolio</button>
 <button id="fullscreen" class="pill-btn" type="button">Fullscreen</button>
 <button id="again" class="pill-btn" type="button">Start a New Portfolio</button>
 <button id="startOver" class="pill-btn" type="button">Start over</button>
@@ -752,6 +755,7 @@ h1,h2{letter-spacing:-.015em}
 <label><input type="checkbox" class="vis" value="education" checked> Education</label>
 <label><input type="checkbox" class="vis" value="certifications" checked> Achievements</label>
 </div>
+</div></details>
 <span id="meta"></span>
 </div>
 <div class="proj-img-panel" id="projImgPanel" hidden>
@@ -762,17 +766,19 @@ h1,h2{letter-spacing:-.015em}
 <div class="proj-img-list" id="projImgList"></div>
 <p class="proj-img-msg" id="projImgMsg" role="status" aria-live="polite"></p>
 </div>
-<div class="frame-wrap" id="frameWrap">
-<div class="browser-bar"><i></i><i></i><i></i><span class="url" id="frameUrl">your-portfolio.html</span></div>
-<div class="frame-inner" id="frameInner">
-<!-- Preview sandbox: allow-same-origin is deliberate. The srcdoc is our own
-     generated HTML; every resume value in it is HTML-escaped server-side,
-     URLs are restricted to http(s), images to validated data URIs, and the
-     only scripts are ours. Same-origin lets the preview composite reliably,
-     expose its content to assistive tech, and support Print. Without it some
-     browsers render the opaque-origin srcdoc frame blank white. -->
-<iframe id="preview" title="Generated portfolio preview" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
-</div></div>
+<h3 style="font-size:22px;margin:26px 0 12px">Take the full tour.</h3>
+<p style="color:var(--muted);margin:0 0 12px"><span class="sec-eyebrow">THE FINISHING TOUCH. THE FREEDOM TO TAKE IT ANYWHERE.</span><br>Your portfolio is ready. Your next move is yours.</p>
+<div class="example-list">
+<div><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
+<p style="margin:0"><b>Only what matters.</b><span>No empty sections. No filler content. If it isn't in your resume, it doesn't get invented.</span></p></div>
+<div><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
+<p style="margin:0"><b>Clean by design.</b><span>Projects, experience and education organised with care. No messy duplicates. No awkwardly wrapped content.</span></p></div>
+<div><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
+<p style="margin:0"><b>Ready to go places.</b><span>Your downloaded portfolio is a self-contained HTML file, designed to be easy to share, host or open offline.</span></p>
+<p style="color:var(--muted)"><b>Your story deserves the spotlight. Not placeholder content.</b></p></div>
+</div>
+<p style="margin-top:30px"><a class="btn" href="#create">Build Yours →</a></p>
+
 </div></section>
 
 <section class="block dark-band" id="features"><div class="wrap">
@@ -1087,7 +1093,7 @@ try{$('frameWrap').after($('stickyBar'));}catch(e){}
 function setSticky(on){$('stickyBar').classList.toggle('show',on);$('stickyBar').setAttribute('aria-hidden',on?'false':'true');
  document.body.classList.toggle('has-sticky',on);}
 $('stickyDownload').onclick=()=>$('download').click();
-$('previewBtn').onclick=()=>{if(!portfolio){toast('Build a portfolio first');$('create').scrollIntoView({behavior:reduced?'auto':'smooth'});return;}$('frameWrap').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});};
+$('previewBtn').onclick=()=>{if(!portfolio){toast('Build a portfolio first');$('create').scrollIntoView({behavior:reduced?'auto':'smooth'});return;}$('frameWrap').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});};
 $('saveTheme').onclick=()=>{const v=$('theme').value;if(favs.includes(v)){toast('Already saved in Your Favourites.');return;}favs.push(v);try{localStorage.setItem('w2h-fav-themes',JSON.stringify(favs))}catch(e){}renderStudio();toast('Look saved. Nice choice.');};
 $('stickyOpen').onclick=()=>$('open').click();
 
@@ -1185,7 +1191,7 @@ async function generate(){
  const ph=$('photo').files[0];
  if(ph&&selectedFile.size+ph.size>4.3*1024*1024){
   $('err').textContent='Resume and photo together are too large (max 4.3 MB combined). Please use a smaller photo or resume.';return;}
- busy=true;$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('retry').style.display='none';setCreating(true);
+ busy=true;$('retry').style.display='none';setCreating(true);
  const body=new FormData();body.append('resume',selectedFile);
  if(ph)body.append('photo',ph);
  body.append('enhance',$('enhance').checked?'1':'0');
@@ -1205,7 +1211,7 @@ async function generate(){
   portfolio=data.portfolio_html;resetPerPortfolioState();syncPreviewMode(document.documentElement.dataset.mode==='light');applyCustom();
   const p=data.profile||{};profileName=p.name||'';profileData=p;resetProjImgState();projImgSay('');syncStudioSelection();requestAnimationFrame(()=>{renderProjImgPanel();renderStudio();syncStudioSelection();fillReview(p);});
   setSticky(true);
-  $('result').style.display='block';$('example').style.display='block';
+  $('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('result').style.display='block';$('example').style.display='block';
   $('resultTitle').textContent='The details are in. Let\'s make sure they\'re right.';
   $('frameUrl').textContent=(profileName?profileName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'your')+'-portfolio.html';
   const counts=[['Technical Skills',(p.skills||[]).length],['Projects',(p.projects||[]).length],
@@ -1229,13 +1235,13 @@ async function generate(){
   const t=data.timings_ms||{};
   $('meta').textContent='Generated in '+Math.round(performance.now()-t0)+' ms total · server extract '
    +(t.extract??'–')+' ms · parse '+(t.parse??'–')+' ms · theme and layout switch instantly above — no re-upload.';
-  $('example').scrollIntoView({behavior:'auto'});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('frameWrap').scrollIntoView({behavior:'auto',block:'start'});$('frameWrap').focus({preventScroll:true});}));
  }catch(e){
   $('err').textContent=(e&&e.message&&!/Cannot read|undefined/.test(e.message))?e.message:'Something went wrong while generating your portfolio. Please try again.';
   if(selectedFile)$('retry').style.display='inline-block';
  }finally{busy=false;setCreating(false);}
 }
-document.querySelectorAll('a[href="#example"],a[href="#result"]').forEach(a=>a.addEventListener('click',e=>{if(!portfolio){e.preventDefault();$('create').scrollIntoView({behavior:reduced?'auto':'smooth'});toast('Upload your resume first — review, design and preview follow in order.');}}));
+document.querySelectorAll('a[href="#example"],a[href="#result"]').forEach(a=>a.addEventListener('click',e=>{if(!portfolio){e.preventDefault();$('create').scrollIntoView({behavior:reduced?'auto':'smooth'});toast('Upload your resume first — your portfolio appears straight after building.');}else if(a.getAttribute('href')==='#example'){e.preventDefault();$('frameWrap').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}}));
 $('generate').onclick=generate;
 $('retry').onclick=generate;
 
