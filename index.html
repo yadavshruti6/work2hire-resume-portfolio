@@ -556,7 +556,7 @@ h1,h2{letter-spacing:-.015em}
 <div class="drop" id="drop" aria-describedby="dropHint">
 <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
 <p>Your resume goes here.</p>
-<small id="dropHint">Drag, drop or browse. PDF and DOCX supported · Up to 4 MB · Up to 20 pages</small><br>
+<small id="dropHint">Drag, drop or browse. PDF and DOCX supported · Up to 4 MB · Resume + photo together under 4.3 MB · Up to 20 pages</small><br>
 <input type="file" id="file" accept="application/pdf,.pdf,.docx" class="sr-only">
 <label id="pick" for="file" role="button" tabindex="0" class="btn">Browse Resume</label>
 <div class="file-chip" id="fileChip" role="status" aria-live="polite">
@@ -902,7 +902,7 @@ function skinMock(t){
 }
 function setTheme(v){
  const t=THEMES.find(x=>x[0]===v)||THEMES[0];
- $('theme').value=t[0];$('theme2').value=t[0];skinMock(t);
+ $('theme').value=t[0];$('theme2').value=t[0];skinMock(t);if(typeof customAccent!=='undefined'&&!customAccent&&$('accentPick'))$('accentPick').value=t[2];
  applyChoice();syncStudioSelection();
 }
 function setLayout(v){
@@ -1470,7 +1470,7 @@ function fillReview(p){
  $('rvLinks').value=(p.links||[]).join('\n');
  let h='';
  ['experience','projects','education','certifications'].forEach(k=>{
-  (p[k]||[]).forEach((e,i)=>{h+='<label style="display:block"><input type="checkbox" class="rvKeep" data-k="'+k+'" data-i="'+i+'" checked> Keep '+k.slice(0,-1)+': '+entryTitle(e).replace(/</g,'&lt;')+'</label>';});});
+  (p[k]||[]).forEach((e,i)=>{h+='<label style="display:block"><input type="checkbox" class="rvKeep" data-k="'+k+'" data-i="'+i+'" checked> Keep '+({experience:'Experience',projects:'Project',education:'Education',certifications:'Certification'}[k]||k)+': '+entryTitle(e).replace(/</g,'&lt;')+'</label>';});});
  $('rvEntries').innerHTML=h?'<p style="font-weight:650">Entries (uncheck to remove a wrong or duplicate entry)</p>'+h:'';
 }
 $('rvApply').onclick=async()=>{

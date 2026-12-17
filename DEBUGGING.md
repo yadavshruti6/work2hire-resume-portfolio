@@ -269,7 +269,7 @@ python -m unittest discover -s tests -v
   casing preserved (parser categories, skill groups, charts), role
   cycling no longer splits "AI/ML Engineer" on the slash. Cream gold
   preserved. Tests: tests/test_live_glitches_20261217.py (6 tests).
-  Full suite 5092 tests passing.
+  Full suite 5096 tests passing.
 
 ## Direct-to-portfolio flow (17 Dec 2026)
 - After Build, the page now scrolls straight to the generated portfolio frame

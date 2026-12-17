@@ -20,7 +20,7 @@ class PremiumCopy20261217(unittest.TestCase):
             "LET'S GIVE YOUR EXPERIENCE A BETTER ADDRESS.",
             "Your resume. Our design obsession.",
             "Your resume goes here.",
-            "Drag, drop or browse. PDF and DOCX supported · Up to 4 MB · Up to 20 pages",
+            "Drag, drop or browse. PDF and DOCX supported · Up to 4 MB · Resume + photo together under 4.3 MB · Up to 20 pages",
             "Browse Resume", "File selected ·",
             "A little personal touch?",
             "We don't believe in inventing faces — or anything else.",
