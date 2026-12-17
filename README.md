@@ -1,7 +1,7 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5403%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5399%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -32,7 +32,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5403 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
+| Tests | `unittest` (5399 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
 
 The assessment allows any technology stack; see the stack-choice note at
 the end of this README for why this zero-build stack was chosen.
@@ -171,27 +171,19 @@ external images, works offline in the download, light and dark.
   extracted resume. No fake statistics, ever.
 - **Real project imagery (opt-in)** — GitHub enrichment reads only
   repositories linked in the resume (or a URL you paste), embeds actual
-  README screenshots (badged "Real GitHub screenshot") and live-demo
+  README screenshots and live-demo
   links, within a 2.5 MB total image budget.
-- **Auto-generated project visuals (default for every project)** — each
-  project automatically gets its own project-specific dashboard visual,
-  generated at render time from its name, description and tech stack
-  (e.g. an agriculture project gets crop-analytics / irrigation /
-  weather / IoT-telemetry / AI-prediction panels; an attendance system
-  gets a face-recognition dashboard; a Kanban app gets a task board).
-  21 domain styles, seeded so every project's chart shapes and hue are
-  unique yet deterministic, embedded inline as SVG — no external image
-  service, no API key, works offline in the preview and in the
-  downloaded standalone HTML. Uploaded screenshots and real GitHub
-  screenshots override the generated visual, which stays honestly
-  badged "Illustration" — never presented as a real screenshot, and
-  with no invented statistics or claims.
+- **Clean project cards** — title, tech chips and the resume's own
+  bullets, with no generated illustration and no overlaid labels. A
+  cover appears only when there is a real screenshot (an opt-in
+  GitHub README image, or one you add yourself), so nothing on the
+  card is invented and the card stays light on a phone.
 - **Tech-specific skill badges** — skills render with recognizable
   original inline-SVG badges (cyan React atom, black Next.js circle,
   green Node.js hexagon, MongoDB leaf, AWS wordmark with orange smile
   arrow, Docker whale, blue TypeScript / yellow JavaScript squares,
   Tailwind waves, Figma shapes and 40+ more) in skill tiles, skill
-  chips, project tech chips and project covers. Unknown skills get a
+  chips and project tech chips. Unknown skills get a
   coloured initials chip. No icon CDN — badges work offline in the
   downloaded file.
 - **Reference-rich generated visuals** — the candidate's actual top
@@ -208,9 +200,9 @@ external images, works offline in the download, light and dark.
   structures work in all 30 themes, light and dark.
 - **Your project photos** — after generation, add a screenshot or
   photo to each project (JPG/PNG/WebP, ≤ 1.5 MB each, ≤ 6 MB total).
-  It replaces that project's illustration cover in the preview,
+  It appears on that project's card in the preview,
   download, full preview and copied HTML, survives theme/layout
-  switching and Review-Profile edits, and Remove restores the original cover. Images are
+  switching and Review-Profile edits, and Remove returns the card to clean text. Images are
   embedded in your downloaded file and never uploaded to a server.
 - **Extraction summary** — counts, sections detected/missing, links
   found and heads-up warnings after every generation, powered by the
@@ -262,7 +254,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5403 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5399 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -512,7 +504,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5403 tests), and documentation (this README, real screenshots, sample
+5399 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)

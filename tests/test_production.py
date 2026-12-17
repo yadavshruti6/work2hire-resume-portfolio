@@ -150,12 +150,12 @@ class ExtraFunctions(unittest.TestCase):
 
     def test_generated_extras_present(self):
         for marker in ('property="og:title"', 'id="copyEmail"', 'id="skillSearch"',
-                       'id="skillCount"', "Illustration"):
+                       'id="skillCount"', "card proj"):
             self.assertIn(marker, self.html, marker)
         with_shot = render_portfolio({**parse_resume_text(BASE),
             "github_projects": [{"repo": "https://github.com/a/cool-app", "name": "cool-app",
                                  "live": "", "screenshots": ["data:image/png;base64,BB"]}]})
-        self.assertIn("Real GitHub screenshot", with_shot)
+        self.assertIn("proj-cover img-cover", with_shot)
 
     def test_custom_style_injection_shape(self):
         # Simulate applyCustom(): injected style lands before </head>, removable.
@@ -265,16 +265,16 @@ class TestPortfolioStudioRebrand(unittest.TestCase):
         for marker in (
             "Portfolio<b> Studio</b>",
             "Portfolio Studio",
-            "YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.",
+            "You've built the experience.",
             "You've built the experience.", "Now build the impression.",
-            "One upload. Zero form-filling. A seriously good first impression.",
-            "One upload. Zero form-filling. A seriously good first impression.",
+            "Upload your resume",
+            "Upload your resume",
             "Build My Portfolio →", "Explore Designs", "Try the Demo",
-            "Your resume. Our design obsession.",
+            "Build yours",
             "The Process", "Design Studio", "Your Experience",
             "Preview", "FAQs", "Create My Portfolio",
             "THREE STEPS. ZERO NONSENSE.", "From resume to remarkable.",
-            "Drop Your Resume", "Your Story, Thoughtfully Organised.", "Make It Unmistakably Yours.",
+            "Drop Your Resume", "Check the details.", "Pick a look.",
             "Find your aesthetic...",
             "NOT JUST ANOTHER PRETTY WEBSITE.",
             "Serious functionality. Seriously good design.",
@@ -320,7 +320,7 @@ class TestIconImageRichAndSignatureThemes(unittest.TestCase):
         self.assertEqual(THEME_LABELS["cream-gold"], "Cream Gold")
         self.assertEqual(THEME_LABELS["midnight-gold"], "Midnight Gold")
         for marker in ("midnight-mocha", "Midnight Mocha – Ice Cream Edition",
-                       "Thirty carefully crafted themes", "of 30 themes", "30 × 4 × 2",
+                       "30 themes", "of 30 themes", "30 × 4 × 2",
                        "Black × Orange", "Blue × White",
                        "Lavender × Purple", "Cream Gold", "Midnight Gold",
                        "cream-gold", "midnight-gold"):
@@ -335,10 +335,9 @@ class TestIconImageRichAndSignatureThemes(unittest.TestCase):
 
     def test_every_project_card_has_image_and_icons(self):
         h = render_portfolio(self.p)
-        self.assertGreaterEqual(h.count("proj-cover"), 1)
-        self.assertIn("cover-art", h)          # generated illustration art
-        self.assertIn("Illustration", h)       # honestly labelled
-        self.assertIn("cover-icons", h)
+        self.assertNotIn("Illustration", h)    # clean text cards
+        self.assertNotIn("art-cover", h)
+        self.assertIn("tech-chips", h)
         self.assertIn("skill-tiles", h)        # icon tiles for actual skills
         self.assertIn("tile-ic", h)
         self.assertGreater(h.count("<svg"), 12)  # icons throughout, inline

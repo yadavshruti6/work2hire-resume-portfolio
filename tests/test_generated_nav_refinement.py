@@ -120,10 +120,8 @@ class AchievementsAndProjects(unittest.TestCase):
 
     def test_project_visuals_labelled_distinct_variants(self):
         h = render_portfolio(P)
-        self.assertEqual(h.count(">Illustration</span>"), 3)
-        for kind in ("cover-agri", "cover-vision", "cover-dashboard"):
-            self.assertIn(kind, h)
-        self.assertRegex(h, r"cover-v[0-3]")
+        self.assertNotIn("Illustration", h)
+        self.assertNotIn("art-cover", h)
         # tech chips deduped: React once on the dashboard card
         card = h.split("<h3>Analytics Dashboard</h3>")[1].split("</article>")[0]
         self.assertEqual(card.count(">React</span>"), 1)

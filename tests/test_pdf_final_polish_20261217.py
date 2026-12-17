@@ -25,7 +25,7 @@ class MissingData(unittest.TestCase):
     def test_two_projects_first_featured_once(self):
         h = render_portfolio({"name": "Asha Rao",
             "projects": [{"title": "One"}, {"title": "Two"}]})
-        self.assertEqual(h.count("Featured project"), 1)
+        self.assertEqual(h.count("card proj proj-featured"), 1)
     def test_missing_sections_hidden(self):
         h = render_portfolio({"name": "Asha Rao", "skills": ["Python"]})
         for sid in ("experience", "projects", "education", "certifications", "contact"):

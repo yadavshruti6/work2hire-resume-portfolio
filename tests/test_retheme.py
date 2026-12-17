@@ -118,7 +118,7 @@ class SignatureThemes(unittest.TestCase):
             self.assertIn(marker, index, marker)
         for gone in ("emerald-cream", "obsidian-gold"):
             self.assertNotIn(gone, index, gone)
-        self.assertIn("Thirty carefully crafted themes", index)
+        self.assertIn("30 themes", index)
         self.assertIn("30 × 4 × 2", index)
 
     def test_default_and_fallback_are_cream_gold(self):

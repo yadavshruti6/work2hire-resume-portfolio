@@ -30,7 +30,7 @@ class TestLandingUiux(unittest.TestCase):
 
     def test_hero_and_cta(self):
         self.assertIn("You've built the experience.", INDEX)
-        self.assertIn("One upload. Zero form-filling. A seriously good first impression.", INDEX)
+        self.assertIn("Upload your resume and get a polished portfolio website in seconds.", INDEX)
         self.assertIn("Build My Portfolio →", INDEX)
         self.assertIn("now build the impression", INDEX.lower())
 
@@ -47,7 +47,7 @@ class TestLandingUiux(unittest.TestCase):
                      "Organising Profile", 'id="stage4"', 'id="genSkeleton"',
                      'id="processModal"', 'id="progressWrap"'):
             self.assertNotIn(gone, INDEX, gone)
-        for marker in ("success-banner", "Your portfolio is ready.",
+        for marker in ("success-banner", "success-banner",
                        "btn-spin", "Creating…"):
             self.assertIn(marker, INDEX, marker)
 

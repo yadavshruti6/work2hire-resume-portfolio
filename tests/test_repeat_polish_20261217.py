@@ -80,7 +80,7 @@ class GithubReenrich(unittest.TestCase):
             gen.github_enrich = orig
         self.assertEqual(calls, [(["https://github.com/a/app"],
                                   "https://github.com/a/app")])
-        self.assertIn("Real GitHub screenshot", out["portfolio_html"])
+        self.assertIn("proj-cover img-cover", out["portfolio_html"])
         # Screenshots are not shipped back in the profile payload.
         self.assertNotIn("github_projects", out["profile"])
 

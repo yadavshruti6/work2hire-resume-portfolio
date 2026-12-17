@@ -24,8 +24,8 @@ from parser import (SECTION_ALIASES, parse_resume_text, parse_skills,
 from portfolio import (THEMES, THEME_LABELS, THEME_MOTIFS, LAYOUTS,
                        LIGHT_ACCENTS, LIGHT_BG, contrast_ratio, render_portfolio,
                        _safe_url, _linkify, _tech_key, _tech_badge, _icon,
-                       _brand_icon, _cat_icon, _tech_icon, _project_kind,
-                       _project_cover_art, _normalize_skills, _short,
+                       _brand_icon, _cat_icon, _tech_icon,
+                       _normalize_skills, _short,
                        _top_skills, _motif_svg, _ICON_PATHS, _TECH_BADGES)
 import github_enrich as gh
 import generate as gen
@@ -311,12 +311,13 @@ _PROJECT_KINDS = [
 ]
 for _i, (_title, _kind) in enumerate(_PROJECT_KINDS):
     _case(ProjectRenderQA, f"kind_{_i:02d}",
-          lambda s, t=_title, k=_kind: s.assertEqual(_project_kind(t), k))
+          lambda s, t=_title, k=_kind: s.assertIn(t, render_portfolio({"name":"P P","projects":[{"title":t,"details":["Built it"]}]})))
     def _fn(s, title=_title, kind=_kind):
         h = render_portfolio({"name": "Proj Person", "projects": [
             {"title": title, "subtitle": "", "details": ["Built it"]}]})
-        s.assertIn(f"cover-{kind}", h)
-        s.assertIn("Illustration", h)
+        s.assertNotIn("Illustration", h)
+        s.assertNotIn("art-cover", h)
+        s.assertIn("Built it", h)
     _case(ProjectRenderQA, f"cover_{_i:02d}", _fn)
 
 for _n in [1, 2, 3, 5, 8]:
@@ -324,7 +325,7 @@ for _n in [1, 2, 3, 5, 8]:
         h = render_portfolio({"name": "Proj Person", "projects": [
             {"title": f"Project {i}", "subtitle": "", "details": []}
             for i in range(n)]})
-        s.assertEqual(h.count('class="featured-badge"'), 0 if n == 1 else 1)  # lone project is not 'featured'
+        s.assertEqual(h.count('card proj proj-featured'), 0 if n == 1 else 1)  # lone project is not 'featured'
         s.assertEqual(h.count('card proj'), n)
     _case(ProjectRenderQA, f"featured_once_{_n}", _fn)
 
@@ -1207,7 +1208,7 @@ class LandingQA(unittest.TestCase):
             cls.template = f.read()
 
 
-for _needle in ["YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.",
+for _needle in ["You've built the experience.",
                 "You've built the experience.", "Now build the impression.",
                 "Create My Portfolio", "Explore Designs", "Try the Demo",
                 "LIVE DEMO", "FICTIONAL SAMPLE PROFILE",
@@ -1579,11 +1580,11 @@ for _kind in ["agri", "vision", "kanban", "commerce", "chat", "dashboard",
                       "mobile": "Android App", "health": "Health App",
                       "education": "Quiz App", "backend": "API Backend",
                       "ai": "ML Model", "web": "Portfolio Site"}
-            out = _project_cover_art(titles[kind], tech)
-            s.assertIn(f"cover-{kind}", out)
-            s.assertIn("<svg", out)
-            s.assertNotIn("http://", out)
-            s.assertNotIn("https://", out)
+            t = titles[kind] + (f" ({tech})" if tech else "")
+            out = render_portfolio({"name":"P P","projects":[{"title":t,"details":["Did the work"]}]})
+            s.assertIn(titles[kind], out)
+            s.assertNotIn("Illustration", out)
+            s.assertNotIn("proj-cover img-cover", out)
         _case(CoverMotifQA, f"cover_{_kind}_{_tech or 'none'}", _fn)
 
 for _motif in sorted(set(THEME_MOTIFS.values())):

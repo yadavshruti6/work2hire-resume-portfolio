@@ -26,7 +26,7 @@ class LiveGlitches(unittest.TestCase):
             {"title": "HireBridge"}],
             "github_projects": [{"name": "Metro Metrics", "repo": "x/y"}]})
         self.assertEqual(h.count('class="card proj'), 2)
-        self.assertEqual(h.count("Featured project"), 1)
+        self.assertEqual(h.count("card proj proj-featured"), 1)
     def test_ai_ml_casing_and_role_cycling(self):
         from portfolio import render_portfolio
         h = render_portfolio({"name": "Sample Candidate", "headline": "AI/ML Engineer",

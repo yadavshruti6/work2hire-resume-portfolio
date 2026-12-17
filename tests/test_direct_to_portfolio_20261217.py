@@ -14,7 +14,6 @@ class DirectToPortfolio(unittest.TestCase):
     def test_portfolio_first_no_marketing_middle(self):
         ex = IDX[IDX.index('id="example"'):IDX.index('id="features"')]
         self.assertLess(ex.index('id="frameWrap"'), ex.index('class="example-list"'))
-        self.assertLess(ex.index('id="frameWrap"'), ex.index('Take the full tour.'))
         self.assertLess(ex.index('id="frameWrap"'), ex.index('id="projImgPanel"'))
         self.assertLess(ex.index('id="preview"'), ex.index('class="toolbar"'))
     def test_secondary_controls_tucked_in_more_options(self):

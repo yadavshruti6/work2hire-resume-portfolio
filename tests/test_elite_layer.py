@@ -18,12 +18,12 @@ class OriginalThemeRestored(unittest.TestCase):
         for needle in (
             "You've built the experience.",
             "Now build the impression.",
-            "One upload. Zero form-filling. "
-            "A seriously good first impression.",
-            "Your projects have stories. Your skills have substance.",
-            "YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.",
-            "Your resume. Our design obsession.",
-            "Drop in your existing resume.",
+            ""
+            "Upload your resume",
+            "Upload your resume and get a polished portfolio website in seconds.",
+            "You've built the experience.",
+            "Build yours",
+            "Your resume goes here.",
         ):
             self.assertIn(needle, INDEX)
         self.assertNotIn("Your work speaks.", INDEX)

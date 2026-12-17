@@ -467,3 +467,21 @@ parse exactly as they did before.
   intro paragraph without a Summary heading vanished. All fixed with
   tests, plus the common heading aliases real resumes actually use.
   Full suite: 5403 tests passing.
+
+## 17 Dec 2026, night — too much text, and a cover that ate the card
+
+Testing on a phone showed the real problem: every project card led
+with a generated illustration, and `.proj-cover span{font-size:44px}`
+out-specified the little "Illustration" badge, so the badge rendered
+as a giant black banner with the tech stack repeated underneath it.
+I removed generated covers entirely instead of shrinking them.
+Cards are title, tech chips and bullets now, and a cover appears only
+for a real screenshot — which also meant teaching the screenshot
+uploader to prepend an image to a card that has no cover, and to
+remove it cleanly again.
+
+The landing copy went the same way: the hero is one line under the
+headline, the upload card says what it needs and nothing else, and
+the generated hero shows the first sentence of the summary while the
+About section keeps the full text, so no resume content is lost.
+Full suite: 5399 tests passing.

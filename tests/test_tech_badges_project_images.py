@@ -106,8 +106,6 @@ class TechBadges(unittest.TestCase):
         self.assertNotIn('class="skill-tile"', html)
         self.assertIn('class="tech-badge chip-badge" data-tech="react"', html)
         self.assertIn('class="tech-badge chip-badge" data-tech="nextjs"', html)
-        self.assertIn('class="tech-badge cover-badge-icon" data-tech="mongodb"', html)
-        self.assertIn('class="tech-badge cover-badge-icon" data-tech="aws"', html)
         for key in ("react", "nextjs", "nodejs", "mongodb", "aws", "docker",
                     "typescript", "python", "postgresql", "tailwind"):
             self.assertIn(f'data-tech="{key}"', html, key)
@@ -134,7 +132,7 @@ class ProjectImagePanel(unittest.TestCase):
         self.assertIn('id="projImgList"', self.index)
         self.assertIn('id="projImgCount"', self.index)
         self.assertIn('id="projImgMsg"', self.index)
-        self.assertIn("Screenshots speak louder than descriptions.", self.index)
+        self.assertIn("Add project screenshots", self.index)
         # Panel sits below the preview frame so the portfolio shows first.
         self.assertLess(self.index.index('id="result"'),
                         self.index.index('id="projImgPanel"'))
@@ -165,9 +163,9 @@ class ProjectImagePanel(unittest.TestCase):
         for marker in ("new DOMParser().parseFromString(portfolio,'text/html')",
                        "querySelectorAll('.card.proj')",
                        "card.querySelector('.proj-cover')",
-                       "projImgOriginals[i]=cover.outerHTML",
+                       "card.prepend(nc)",
                        "nc.className='proj-cover img-cover user-img-cover'",
-                       "kind.textContent='Your project image'",
+                       "cover.remove()",
                        "cover.replaceWith(nc)",
                        "doc.createElement('template')",
                        "tpl.innerHTML=projImgOriginals[i]",
@@ -184,11 +182,9 @@ class ProjectImagePanel(unittest.TestCase):
         html = render_portfolio(PROFILE, theme="deep-space", layout="modern")
         uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=="
         cover = (f'<div class="proj-cover img-cover user-img-cover">'
-                 f'<img src="{uri}" alt="Cool App project image" loading="lazy">'
-                 f'<span class="img-kind">Your project image</span>'
-                 f'<small>React, Node.js, MongoDB</small></div>')
-        html = re.sub(r'<div class="proj-cover art-cover">.*?</small></div>', cover,
-                      html, count=1, flags=re.S)
+                 f'<img src="{uri}" alt="Cool App project image" loading="lazy"></div>')
+        html = html.replace('<article class="card proj proj-featured">',
+                            '<article class="card proj proj-featured">' + cover, 1)
         self.assertIn(uri, html)
         out = re.sub(r'<body([^>]*?)data-theme="[^"]*"',
                      r'<body\1data-theme="charcoal-orange"', html, count=1)
@@ -197,7 +193,7 @@ class ProjectImagePanel(unittest.TestCase):
         out = re.sub(r'(<option value="[^"]*") selected>', r'\1>', out)
         self.assertIn('<body data-theme="charcoal-orange" data-layout="bento">', out)
         self.assertIn(uri, out)
-        self.assertIn("Your project image", out)
+        self.assertIn("user-img-cover", out)
         # And the frontend really is body-anchored (never touches covers).
         self.assertIn(r'.replace(/<body([^>]*?)data-theme="', self.index)
         self.assertIn(r'.replace(/<body([^>]*?)data-layout="', self.index)
