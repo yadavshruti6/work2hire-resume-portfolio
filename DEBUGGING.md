@@ -321,3 +321,37 @@ sections whose UI has not changed since. Error cases re-verified live:
 invalid PDF 415, empty 400, oversized 413, wrong type 415. Sample
 generation 133 ms server-side, zero external src references in the
 offline HTML. Full suite 5173 tests passing in a fresh venv.
+
+## Parser variety round (17 Dec 2026, afternoon)
+
+Probed the parser with synthetic resumes in the layouts people actually
+use, and fixed what broke (`tests/test_parser_variety_20261217.py`, 24 tests):
+
+- Unknown headings no longer leak: Languages/Interests were becoming
+  skills, References/Declaration were becoming project cards, and
+  Volunteering became a job. Known non-portfolio headings now end the
+  current section.
+- A bare date range is never a card. Role / company / date stacked on
+  three lines used to make the date a separate job and steal the bullets;
+  date-first layouts now attach the date to the entry that follows.
+- Decorated headings (`|| Projects ||`), numbered headings, pipe
+  headlines, a location under the name, "Name, B.Tech", ALL-CAPS
+  headlines with acronyms, spaced-slash and semicolon skills (AI/ML and
+  CI/CD stay whole), and star ratings all parse correctly now.
+- Phone numbers need a positive signal, so "worked 1234567890 tickets"
+  is not a phone number.
+- 320px audit in Chromium found a real 13px sideways scroll (Dark toggle
+  plus a demo tag that would not wrap); fixed and re-measured at
+  320/390/768 with no overflow, generated portfolio included. Keyboard
+  tab order, visible 3px focus, labelled buttons/inputs and console
+  errors were checked in the same pass — clean.
+- Review Your Profile fields were unstyled native inputs; they now match
+  the studio. Dark landing, review and studio screenshots were retaken
+  from the current build.
+- The README API example did not match the real response shape. It is now
+  the actual sample response, with real error responses and the reasoning
+  behind the main design decisions.
+
+Known limit that stays: a two-column resume whose sidebar text arrives
+before the name can still misplace it. Review Your Profile is the safety
+net, and the app shows "Portfolio" rather than inventing a person.

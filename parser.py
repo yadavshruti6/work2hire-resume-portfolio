@@ -19,6 +19,20 @@ SECTION_ALIASES = {
     "certifications": ["certifications", "achievements", "certifications and achievements",
                        "awards", "accomplishments", "honors", "certifications and awards", "achievements and awards"],
 }
+# Real resume headings that are not portfolio sections. Without this list
+# their lines leak into whatever section came before them: "Languages /
+# English / Hindi" became skills, and "References / Available on request"
+# became project cards. They end the current section and are dropped.
+STOP_HEADINGS = {
+    "contact", "contact information", "contact details", "personal details",
+    "personal information", "languages", "language", "interests", "hobbies",
+    "hobbies and interests", "references", "declaration", "additional information",
+    "other information", "volunteering", "volunteer experience", "extracurricular",
+    "extracurricular activities", "co curricular activities", "publications",
+    "research", "positions of responsibility", "leadership", "strengths",
+    "soft skills", "availability", "notice period", "social links", "links",
+    "online profiles", "passport", "date of birth",
+}
 KNOWN_SKILLS = ["Python", "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Flask",
                 "Django", "FastAPI", "Java", "Spring Boot", "Kotlin", "C++", "C", "SQL", "MySQL",
                 "PostgreSQL", "MongoDB", "Redis", "SQLite", "HTML", "CSS", "Tailwind", "Redux",
@@ -44,9 +58,13 @@ def clean(line):
     return line.strip(" \t" + BULLETS).strip()
 
 
-def _heading(line):
+def _heading_key(line):
     key = re.sub(r"[^a-z ]", "", line.strip().lower().replace("&", " and ")).strip()
-    key = re.sub(r"\s+", " ", key)
+    return re.sub(r"\s+", " ", key)
+
+
+def _heading(line):
+    key = _heading_key(line)
     for section, aliases in SECTION_ALIASES.items():
         if key in aliases:
             return section
@@ -65,8 +83,14 @@ def split_sections(text):
         if not line or line.lower().startswith(("http://", "https://", "www.")) or URL.fullmatch(line):
             continue  # annotation URLs: links are extracted separately
         head = _heading(line)
-        if head and not is_bullet:
+        # A line that is exactly a known heading is a heading even when the
+        # template decorates it ("|| Projects ||", "— SKILLS —"), which the
+        # bullet test alone would mistake for a list item.
+        if head and (not is_bullet or len(_heading_key(line).split()) <= 4):
             current = head
+            continue
+        if _heading_key(line) in STOP_HEADINGS and len(line) < 45:
+            current = "ignore"
             continue
         if ":" in line and not is_bullet:
             h, rest = line.split(":", 1)
@@ -76,6 +100,8 @@ def split_sections(text):
                 if rest.strip():
                     sections[current].append((False, rest.strip()))
                 continue
+        if current == "ignore":
+            continue
         (sections[current] if current else preamble).append((is_bullet, line))
     return preamble, sections
 
@@ -84,11 +110,22 @@ def _is_continuation(line, prev):
     return bool(prev) and (line[0].islower() or line[0] in ",;)")
 
 
+_DATE_ONLY = re.compile(
+    r"^(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*)?"
+    r"(?:19|20)\d{2}(?:\s*(?:[-–—]|to)\s*"
+    r"(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*)?"
+    r"(?:(?:19|20)\d{2}|present|current|now|ongoing))?$"
+    r"|^(?:19|20)\d{2}\s*(?:[-–—]|to)\s*(?:present|current|now)$", re.I)
+
+
 def group_entries(items, kind):
     entries, seen = [], set()
+    pending_date = ""  # date-first layouts: the date waits for its entry
 
     def new_entry(title):
-        e = {"title": title, "subtitle": "", "details": []}
+        nonlocal pending_date
+        e = {"title": title, "subtitle": pending_date, "details": []}
+        pending_date = ""
         entries.append(e)
         return e
 
@@ -100,6 +137,17 @@ def group_entries(items, kind):
             continue
         seen.add(key)
         cur = entries[-1] if entries else None
+        if kind in ("experience", "projects", "education") and _DATE_ONLY.match(line):
+            # A bare date range is never a job, project or school. Role /
+            # company / date stacked on three lines used to make the date a
+            # separate card and steal the bullets from the real entry.
+            if cur and not cur["details"]:
+                cur["subtitle"] = f"{cur['subtitle']} · {line}" if cur["subtitle"] else line
+            elif cur and line not in cur["subtitle"]:
+                pending_date = line
+            else:
+                pending_date = line
+            continue
         if kind == "certifications":
             if cur and _is_continuation(line, [cur["title"]]):
                 cur["title"] += " " + line
@@ -153,12 +201,12 @@ def parse_skills(items, full_text):
     for _b, line in items:
         if ":" in line and len(line.split(":", 1)[0]) < 42:
             cat, rest = line.split(":", 1)
-            vals = [v.strip(" .") for v in re.split(r"[,|•]", rest) if 0 < len(v.strip()) < 45]
+            vals = [re.sub(r"[★☆*]+", "", v).strip(" .") for v in re.split(r"[,|•;]|\s+/\s+", rest) if 0 < len(v.strip()) < 45]
             if vals:
                 groups.setdefault(re.sub(r"\b(ai|ml|ui|ux|api|sql|aws|iot)\b",lambda m:{"ai":"AI","ml":"ML","ui":"UI","ux":"UX","api":"API","sql":"SQL","aws":"AWS","iot":"IoT"}[m.group(1).lower()],cat.strip().title(),flags=re.I), []).extend(vals)
                 flat.extend(vals)
                 continue
-        vals = [v.strip(" .") for v in re.split(r"[,|•]", line) if 0 < len(v.strip()) < 45]
+        vals = [re.sub(r"[★☆*]+", "", v).strip(" .") for v in re.split(r"[,|•;]|\s+/\s+", line) if 0 < len(v.strip()) < 45]
         if vals:
             # Includes one-skill-per-bullet layouts (single value per line).
             groups.setdefault(list(groups)[-1] if groups else "Skills", []).extend(vals)
@@ -191,20 +239,66 @@ def parse_resume_text(text):
     text = text.replace("\r", "\n")
     preamble, sections = split_sections(text)
     name = headline = ""
-    for _b, line in preamble[:6]:
-        if EMAIL.search(line) or PHONE.search(line) or URL.search(line) or "|" in line:
+    _ROLE = re.compile(r"develop|engineer|analyst|designer|scientist|intern|manager|"
+                       r"architect|consultant|specialist|student|graduate|programmer|"
+                       r"full.?stack|front.?end|back.?end|software|data|devops|sde\b", re.I)
+    for _b, line in preamble[:8]:
+        if EMAIL.search(line) or PHONE.search(line) or URL.search(line):
             continue
+        if "|" in line and not name:
+            continue  # contact strips sit above the name in some templates
+        if not name:
+            # "Asha Rao, B.Tech" / "Asha Rao, PhD" - the credential is not
+            # part of the person's name.
+            line = re.sub(r",\s*(?:b\.?tech|m\.?tech|b\.?e|m\.?s|b\.?s|ph\.?d|mba|bca|mca)\.?$",
+                          "", line, flags=re.I)
         words = line.split()
         if (not name and 1 < len(words) <= 4
                 and all(re.fullmatch(r"[^\W\d_](?:[^\W_]|[.'-])*", w, re.UNICODE) for w in words)
                 and line.lower() not in ("curriculum vitae", "resume", "cv")):
             name = line.title() if line.isupper() else line
         elif name and not headline and len(line) < 90:
+            # "Kota, Rajasthan" under the name is a location, not a job
+            # title; keep looking for a line that reads like a role.
+            if re.fullmatch(r"[A-Z][\w .'-]+,\s*[A-Z][\w .'-]+", line) and not _ROLE.search(line):
+                continue
             headline = line
+            if headline.isupper():
+                headline = re.sub(
+                    r"\b(ai|ml|ui|ux|api|iot|ece|sde|qa|devops)\b",
+                    lambda m: {"iot": "IoT", "devops": "DevOps"}.get(m.group(1).lower(),
+                                                                     m.group(1).upper()),
+                    headline.title(), flags=re.I)
             break
     m = EMAIL.search(text)
     email = m.group(0).rstrip(".") if m else ""
-    phones = [p.strip() for p in PHONE.findall(text) if len(re.sub(r"\D", "", p)) >= 10]
+    def _phone_score(cand, line):
+        digits = re.sub(r"\D", "", cand)
+        if not 10 <= len(digits) <= 15:
+            return -1
+        score = 0
+        if cand.strip().startswith("+"):
+            score += 4
+        if re.search(r"phone|mobile|tel\b|contact|whatsapp", line, re.I):
+            score += 4
+        if re.search(r"[\s().-]", cand.strip()):
+            score += 2  # people format phone numbers; ids run together
+        if len(line.split()) <= 6:
+            score += 2  # contact strips are short
+        if re.search(r"ticket|order|id\b|roll|enrol|pin|code|salary|ctc", line, re.I):
+            score -= 6
+        return score
+
+    _cands = []
+    for _ln in text.splitlines():
+        for _c in PHONE.findall(_ln):
+            _sc = _phone_score(_c.strip(), _ln)
+            if _sc >= 0:
+                _cands.append((_sc, _c.strip()))
+    # A bare 10-digit number inside a sentence ("worked 1234567890
+    # tickets") is not a phone number, so require some positive signal
+    # when nothing better exists.
+    phones = [c for sc, c in sorted(_cands, key=lambda t: -t[0]) if sc > 0]
     links, seen_link = [], set()
     for u in URL.findall(text):
         u = u.rstrip(".,;:!?") 

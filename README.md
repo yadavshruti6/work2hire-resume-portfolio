@@ -1,7 +1,7 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5173%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5197%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -30,7 +30,7 @@ open offline.
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5173 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
+| Tests | `unittest` (5197 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
 
 The assessment allows any technology stack; see the stack-choice note at
 the end of this README for why this zero-build stack was chosen.
@@ -242,7 +242,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5173 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5197 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -347,28 +347,71 @@ curl -X POST http://localhost:8000/api/generate-portfolio \
   -F "layout=modern"
 ```
 
-Example response (`200`, truncated):
+Example response (`200`) — this is the real response for
+`sample/sample-resume.pdf`, with only `portfolio_html` truncated:
 
 ```json
 {
   "profile": {
     "name": "Kabir Malhotra",
     "headline": "Full Stack Developer",
-    "skills": ["React", "Python", "Flask"],
-    "projects": [{"title": "...", "description": "...", "links": []}],
-    "links": [{"label": "GitHub", "url": "https://github.com/..."}]
+    "about": "Full stack developer who builds web apps with React and Python.",
+    "email": "kabir@example.com",
+    "phone": "+91 98765 43210",
+    "links": ["https://github.com/kabirmalhotra"],
+    "skills": ["React", "Python", "Node.js", "SQL", "Flask", "Git", "Docker"],
+    "skill_groups": {"Skills": ["React", "Python", "Node.js", "SQL", "Flask", "Git", "Docker"]},
+    "education": [{"title": "B.Tech Computer Science, Riverdale Institute, 2027",
+                   "subtitle": "", "details": []}],
+    "experience": [{"title": "Software Intern at Northwind Labs (2025)", "subtitle": "",
+                    "details": ["Built city metrics dashboards with React and Flask."]}],
+    "projects": [{"title": "Metro Metrics - React and Flask charts",
+                  "subtitle": "", "details": []}],
+    "certifications": [{"title": "AWS Cloud Practitioner", "subtitle": "", "details": []}]
   },
-  "portfolio_html": "<!DOCTYPE html>...",
-  "timings_ms": {"extract": 12, "parse": 30, "total": 138},
-  "processing_ms": 138
+  "portfolio_html": "<!DOCTYPE html>... (about 114 KB, fully standalone)",
+  "timings_ms": {"extract": 99.1, "parse": 2.9, "total": 106.5},
+  "processing_ms": 106.5
 }
 ```
 
-Example error response (`422`):
+Every section uses one shape — `{"title", "subtitle", "details": []}` — so
+one job, project or school always renders as exactly one card, and the
+frontend never needs per-section special cases. Timings are measured on the
+server for that request; they are never hardcoded.
 
-```json
-{"error": "This PDF appears to be scanned or image-only, so no text could be extracted."}
+Real error responses:
+
+```bash
+curl -X POST localhost:8000/api/generate-portfolio -F "resume=@bad.pdf"
+# 415  {"error": "That file is not a valid PDF"}
+curl -X POST localhost:8000/api/generate-portfolio
+# 400  {"error": "Please choose a PDF resume"}
 ```
+
+### Design decisions, and why
+
+- **Heuristic parsing instead of an LLM.** The parser is deterministic, free,
+  offline, and it cannot hallucinate a job you never had — the assessment
+  explicitly says missing information must not be invented. The trade-off is
+  exotic layouts, which is exactly why Review Your Profile exists: the user
+  sees what was extracted and corrects it before downloading.
+- **One entry shape for every section.** Grouping bugs (a date range becoming
+  its own job card, "References" becoming a project) were fixed in one place,
+  `parser.group_entries`, with a regression test per layout.
+- **Server-rendered standalone HTML.** Themes are CSS variables and layouts
+  are attributes on the same document, so the preview and the downloaded file
+  cannot drift apart, and the file needs no CDN, fonts or network.
+- **Standard library plus `pypdf`.** Two JSON endpoints do not need a
+  framework. Fewer dependencies means a fresh clone runs with one `pip
+  install`, the serverless function stays small, and there is no build step
+  to break. DOCX is a zip of XML, so `zipfile` handles it with a zip-bomb guard.
+- **Nothing is stored.** Each request is processed in memory; the response
+  carries the profile and the HTML. That keeps privacy simple and honest, at
+  the cost of hosted shareable links, which the brief does not require.
+- **Validation before parsing.** Type by content, size and page limits,
+  encrypted and scanned PDFs each get their own status code and message,
+  because "something went wrong" helps nobody fix their file.
 
 ## Environment variables
 
@@ -427,8 +470,11 @@ resume + photo budget is 4.3 MB.
 - Scanned/image-only PDFs have no extractable text and are rejected
   with a clear message (no OCR).
 - Password-protected PDFs must be unlocked before upload.
-- The parser is heuristic: exotic multi-column layouts may group some
-  entries imperfectly. Standard single-column resumes work best.
+- The parser is heuristic. Single-column resumes, ALL-CAPS and decorated
+  headings, date-first experience, DOCX and unicode names are all covered by
+  tests, but a two-column resume whose sidebar text arrives first can still
+  misplace the name — Review Your Profile is the safety net, and the app
+  would rather show "Portfolio" than invent a person.
 - GitHub enrichment needs network access and public repositories; it
   degrades gracefully to the plain portfolio on any failure.
 - There is deliberately no account system, database or hosting of
@@ -441,7 +487,7 @@ Built for the Work2Hire Full Stack Technical Assessment
 download), UI/UX and portfolio design (30 themes, 4 layouts,
 light/dark, charts), backend/API integration (validation, error codes,
 timings, GitHub enrichment), code quality (small focused modules,
-5173 tests), and documentation (this README, real screenshots, sample
+5197 tests), and documentation (this README, real screenshots, sample
 files).
 
 ![Style studio — themes previewed with your own data](screenshots/05-style-studio.png)
