@@ -1,0 +1,44 @@
+name: Unpack uploaded zip
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: "!contains(github.event.head_commit.message, '[skip unpack]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack, verify and commit
+        run: |
+          set -e
+          ls -la
+          test -f work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked
+          mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          find /tmp/unpacked -maxdepth 2 | head -100
+          SRC=/tmp/unpacked
+          if [ -f /tmp/unpacked/work2hire-resume-portfolio/README.md ]; then SRC=/tmp/unpacked/work2hire-resume-portfolio; fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          test -f "$SRC/README.md"
+          test -f "$SRC/app.py"
+          test -f "$SRC/vercel.json"
+          test -d "$SRC/templates"
+          test -d "$SRC/static"
+          grep -n -i "theme" "$SRC/README.md" | head -40 || true
+          find "$SRC" -type f | wc -l
+          rsync -a --delete --exclude .git --exclude .github --exclude work2hire-resume-portfolio.zip "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Fix README theme order [skip unpack]"
+          git push
