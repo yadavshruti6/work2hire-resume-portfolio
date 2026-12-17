@@ -1,7 +1,7 @@
 # Portfolio Studio — YOUR WORK DESERVES A PLACE BEYOND YOUR RESUME.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-5399%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-5422%20passing-brightgreen)
 ![Themes](https://img.shields.io/badge/themes-30%20%C3%97%204%20layouts-C6A15B)
 ![Dependencies](https://img.shields.io/badge/dependencies-pypdf%20only-blue)
 ![Offline output](https://img.shields.io/badge/output-standalone%20HTML%2C%20works%20offline-8C5A24)
@@ -9,7 +9,11 @@
 > **Live demo:** https://work2hire-resume-portfolio.vercel.app ·
 > **Repository:** https://github.com/yadavshruti6/work2hire-resume-portfolio
 >
-> **Fastest way to evaluate it:** open the live demo and tap **“See it work on a sample resume”** on the first screen — a complete portfolio appears in seconds, no file needed. Then try your own PDF/DOCX, switch themes, and download the standalone HTML.
+> **See it first:** the screenshots further down are the current build, and the
+> generated sample is committed at `sample/generated-portfolio.html` if you'd
+> rather open a file than click anything.
+>
+> **Fastest way to evaluate it:** open the live demo and tap **“See it work on a sample resume”** on the first screen — a complete portfolio appears without a file (about 0.7 s from click to a rendered preview in our local headless-Chromium run; a cold serverless start on the live site can add to that). Then try your own PDF/DOCX, switch themes, and download the standalone HTML.
 
 ## Problem statement
 
@@ -26,13 +30,13 @@ open offline.
 
 | Layer | Technology | Why |
 |---|---|---|
-| Frontend | Vanilla HTML/CSS/JS, single file, no build step | Zero tooling, instant load, works offline |
+| Frontend | Vanilla HTML/CSS/JS, single file, no build step | Zero tooling, ~53 KB gzipped, no webfonts or CDN |
 | Backend (local) | Python 3.10+ standard-library HTTP server (`app.py`) | No framework needed for two JSON endpoints |
 | Backend (production) | Vercel Python serverless functions (`api/`) | Same `generate()` logic, deploy = static + functions |
 | PDF extraction | `pypdf` (only dependency) | Reliable text extraction, small footprint |
 | DOCX extraction | Python `zipfile` + XML parsing (stdlib) | No extra dependency, zip-bomb guarded |
 | Rendering | Server-side HTML generation (`portfolio.py`), inline SVG/CSS | Downloaded file needs no CDN, fonts, or network |
-| Tests | `unittest` (5399 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
+| Tests | `unittest` (5422 tests) | Stdlib + pypdf (pip install -r requirements.txt) |
 
 The assessment allows any technology stack; see the stack-choice note at
 the end of this README for why this zero-build stack was chosen.
@@ -64,7 +68,7 @@ procedural SVG drawn in code — corner sweeps whose vines share one corner
 point, feathery palm fronds, and tall stems fanning from a single base on
 the bottom edge, with gradient washes, veins and translucent ghost leaves.
 Sections reuse the same four motifs, so the page reads as one synced
-design and stays light (the whole page is about 54 KB gzipped). It is not
+design and stays light (the whole page is about 53 KB gzipped). It is not
 a stock image or an external asset, and it lives only on the landing
 page; generated portfolios keep their own clean themes.
 
@@ -135,8 +139,7 @@ external images, works offline in the download, light and dark.
 3. **Customise** — 30 colour themes × 4 layouts (Modern, Minimal,
    Bento Grid, Editorial) × light/dark, with a visual theme studio
    (search, favourites, surprise-me, custom accent colour), section
-   visibility toggles and density control. Switching is instant, in the
-   preview and inside the downloaded file.
+   visibility toggles and density control. Switching patches the preview document in place rather than reloading it (measured 2–51 ms a switch locally, down from 280–590 ms), and the same controls work inside the downloaded file.
 4. **One theme gallery** — a single Design Studio gallery ("Your work. Your aesthetic. Your rules.")
    section (no duplicate style pickers). All 30 themes are preserved:
    the **top 20 are featured first** (Black × Orange, Blue × White,
@@ -222,6 +225,33 @@ external images, works offline in the download, light and dark.
 ![Generated portfolio — Cream Gold light (sample data)](screenshots/08-generated-cream-gold.png)
 
 
+## Performance (measured, 17 Dec 2026)
+
+These are local measurements on a small shared-CPU machine, not
+marketing numbers. The warm server was never the bottleneck, so the
+fixes went where the waiting actually was.
+
+| Path | Measured |
+|---|---|
+| `generate()` for the fictional sample PDF, warm | ~4 ms (extract ~2 ms, parse ~1 ms, render under 1 ms) |
+| `generate()` for a real 125 KB resume, warm | ~40 ms |
+| First call in a fresh process | ~100 ms, almost all of it the lazy `pypdf` import — the idle warm-up ping now pays that import, so the first upload doesn't |
+| Demo click → portfolio rendered in the preview iframe (headless Chromium, local server) | ~0.7 s, including fetching the sample, the POST and painting 100 KB+ of generated HTML |
+| Theme / layout switch in the preview | 2–51 ms, down from 280–590 ms. The old code reassigned the iframe's `srcdoc` on every tap; the new code patches the live document's body attributes and its one custom `<style>`, keeping the reload only as a fallback |
+| Generated-portfolio JSON on the wire | 107.9 KB → 24.7 KB gzipped (the API compresses when the client accepts gzip) |
+| Opt-in GitHub enrichment, six repos with 0.4 s round trips | 7.2 s → 1.2 s. READMEs and screenshots now fetch in parallel while the 2.5 MB embed budget stays deterministic; per-request timeout dropped from 6 s to 4 s |
+| GitHub enrichment on a real resume's three repos | 3.2–5.9 s before, 1.9 s after, and effectively instant on a warm Review-Profile edit thanks to a short in-memory cache |
+
+What these numbers don't cover: Vercel serverless cold starts and real
+network latency, which can't be measured locally. The app mitigates
+what it can — it warms the generate function on idle and again when a
+file is selected after a quiet minute, warms the separate render
+function after generation so the first profile edit doesn't pay its
+cold start, and prefetches the tiny demo resume. Enrichment is opt-in
+and off by default, so the normal upload path makes no GitHub calls at
+all. Every generation also shows its own real server timings under the
+preview, and the API returns them as `timings_ms`.
+
 ## Run locally
 
 Requires Python 3.10+. No Node, no build step, no API keys.
@@ -252,7 +282,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-5399 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
+5422 tests (see `REQUIREMENT-AUDIT.md` for the requirement-by-requirement audit and honest-stack note): parser grouping/dedupe, DOCX extraction and zip-bomb guard,
 API error codes (400/413/415/422), combined upload budget, GitHub
 image budget, XSS escaping, all 30 themes × 4 layouts rendering,
 Light AA contrast, theme-switch regression, 20 synthetic resumes
@@ -383,7 +413,7 @@ Example response (`200`) — this is the real response for
                   "subtitle": "", "details": []}],
     "certifications": [{"title": "AWS Cloud Practitioner", "subtitle": "", "details": []}]
   },
-  "portfolio_html": "<!DOCTYPE html>... (about 114 KB, fully standalone)",
+  "portfolio_html": "<!DOCTYPE html>... (about 103 KB for the sample, fully standalone)",
   "timings_ms": {"extract": 99.1, "parse": 2.9, "total": 106.5},
   "processing_ms": 106.5
 }
@@ -509,7 +539,7 @@ The full honest audit is in `REQUIREMENT-AUDIT.md`; the short version:
 | 05 Stack | Any stack, database not mandatory | Vanilla HTML/CSS/JS + Python stdlib + `pypdf`; no database, nothing stored |
 | 06 AI use | Permitted; understand and explain the code | `INTERVIEW.md` is the five-minute walkthrough and safe live changes |
 | 07 Submission | Repo with source, README, setup, stack, API config, screenshots, approach; no secrets; synthetic demo | This README, `.env.example` (no secrets exist), fictional Kabir Malhotra sample |
-| 08 Evaluation | Functionality 30, UI/UX 25, backend/API 20, code quality 15, docs 10 | End-to-end first; themes/layouts; validation + timings; 5,399 tests; this documentation |
+| 08 Evaluation | Functionality 30, UI/UX 25, backend/API 20, code quality 15, docs 10 | End-to-end first; themes/layouts; validation + timings; 5,422 tests; this documentation |
 | 09 Scope | Keep it basic; auth/payments/domains not required | None of those; the core flow is the product |
 | 10 Selection | Demo, explain code, minor modification | One-tap sample demo, `INTERVIEW.md`, themes and limits are single values |
 
@@ -525,7 +555,7 @@ The full honest audit is in `REQUIREMENT-AUDIT.md`; the short version:
 *Landing (mobile, 390 px).*
 
 ![Generated portfolio, desktop — fictional sample](screenshots/24-generated-desktop-final.png)
-*Generated portfolio from the fictional sample resume (desktop). Clean project cards, no generated illustrations.*
+*Generated portfolio from the fictional sample resume (desktop). Clean project cards (title, tech chips, the resume's own bullets — a cover only appears for a real screenshot) and long titles that wrap instead of overflowing.*
 
 ![Generated portfolio, mobile — fictional sample](screenshots/23-generated-mobile-final.png)
 *The same generated portfolio on mobile.*

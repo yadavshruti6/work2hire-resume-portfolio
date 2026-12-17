@@ -4,6 +4,7 @@ Vercel maps api/generate.py to /api/generate automatically, so no
 rewrite in vercel.json is needed (a rewrite to /api/generate.py made
 the root app.py handler answer 404 "Not found").
 """
+import gzip
 import json
 import os
 import re
@@ -28,6 +29,33 @@ SECURITY_HEADERS = (("X-Content-Type-Options", "nosniff"),
                     ("X-Frame-Options", "SAMEORIGIN"),
                     ("Referrer-Policy", "no-referrer"),
                     ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
+
+def encode_json(obj, accept_encoding=""):
+    """JSON bytes, gzipped when the client accepts it and it is worth it.
+
+    A generated portfolio is ~100 KB of HTML inside JSON; gzip takes it
+    to roughly a quarter of that for a few milliseconds of CPU, which
+    is the difference a phone on mobile data actually feels. Returns
+    (bytes, content_encoding_or_None).
+    """
+    data = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+    if len(data) > 8192 and "gzip" in (accept_encoding or "").lower():
+        return gzip.compress(data, 6), "gzip"
+    return data, None
+
+
+def warm_runtime():
+    """Import the lazy heavy dependency during the warm-up ping.
+
+    parser.extract_pdf_text imports pypdf on first use, so a GET ping
+    that only returned {"status": "ok"} left that import (measured
+    ~90-500 ms depending on CPU) inside the user's first upload.
+    """
+    try:
+        import pypdf  # noqa: F401
+    except Exception:
+        pass
+
 
 class UploadError(ValueError):
     """Client error with an HTTP status (400/413/415/422)."""
@@ -206,9 +234,12 @@ def generate(content_type, body):
 
 class handler(BaseHTTPRequestHandler):
     def _send(self, code, obj):
-        data = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+        data, encoding = encode_json(obj, self.headers.get("Accept-Encoding", ""))
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        if encoding:
+            self.send_header("Content-Encoding", encoding)
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(data)))
         for _k, _v in SECURITY_HEADERS:
             self.send_header(_k, _v)
@@ -216,6 +247,7 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        warm_runtime()  # the idle warm-up ping pays the pypdf import, not the upload
         self._send(200, {"status": "ok"})
 
     def do_HEAD(self):

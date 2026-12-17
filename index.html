@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="prefetch" href="/sample/sample-resume.pdf" as="fetch" crossorigin>
 <title>Portfolio Studio — Your work deserves a place beyond your resume.</title>
 <meta name="description" content="Your work deserves a place beyond your resume. You've built the experience. Now build the impression. 30 themes, 4 layouts, Light or Dark.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230a0908'/%3E%3Cpath d='M17 55V31a15 15 0 0 1 30 0v24Z' fill='%23f7f1e3'/%3E%3Cpath d='M32 47c-6-7-6-16 0-23 6 7 6 16 0 23Z' fill='%23c6a15b'/%3E%3Ccircle cx='51' cy='13' r='5' fill='%23e7c58b'/%3E%3C/svg%3E">
@@ -996,15 +997,63 @@ $('layout2').onchange=e=>setLayout(e.target.value);
 /* Instant theme/layout switching on the generated preview — no re-upload.
    Body-anchored replacement: the first data-theme in the file is a CSS
    rule (body[data-theme="cream-gold"]), never the <body> tag itself. */
-let previewTimer=null,previewScrollY=null;
+let previewTimer=null,previewScrollY=null,previewPending=false;
+function bindPreviewControls(){
+ /* The preview has its own theme/layout/Light-Dark controls. Mirror
+    them back into the studio, or the download quietly keeps the old
+    theme while the preview shows the new one. */
+ try{const d=$('preview').contentDocument;if(!d||!d.body||d.body.dataset.w2hBound)return;
+  d.body.dataset.w2hBound='1';
+  const t=d.getElementById('themeSel'),l=d.getElementById('layoutSel'),m=d.getElementById('mode');
+  if(t)t.addEventListener('change',()=>setTheme(t.value));
+  if(l)l.addEventListener('change',()=>setLayout(l.value));
+  if(m)m.addEventListener('click',()=>syncPreviewMode(d.body.classList.contains('light')));
+ }catch(e){}
+}
 function setPreview(){
  const f=$('preview');
  try{previewScrollY=f.contentWindow?f.contentWindow.scrollY:null;}catch(e){previewScrollY=null;}
- clearTimeout(previewTimer);
+ clearTimeout(previewTimer);previewPending=true;
  previewTimer=setTimeout(()=>{
-  f.onload=()=>{try{if(previewScrollY)f.contentWindow.scrollTo(0,previewScrollY);}catch(e){}previewScrollY=null;};
+  f.onload=()=>{previewPending=false;bindPreviewControls();try{if(previewScrollY)f.contentWindow.scrollTo(0,previewScrollY);}catch(e){}previewScrollY=null;};
   f.srcdoc=portfolio;
  },30);
+}
+/* Theme, layout, Light/Dark, accent, density and section visibility
+   only change body attributes or one <style> in the generated file.
+   Reloading the whole iframe for that re-parsed 100 KB+ of HTML (and
+   any embedded screenshots) on every tap — measured 280-590 ms a
+   switch, which is exactly the lag people felt. Patch the live
+   document instead and keep the srcdoc reload as the fallback when
+   the frame is not loaded yet. The `portfolio` string is always
+   updated first, so download/copy/open stay correct either way. */
+function previewDoc(){
+ if(previewPending||!portfolio)return null;
+ try{const d=$('preview').contentDocument;
+  return (d&&d.body&&d.body.dataset.theme&&d.getElementById('themeSel'))?d:null;
+ }catch(e){return null;}
+}
+function patchPreviewChoice(){
+ const d=previewDoc();if(!d)return false;
+ d.body.dataset.theme=$('theme').value;d.body.dataset.layout=$('layout').value;
+ const t=d.getElementById('themeSel'),l=d.getElementById('layoutSel');
+ if(t)t.value=$('theme').value;if(l)l.value=$('layout').value;
+ return true;
+}
+function patchPreviewMode(light){
+ const d=previewDoc();if(!d)return false;
+ d.body.classList.toggle('light',!!light);
+ const m=d.getElementById('mode');
+ if(m){m.textContent=light?'🌙 Dark':'☀ Light';
+  m.setAttribute('aria-label',light?'Switch to Dark':'Switch to Light');}
+ return true;
+}
+function patchPreviewCustom(css){
+ const d=previewDoc();if(!d)return false;
+ let el=d.getElementById('w2h-custom');
+ if(!css){if(el)el.remove();return true;}
+ if(!el){el=d.createElement('style');el.id='w2h-custom';d.head.appendChild(el);}
+ el.textContent=css;return true;
 }
 function applyChoice(){
  if(!portfolio)return;
@@ -1014,7 +1063,7 @@ function applyChoice(){
   .replace(/(<option value="[^"]*") selected>/g,'$1>')
   .replace('<option value="'+$('theme').value+'">','<option value="'+$('theme').value+'" selected>')
   .replace('<option value="'+$('layout').value+'">','<option value="'+$('layout').value+'" selected>');
- setPreview();
+ if(!patchPreviewChoice())setPreview();
 }
 function syncPreviewMode(light){
  previewLight=!!light;
@@ -1026,7 +1075,7 @@ function syncPreviewMode(light){
   ?portfolio.replace(/<body(?![^>]*\bclass=)/,'<body class="light"')
         .replace(/<body([^>]*?)class="(?!light\b)([^"]*)"/,'<body$1class="light $2"')
   :portfolio.replace(/<body([^>]*?)class="light ?([^"]*)"/,(m,a,rest)=>rest?'<body'+a+'class="'+rest+'"':'<body'+a);
- setPreview();
+ if(!patchPreviewMode(previewLight))setPreview();
 }
 function resetPerPortfolioState(){
  document.querySelectorAll('.vis').forEach(c=>c.checked=true);
@@ -1201,7 +1250,13 @@ setTheme('cream-gold');setLayout('modern');renderStudio();
 
 
 /* ---------- file selection ---------- */
-let apiWarmed=false;function warmApi(){if(apiWarmed)return;apiWarmed=true;try{fetch('/api/generate',{cache:'no-store'}).catch(()=>{});}catch(e){}}
+let apiWarmedAt=0;function warmApi(){/* Once is not enough: an idle ping on page load does
+ not keep a serverless function warm while someone finds their resume,
+ so re-warm on file select when the last ping is over a minute old. */
+ if(Date.now()-apiWarmedAt<60000)return;apiWarmedAt=Date.now();
+ try{fetch('/api/generate',{cache:'no-store'}).catch(()=>{});}catch(e){}}
+let renderWarmed=false;function warmRender(){if(renderWarmed)return;renderWarmed=true;
+ try{fetch('/api/render-profile',{cache:'no-store'}).catch(()=>{});}catch(e){}}
 function fmtSize(n){return n>=1024*1024?(n/1024/1024).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
 function selectFile(f){if(!f||f.name!=='sample-resume.pdf')isSample=false;
  $('err').textContent='';
@@ -1231,9 +1286,14 @@ let dragDepth=0;
 $('enhance').onchange=e=>{$('githubWrap').style.display=e.target.checked?'block':'none';};
 $('photo').onchange=e=>{const f=e.target.files[0],prev=$('photoprev');
  if(!f){prev.innerHTML='';return;}
- if(f.size>1.5*1024*1024){$('err').textContent='Photo too large (max 1.5 MB).';e.target.value='';return;}
+ const dropPhoto=msg=>{$('err').textContent=msg;e.target.value='';prev.innerHTML='';
+  $('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';
+  document.querySelector('label[for="photo"]').textContent='Add your photo';};
+ /* Clearing the preview matters: keeping the old thumbnail while the
+    input is empty promises a photo the upload will not contain. */
+ if(f.size>1.5*1024*1024){dropPhoto('Photo too large (max 1.5 MB).');return;}
  if(!/image\/(jpeg|png|webp)/.test(f.type)&&!/\.(jpe?g|png|webp)$/i.test(f.name)){
-  $('err').textContent='Photo must be a JPG, PNG or WebP image.';e.target.value='';return;}
+  dropPhoto('Photo must be a JPG, PNG or WebP image.');return;}
  $('photoname').textContent=f.name+' · '+fmtSize(f.size);
  document.querySelector('label[for="photo"]').textContent='Replace photo';prev.innerHTML='<img alt="Profile photo preview"><button type="button" class="btn ghost" id="photoremove" style="padding:8px 18px;font-size:14px">Remove photo</button>';
  const oldImg=prev.querySelector('img');if(oldImg&&oldImg.src.startsWith('blob:'))URL.revokeObjectURL(oldImg.src);
@@ -1285,9 +1345,9 @@ async function generate(){
     throw e;}
   }
   if(!data)throw lastErr||new Error('Upload failed. Please try again.');
-  portfolio=data.portfolio_html;resetPerPortfolioState();syncPreviewMode(document.documentElement.dataset.mode==='light');applyCustom();
+  portfolio=data.portfolio_html;previewPending=true;resetPerPortfolioState();syncPreviewMode(document.documentElement.dataset.mode==='light');applyCustom();
   const p=data.profile||{};profileName=p.name||'';profileData=p;resetProjImgState();projImgSay('');syncStudioSelection();requestAnimationFrame(()=>{renderProjImgPanel();renderStudio();syncStudioSelection();fillReview(p);});
-  setSticky(true);
+  setSticky(true);warmRender();
   $('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('result').style.display='block';$('example').style.display='block';
   $('resultTitle').textContent='The details are in. Let\'s make sure they\'re right.';
   $('frameUrl').textContent=(profileName?profileName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'your')+'-portfolio.html';
@@ -1329,7 +1389,7 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{
  $('frameInner').style.maxWidth=b.dataset.device;});
 $('startOver').onclick=()=>$('again').click();
 $('fullscreen').onclick=()=>{const w=$('frameWrap');
- if(w.requestFullscreen)w.requestFullscreen().catch(()=>{$('err').textContent='Fullscreen is not available in this browser.';});};
+ if(!w.requestFullscreen){toast('Fullscreen is not available in this browser');return;}w.requestFullscreen().catch(()=>{toast('Fullscreen is not available in this browser');});};
 $('again').onclick=()=>{isSample=false;clearFile();$('result').style.display='none';$('example').style.display='none';portfolio='';profileData=null;profileName='';syncPreviewMode(document.documentElement.dataset.mode==='light');resetProjImgState();renderProjImgPanel();setSticky(false);renderStudio();
  $('preview').srcdoc='';$('meta').textContent='';$('summary').innerHTML='';$('sectionsLine').innerHTML='';$('warningsLine').innerHTML='';$('sampleBanner').hidden=true;$('frameUrl').textContent='your-portfolio.html';$('err').textContent='';$('retry').style.display='none';
  document.querySelectorAll('.vis').forEach(c=>c.checked=true);$('densitySel').value='comfortable';$('zoomSel').value='1';$('preview').style.zoom='1';customAccent='';$('accentPick').value='#8c5a24';
@@ -1337,7 +1397,7 @@ $('again').onclick=()=>{isSample=false;clearFile();$('result').style.display='no
  const ph=$('photo');ph.value='';$('photoprev').innerHTML='';$('photoname').textContent='JPG/PNG/WebP, max 1.5 MB — or skip';document.querySelector('label[for="photo"]').textContent='Add your photo';
  $('create').scrollIntoView({behavior:reduced?'auto':'smooth'});$('pick').focus();};
 $('open').onclick=()=>{if(!portfolio){toast('Build a portfolio first');return;}const w=window.open('','_blank');
- if(!w){$('err').textContent='Popup blocked — please allow popups, or use Download instead.';return;}
+ if(!w){$('err').textContent='Popup blocked — please allow popups, or use Download instead.';toast('Popup blocked — allow popups, or use Download');return;}
  w.document.write(portfolio);w.document.close();};
 $('download').onclick=()=>{
  if(!portfolio){toast('Build a portfolio first');return;}
@@ -1380,7 +1440,7 @@ function applyCustom(){
    :'#'+c.value+'{display:none}nav .links a[href="#'+c.value+'"]{display:none}';});
  portfolio=portfolio.replace(/<style id="w2h-custom">[\s\S]*?<\/style>/,'');
  if(css)portfolio=portfolio.replace('</head>','<style id="w2h-custom">'+css+'</style></head>');
- setPreview();}
+ if(!patchPreviewCustom(css))setPreview();}
 let accentTimer=null;$('accentPick').oninput=e=>{customAccent=e.target.value;clearTimeout(accentTimer);accentTimer=setTimeout(applyCustom,140);};
 $('accentReset').onclick=()=>{customAccent='';applyCustom();toast('Accent reset to theme default');};
 $('densitySel').onchange=applyCustom;
@@ -1549,7 +1609,8 @@ function fillReview(p){
  $('rvEntries').innerHTML=h?'<p style="font-weight:650">Entries (uncheck to remove a wrong or duplicate entry)</p>'+h:'';
 }
 $('rvApply').onclick=async()=>{
- if(!profileData)return;
+ if(!profileData||$('rvApply').disabled)return;
+ $('rvApply').disabled=true;
  const p=JSON.parse(JSON.stringify(profileData));
  p.name=$('rvName').value.trim();p.headline=$('rvHeadline').value.trim();
  p.email=$('rvEmail').value.trim();p.phone=$('rvPhone').value.trim();
@@ -1562,21 +1623,22 @@ $('rvApply').onclick=async()=>{
  const savedProjImgs=Object.keys(projImgData).map(i=>({title:projImgTitle((profileData.projects||[])[i],+i),uri:projImgData[i],meta:projImgMeta[i]}));
  $('rvMsg').textContent='Updating…';
  try{
-  const r=await fetch('/api/render-profile',{method:'POST',headers:{'Content-Type':'application/json'},
+  const r=await fetch('/api/render-profile',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined,
    body:JSON.stringify({profile:p,theme:$('theme').value,layout:$('layout').value,enhance:$('enhance').checked?'1':'0',github_url:$('githuburl').value.trim()})});
   const data=await r.json();
   if(!r.ok||!data.portfolio_html)throw new Error(data.error||'Update failed');
-  portfolio=data.portfolio_html;profileData=data.profile;profileName=data.profile.name||'';
+  portfolio=data.portfolio_html;previewPending=true;profileData=data.profile;profileName=data.profile.name||'';
   resetProjImgState();
   savedProjImgs.forEach(s=>{const idx=(data.profile.projects||[]).findIndex((e,j)=>!(j in projImgData)&&projImgTitle(e,j).toLowerCase()===s.title.toLowerCase());
    if(idx>=0){try{injectProjImg(idx,s.title,s.uri);projImgData[idx]=s.uri;projImgMeta[idx]=s.meta;}catch(e){}}});
-  renderProjImgPanel();applyCustom();
+  renderProjImgPanel();syncPreviewMode(previewLight);applyCustom();
   fillReview(data.profile);renderStudio();syncStudioSelection();
   $('rvMsg').textContent='Corrections applied — preview and download updated. Counts: '
    +(data.profile.skills||[]).length+' skills, '+(data.profile.projects||[]).length+' projects, '
    +(data.profile.links||[]).length+' clickable links.';
   toast('Profile corrections applied');
- }catch(e){$('rvMsg').textContent=e.message||'Update failed — your previous portfolio is unchanged.';}
+ }catch(e){$('rvMsg').textContent=(e&&e.name==='TimeoutError')?'Update is taking longer than usual — your previous portfolio is unchanged. Please try again.':((e&&e.message)||'Update failed — your previous portfolio is unchanged.');}
+ finally{$('rvApply').disabled=false;}
 };
 
 /* evaluator fast path: demo from the first screen, API warmed on idle
@@ -1587,7 +1649,7 @@ if('requestIdleCallback' in window)requestIdleCallback(()=>warmApi(),{timeout:25
 /* sample demo (synthetic Kabir Malhotra) */
 $('sampleDemo').onclick=async()=>{const b=$('sampleDemo');if(b.disabled||busy)return;b.disabled=true;
  b.innerHTML='<span class="btn-spin" aria-hidden="true"></span>Creating…';const hd0=$('heroDemo');hd0.disabled=true;hd0.innerHTML='<span class="btn-spin" aria-hidden="true"></span>Creating your demo…';
- try{const r=await fetch('sample/sample-resume.pdf');
+ try{const r=await fetch('/sample/sample-resume.pdf');
   if(!r.ok)throw new Error('sample unavailable');
   const blob=await r.blob();
   isSample=true;
@@ -1620,7 +1682,7 @@ $('githuburl').oninput=e=>{
 $('copyHtml').onclick=async()=>{
  if(!portfolio){toast('Build a portfolio first');return;}
  try{await navigator.clipboard.writeText(portfolio);toast('Portfolio HTML copied. Go share it.');}
- catch(e){$('err').textContent='Copy was blocked by the browser — use Download instead.';}};
+ catch(e){toast('Copy was blocked by the browser — use Download instead');}};
 $('printBtn').onclick=()=>{
  const w=$('preview').contentWindow;
  if(portfolio&&w){w.focus();w.print();}else toast('Build a portfolio first');};

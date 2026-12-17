@@ -3,7 +3,7 @@ import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "api"))
-from generate import COMBINED_MAX, RENDER_MAX, SECURITY_HEADERS, UploadError, generate, render_profile
+from generate import COMBINED_MAX, RENDER_MAX, SECURITY_HEADERS, UploadError, encode_json, generate, render_profile
 
 MAX_BYTES = 4 * 1024 * 1024  # Vercel serverless body limit is ~4.5 MB
 INDEX = open(os.path.join(os.path.dirname(__file__), "templates", "index.html"), encoding="utf-8").read()
@@ -11,8 +11,16 @@ INDEX = open(os.path.join(os.path.dirname(__file__), "templates", "index.html"),
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype="text/html; charset=utf-8", head=False):
         data = body.encode() if isinstance(body, str) else body
+        encoding = None
+        if len(data) > 8192 and ctype.startswith(("text/html", "application/json")) \
+                and "gzip" in (self.headers.get("Accept-Encoding") or "").lower():
+            import gzip as _gzip
+            data, encoding = _gzip.compress(data, 6), "gzip"
         self.send_response(code)
         self.send_header("Content-Type", ctype)
+        if encoding:
+            self.send_header("Content-Encoding", encoding)
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(data)))
         for k, v in SECURITY_HEADERS:
             self.send_header(k, v)
@@ -35,7 +43,7 @@ class Handler(BaseHTTPRequestHandler):
             path = os.path.join(os.path.dirname(__file__), "sample", "sample-resume.pdf")
             with open(path, "rb") as fh:
                 self._send(200, fh.read(), "application/pdf")
-        elif path in ("/health", "/api/health", "/api/generate", "/api/generate-portfolio"):  # GET = warm-up ping, same as Vercel
+        elif path in ("/health", "/api/health", "/api/generate", "/api/generate-portfolio", "/api/render", "/api/render-profile"):  # GET = warm-up ping, same as Vercel
             self._send(200, json.dumps({"status": "ok"}, separators=(",", ":")), "application/json")
         elif path.startswith("/api/"):
             self._send(404, json.dumps({"error": "Not found"}, separators=(",", ":")), "application/json")

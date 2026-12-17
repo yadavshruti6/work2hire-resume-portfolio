@@ -3,18 +3,28 @@ import json, os, sys
 from http.server import BaseHTTPRequestHandler
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from generate import RENDER_MAX, SECURITY_HEADERS, UploadError, render_profile
+from generate import RENDER_MAX, SECURITY_HEADERS, UploadError, encode_json, render_profile, warm_runtime
 
 class handler(BaseHTTPRequestHandler):
     def _send(self, code, obj):
-        data = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+        data, encoding = encode_json(obj, self.headers.get("Accept-Encoding", ""))
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        if encoding:
+            self.send_header("Content-Encoding", encoding)
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(data)))
         for k, v in SECURITY_HEADERS:
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
+
+    def do_GET(self):
+        # Warm-up ping: this is a separate serverless function from
+        # generate, so without it the first Review-Profile edit paid
+        # its cold start. Previously GET here was a bare 501.
+        warm_runtime()
+        self._send(200, {"status": "ok"})
 
     def do_POST(self):
         try:

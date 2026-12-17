@@ -206,6 +206,16 @@ def group_entries(items, kind):
             # Title / tech-stack-or-subtitle / bullets layout: the middle
             # line belongs to the current project, it is not a new card.
             cur["subtitle"] = line
+        elif cur and cur["details"] and nxt_bullet and not line.endswith(".") and len(line) <= 140:
+            # A non-bullet line right before bullets, after the current
+            # project already has bullets, is the next project's title --
+            # even when a long tech stack pushes it past the length rule
+            # below ("CraveRoute — Java 21, Spring Boot, Spring AI, ..."
+            # is 80 chars, so it used to be swallowed as a detail of the
+            # previous project, and its GitHub repo then rendered as an
+            # empty card). Description paragraphs end with a full stop,
+            # so they still fall through to details.
+            new_entry(line)
         elif cur and (len(line) >= 75 or (len(line) > 35 and line.endswith("."))):
             cur["details"].append(line)
         else:

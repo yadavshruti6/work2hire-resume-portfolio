@@ -238,7 +238,7 @@ html,body{overflow-x:hidden}
 main{counter-reset:w2h-sec}
 main section{counter-increment:w2h-sec}
 .k-num:before{content:counter(w2h-sec,decimal-leading-zero)}
-nav{flex-wrap:nowrap;row-gap:8px}nav .logo{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav select{min-width:0}
+nav{flex-wrap:nowrap;row-gap:8px}nav .logo{flex:0 0 auto;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav .links{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:center}nav select{min-width:0}
 nav select,nav button{flex:0 1 auto;text-overflow:ellipsis}
 #themeSel{min-width:min(198px,72vw);max-width:min(224px,80vw)}
 #layoutSel{min-width:104px;max-width:150px}
