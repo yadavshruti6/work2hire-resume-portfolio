@@ -1,0 +1,29 @@
+name: unpack
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: "!contains(github.event.head_commit.message, '[skip unpack]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack and commit
+        run: |
+          set -e
+          test -f work2hire-resume-portfolio.zip
+          rm -rf /tmp/unpacked && mkdir -p /tmp/unpacked
+          unzip -q work2hire-resume-portfolio.zip -d /tmp/unpacked
+          if [ -d /tmp/unpacked/work2hire-resume-portfolio ]; then SRC=/tmp/unpacked/work2hire-resume-portfolio; else SRC=/tmp/unpacked; fi
+          grep -q "5166" "$SRC/README.md"
+          rsync -a --delete --exclude '.git' --exclude 'work2hire-resume-portfolio.zip' --exclude '.github/workflows/unpack.yml' "$SRC"/ ./
+          rm -f work2hire-resume-portfolio.zip .github/workflows/unpack.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy 5166 final [skip unpack]"
+          git push
