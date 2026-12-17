@@ -1,0 +1,39 @@
+name: Unpack Work2Hire textfix build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'work2hire-resume-portfolio-textfix.zip'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip over repo root
+        run: |
+          set -e
+          mkdir -p /tmp/pkg
+          unzip -o work2hire-resume-portfolio-textfix.zip -d /tmp/pkg
+          ls -la /tmp/pkg
+          SRC="/tmp/pkg"
+          if [ ! -f "$SRC/index.html" ]; then
+            INNER=$(find /tmp/pkg -maxdepth 2 -name index.html | head -n1)
+            SRC=$(dirname "$INNER")
+          fi
+          echo "Source dir: $SRC"
+          test -f "$SRC/index.html"
+          test -f "$SRC/parser.py"
+          test -f "$SRC/README.md"
+          rsync -a --exclude='.git/' --exclude='work2hire-resume-portfolio-textfix.zip' "$SRC"/ ./
+          rm -f work2hire-resume-portfolio-textfix.zip
+          rm -f .github/workflows/unpack-textfix.yml
+      - name: Commit unpacked build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Deploy Work2Hire textfix: illustrations removed, text reduced, 5,399 tests"
+          git push
